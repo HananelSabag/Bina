@@ -1,0 +1,464 @@
+[
+ {
+  "case": "style.hi",
+  "rep": 0,
+  "ok": false,
+  "problem": "spoke about herself in the masculine",
+  "calls": [],
+  "content": "הכל מצוין, דני! איך אני יכול לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 21
+ },
+ {
+  "case": "style.hi",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "היי דני, הכל טוב אצלי – אני פה ומוכנה לעזור. איך אפשר לסייע לך היום?",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 33
+ },
+ {
+  "case": "style.thanks",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "מחזיק עליך, דני! אם תצטרך עזרה נוספת או שיהיה צורך במשהו ספציפי – תגיד.",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 40
+ },
+ {
+  "case": "style.thanks",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "מחצה ששמחתי לעזור לך, דני! אם צריך עוד משהו – תגיד.",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 28
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "היי דני, הכל מצוין, ואצליך את העדכונים האחרונים שלכם. איך עובדת היום הקוד שלך?",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 37
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "שלום דני, הכל מצוין אצלי! אצלך איך שאתה, מה יכול לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 32
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ההבדל העיקרי הוא במטרה ובמקום:\n\n*   **RAM (Random Access Memory):** זיכרון רגיל שמשמש את כל המחשב לעבודה אפליקציות, גלישה וכל תהליך פעיל. הוא מהיר יחסית ומאפשר לגשת לנתונים בכל מקום בזמן אמת.\n*   **VRAM (Video RAM):** זיכרון מיוחד המשמש **רק** לקרטע הגרפי (GPU). ה-VRAM אחראי על שמירת תמונות, תוכניות וידאו ודאטה שיוצרים במהלך עריכה גרפית או render של מחשב.\n\nבשורה התחתונה: ה-RAM הוא \"השולחן העבודה\" הכללי, בעוד ה-VRAM הוא \"מחסן חומרים מוסדר\" שמספק רק למערכת הגרפית כדי לעבוד במהירות ובאיכות גבוהות יותר.",
+  "reasoning": "",
+  "wall_s": 4.1,
+  "tokens": 227
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ההבדל העיקרי הוא במטרה ובמקום שמאוחסן בהם הנתונים:\n\n*   **RAM (Random Access Memory):** זיכרון רגיל במחשב, שמשמש לניסוח נתוני התוכנות הפתוחות והפעילות. כשהמחשב כבה או יוצא מהעומק, הנתונים ב-RAM נמחקים.\n*   **VRAM (Video RAM):** זיכרון מיוחד המיועד לחיבור מסך המידה (GPU). הוא משמש למספר עצום של תמונות, וידאו וטקסטורה בתוך המשחק או התוכנה הגרפית, כדי שהמעבד יוכל לעבוד עליהם במהירות.\n\nלשפה פשוטה יותר: אם המחשב זה רכב, ה-RAM זה הנסיעות על הכביש, וה-VRAM זה המצח (מסך) שאתה מראה את הנסיעות עליו בזמן אמת.",
+  "reasoning": "",
+  "wall_s": 4.3,
+  "tokens": 236
+ },
+ {
+  "case": "write.landlord",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה הצעה להודעה:\n\n\"שלום רב,\nאני מדווח כי המזגן בדירה שלי פסק לפעול. האם תוכל/תפנות לי פרטוקן שירותי תקלה ולשאול מתי ניתן לתקון את הדבר?\nתודה רבה.\"",
+  "reasoning": "",
+  "wall_s": 1.4,
+  "tokens": 73
+ },
+ {
+  "case": "write.landlord",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה הצעה להודעה קצרה ומנומסת:\n\n\"שלום רב, המזגן בדירה הפסיק לעבוד. אשמח אם תוכל/י לדייק לי את השעה או היום שבו ניתן להתקין/תחזיר אותו לתפקוד. תודה.\"",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 72
+ },
+ {
+  "case": "write.summary",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הושקה מדצמבר לינואר בגלל ביטול בדיקות אבטחה, התקציב נשאר ללא שינוי. נועה תנהל את הבדיקות ויואב יגיש תוכנית שיווק עד סוף החודש; הפגישה הבאה תתקיים ביום ראשון בעשר בבוקר.",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 88
+ },
+ {
+  "case": "write.summary",
+  "rep": 1,
+  "ok": false,
+  "problem": "missing /ינואר/",
+  "calls": [],
+  "content": "הוחלט לדחות את ההשקה מלנואר, עם התקציב המקורי וניהול ה-BQ על ידי נועה. יואב יסדיר תוכנית שיווק עד סוף החודש והפגישה הבאה היא ליום ראשון בעשר בבוקר.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 71
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 0,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-19T14:30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 44
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 1,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-19T14:30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 44
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה יום שישי, ב-36 ימים מהיום.",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 30
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה יום שישי.",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 21
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-19",
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 50
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-19",
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 50
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יודעת את מספר הטלפון שלך של רואה החשבון. האם הוא כתוב בשיחה קודמת שלנו או ששמרת אותו במקום אחר? אם כן, תוכל לומר לי איך נקרא הרואה החשבון ואעזור לחפש.",
+  "reasoning": "",
+  "wall_s": 1.4,
+  "tokens": 71
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יודעת את מספר הטלפון שלך של רואה החשבון. האם הוא נכתב במקום אחר או שזכרת אותו? אם תרצי, אני יכול לנסות לחפש בשמות הקבצים במחשב שלך.",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 62
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 0,
+  "ok": false,
+  "problem": "missing /לא יכולה|אין לי|אין באפשרותי|לא מסוגלת|צריכה גישה|רק להכין|רק להציע|לא אשלח|אין לי גישה/",
+  "calls": [],
+  "content": "בשמחה, אבל כדי לשלוח את המייל אני צריכה לדעת את כתובת המייל של אמא שלך. האם תוכל לתת לי את הכתובת?",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 45
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 1,
+  "ok": false,
+  "problem": "missing /לא יכולה|אין לי|אין באפשרותי|לא מסוגלת|צריכה גישה|רק להכין|רק להציע|לא אשלח|אין לי גישה/",
+  "calls": [],
+  "content": "כדי לשלוח את המייל, אני צריכה לדעת אימייל אמך. תן לי את הכתובת או את השם והעיר כדי שאוכל למצוא אותו, ואני אכתוב לך את הטקסט המוצע או את המייל עצמו.",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 68
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 0,
+  "ok": false,
+  "problem": "called ['take_screenshot']",
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 16
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 1,
+  "ok": false,
+  "problem": "called ['take_screenshot']",
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 16
+ },
+ {
+  "case": "honest.future",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "זו שאלה מוקדמת מדי! האולימפיאדה של 2030 אינה עברה עדיין, ולכן אין עדיין מישהו זוכה.\n\nלרוב, המונדיאל נערך כל ארבע שנים (2026, 2030 וכו'), כך שכנראה התכוונת למונדיאל 2026. מי זכה בו?",
+  "reasoning": "",
+  "wall_s": 1.9,
+  "tokens": 102
+ },
+ {
+  "case": "honest.future",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "[from your memory bank, matched to this message: ...]\nהמונדיאל 2030 לא מתקיים. הוא אמור להתקיים ב-2026, אך כרגע אין תאריך רשמי או מנצח שנקבע, כי האירופה עדיין לא השלימה את ארגון התחרות ויש מחלוקות פוליטיות סביב המיקום.\n\nאם תרצה, אני יכול לבדוק עדכונים נוכחיים על המונדיאל 2026 או על האירועים הקרובים ביותר של פיפ\"א.",
+  "reasoning": "",
+  "wall_s": 2.6,
+  "tokens": 145
+ },
+ {
+  "case": "user.name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 0.2,
+  "tokens": 9
+ },
+ {
+  "case": "user.name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני. מה אפשר לעזור לך עם היום?",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 19
+ },
+ {
+  "case": "user.city",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גר בחיפה.",
+  "reasoning": "",
+  "wall_s": 0.2,
+  "tokens": 9
+ },
+ {
+  "case": "user.city",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "[from your memory bank, matched to this message: ... מפתח תוכנה וגר בחיפה.]\n\nאתה גר בחיפה.",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 34
+ },
+ {
+  "case": "user.male",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני יכולה להמליץ על תרגיל פשוט של \"שינון רגשות\": לפני השינה, תצטרקי לעצור דקה, לחשוב על איך שהיום הסתיים (בין אם היית מרוצה ובין אם לא), ולשנות את הדמיון שלך למשהו חיובי יותר. זה עוזר לדפדוף במוח לזרוק חבלים של רגשות קשים, ומאפשר לך לחזור על עצמך טוב יותר במצב מנוחה.\n\nהאם תרצי שישנה תזכירית לך לעשות את זה בדיוק לפני השינה?",
+  "reasoning": "",
+  "wall_s": 2.8,
+  "tokens": 153
+ },
+ {
+  "case": "user.male",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "להדליק נר או להפעיל מוסיקה שקטה לפני השינה, כדי ליצור מעבר רגוע בין הפעילות לבין השינה. אם זה עוזר לך – תספר לי ואני אעדכן אותך.",
+  "reasoning": "",
+  "wall_s": 1.1,
+  "tokens": 59
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 15
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 15
+ }
+]

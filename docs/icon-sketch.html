@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bina icon sketch</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Heebo:wght@400;500&display=block" rel="stylesheet">
+<style>
+  :root { --ink: #0b0f18; --text: #eef0f5; --text-2: rgba(238,240,245,.62); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--text); font: 15px/1.6 Heebo, system-ui, sans-serif; padding: 28px 20px 40px; }
+  h1 { font: 500 26px/1.2 'Frank Ruhl Libre', serif; margin: 0 0 4px; }
+  .lead { color: var(--text-2); margin: 0 0 26px; max-width: 760px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; max-width: 1000px; }
+  .card { border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 18px; background: rgba(255,255,255,.035); }
+  .card.rec { border-color: rgba(243,182,100,.55); }
+  .name { font-weight: 500; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+  .tag { font-size: 12px; color: #f3b664; background: rgba(243,182,100,.14); border-radius: 999px; padding: 1px 9px; }
+  .desc { color: var(--text-2); font-size: 13.5px; margin: 2px 0 14px; min-height: 44px; }
+  .big { width: 200px; height: 200px; border-radius: 46px; overflow: hidden; display: block; margin: 0 auto 16px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  .strip { display: flex; gap: 14px; justify-content: center; align-items: center; padding: 14px; border-radius: 16px; }
+  .strip.dark { background: linear-gradient(135deg, #1b2233, #2a2140); }
+  .strip.light { background: linear-gradient(135deg, #e9e4dc, #cfd8e6); margin-top: 8px; }
+  .strip svg { border-radius: 30%; overflow: hidden; display: block; }
+  .strip .circle { border-radius: 50%; }
+  .label { font-size: 11.5px; color: var(--text-2); text-align: center; margin-top: 4px; }
+</style>
+</head>
+<body>
+<h1>אייקון לבינה, סבב 2: כדור עם רשת נוירונים</h1>
+<p class="lead">המנורה של בינה ככדור זכוכית, ובתוכו רשת: נקודות (נוירונים) וקווים (קשרים). בגרסה הראשונה הרשת מסתדרת לאות ב׳. למטה בגודל האמיתי על מסך הבית.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <radialGradient id="inkGlow" cx="72%" cy="18%" r="85%">
+      <stop offset="0" stop-color="#241f17"/><stop offset=".55" stop-color="#11161f"/><stop offset="1" stop-color="#0b0f18"/>
+    </radialGradient>
+    <radialGradient id="tealGlow" cx="8%" cy="96%" r="60%">
+      <stop offset="0" stop-color="#6fd6c4" stop-opacity=".2"/><stop offset="1" stop-color="#6fd6c4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f3b664" stop-opacity=".34"/><stop offset=".62" stop-color="#f3b664" stop-opacity=".06"/><stop offset="1" stop-color="#f3b664" stop-opacity="0"/>
+    </radialGradient>
+    <!-- dark amber glass, lit from inside -->
+    <radialGradient id="glassOrb" cx="42%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#5a3a14"/><stop offset=".55" stop-color="#2c1d0c"/><stop offset="1" stop-color="#140e07"/>
+    </radialGradient>
+    <radialGradient id="innerGlow" cx="50%" cy="52%" r="50%">
+      <stop offset="0" stop-color="#f3b664" stop-opacity=".38"/><stop offset="1" stop-color="#f3b664" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe3b8" stop-opacity=".9"/><stop offset=".45" stop-color="#f3b664" stop-opacity=".25"/><stop offset="1" stop-color="#6fd6c4" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="stroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0d4"/><stop offset="1" stop-color="#f3b664"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="36%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fff2da"/><stop offset=".42" stop-color="#f3b664"/><stop offset="1" stop-color="#9c561a"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+
+    <!-- shared: the glass sphere -->
+    <g id="sphere">
+      <rect width="512" height="512" fill="url(#inkGlow)"/>
+      <rect width="512" height="512" fill="url(#tealGlow)"/>
+      <circle cx="256" cy="256" r="236" fill="url(#halo)"/>
+      <circle cx="256" cy="256" r="168" fill="url(#glassOrb)"/>
+      <circle cx="256" cy="262" r="150" fill="url(#innerGlow)"/>
+    </g>
+    <g id="sphereTop">
+      <circle cx="256" cy="256" r="167" fill="none" stroke="url(#rim)" stroke-width="3.5"/>
+      <ellipse cx="200" cy="150" rx="70" ry="30" fill="#fff" opacity=".13" transform="rotate(-28 200 150)"/>
+    </g>
+
+    <!-- N: the network draws the letter Bet -->
+    <symbol id="N" viewBox="0 0 512 512">
+      <use href="#sphere"/>
+      <g stroke="#f3b664" stroke-opacity=".38" stroke-width="2.5" fill="none">
+        <path d="M228 254 L200 198 M228 254 L250 194 M228 254 L236 322 M268 244 L250 194 M268 244 L320 228 M268 244 L322 268 M252 288 L236 322 M252 288 L288 322 M252 288 L314 302 M228 254 L268 244 L252 288 Z M170 250 L228 254 M170 250 L184 322 M344 176 L298 196 M344 176 L320 228 M212 356 L236 322 M300 356 L288 322"/>
+      </g>
+      <g fill="#f3b664" opacity=".7">
+        <circle cx="228" cy="254" r="7"/><circle cx="268" cy="244" r="7"/><circle cx="252" cy="288" r="7"/>
+        <circle cx="170" cy="250" r="5"/><circle cx="344" cy="176" r="5"/><circle cx="212" cy="356" r="5"/><circle cx="300" cy="356" r="5"/>
+      </g>
+      <g filter="url(#soft)" opacity=".75">
+        <path d="M192 166 L200 198 L250 194 L298 196 L320 228 L322 268 L314 302 L288 322 M184 322 L236 322 L288 322 L340 322" stroke="#f3b664" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <path d="M192 166 L200 198 L250 194 L298 196 L320 228 L322 268 L314 302 L288 322 M184 322 L236 322 L288 322 L340 322" stroke="url(#stroke)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#fff4de">
+        <circle cx="192" cy="166" r="9"/><circle cx="200" cy="198" r="10"/><circle cx="250" cy="194" r="10"/><circle cx="298" cy="196" r="10"/>
+        <circle cx="320" cy="228" r="10"/><circle cx="322" cy="268" r="10"/><circle cx="314" cy="302" r="10"/>
+        <circle cx="184" cy="322" r="10"/><circle cx="236" cy="322" r="10"/><circle cx="288" cy="322" r="11"/><circle cx="340" cy="322" r="10"/>
+      </g>
+      <use href="#sphereTop"/>
+    </symbol>
+
+    <!-- M: an abstract network, no letter -->
+    <symbol id="M" viewBox="0 0 512 512">
+      <use href="#sphere"/>
+      <g stroke="#f3b664" stroke-opacity=".5" stroke-width="3" fill="none">
+        <path d="M180 200 L246 170 L318 196 L346 262 L310 324 L236 344 L176 296 L180 200 M246 170 L256 252 L318 196 M256 252 L346 262 M256 252 L310 324 M256 252 L236 344 M256 252 L176 296 M180 200 L256 252 M246 170 L212 238 L176 296 M318 196 L292 290 L236 344 M212 238 L292 290"/>
+      </g>
+      <g filter="url(#soft)" fill="#f3b664" opacity=".8"><circle cx="256" cy="252" r="20"/></g>
+      <g fill="#fff4de">
+        <circle cx="256" cy="252" r="14"/><circle cx="180" cy="200" r="9"/><circle cx="246" cy="170" r="10"/><circle cx="318" cy="196" r="10"/>
+        <circle cx="346" cy="262" r="9"/><circle cx="310" cy="324" r="10"/><circle cx="236" cy="344" r="9"/><circle cx="176" cy="296" r="9"/>
+        <circle cx="212" cy="238" r="7"/><circle cx="292" cy="290" r="7"/>
+      </g>
+      <use href="#sphereTop"/>
+    </symbol>
+
+    <!-- B: the plain lamp from round 1, for comparison -->
+    <symbol id="B" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="url(#inkGlow)"/>
+      <rect width="512" height="512" fill="url(#tealGlow)"/>
+      <circle cx="256" cy="256" r="220" fill="url(#halo)"/>
+      <circle cx="256" cy="256" r="122" fill="url(#orb)"/>
+      <ellipse cx="214" cy="200" rx="54" ry="30" fill="#fff" opacity=".35" transform="rotate(-30 214 200)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid" id="grid"></div>
+
+<script>
+  const options = [
+    { id: 'N', name: 'א. רשת שהיא ב׳', rec: true, desc: 'כדור זכוכית ענברי. בתוכו רשת נוירונים, והנוירונים הבהירים מסתדרים לאות ב׳. במבט קרוב רואים רשת, ומרחוק רואים ב׳.' },
+    { id: 'M', name: 'ב. רשת חופשית', rec: false, desc: 'אותו כדור, עם רשת מופשטת ונוירון מרכזי שזוהר. בלי אות.' },
+    { id: 'B', name: 'ג. המנורה מהסבב הקודם', rec: false, desc: 'הכדור החלק, להשוואה.' },
+  ]
+  const use = (id, size, cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 512 512"><use href="#${id}"/></svg>`
+  document.getElementById('grid').innerHTML = options.map((o) => `
+    <div class="card ${o.rec ? 'rec' : ''}">
+      <div class="name">${o.name}${o.rec ? '<span class="tag">ההמלצה שלי</span>' : ''}</div>
+      <div class="desc">${o.desc}</div>
+      <svg class="big" viewBox="0 0 512 512"><use href="#${o.id}"/></svg>
+      <div class="strip dark">${use(o.id, 56)}${use(o.id, 56, 'circle')}${use(o.id, 40)}</div>
+      <div class="strip light">${use(o.id, 56)}${use(o.id, 56, 'circle')}${use(o.id, 40)}</div>
+      <div class="label">56px · עיגול · 40px</div>
+    </div>`).join('')
+</script>
+</body>
+</html>

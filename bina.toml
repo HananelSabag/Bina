@@ -1,0 +1,32 @@
+# Settings for the Bina core (`uv run bina up`). Model profiles live in models/models.toml.
+
+[core]
+port = 8420
+# Personal data (conversations, the pairing token, logs) lives outside the repo, under ai_home.
+data_dir = "bina-data"
+# The model that chat uses unless a request asks for another one. Only one model fits on the GPU.
+default_profile = "smart"
+# Load the default model when the core starts, so the first message doesn't wait for it.
+autoload = true
+# Write down every model call (prompt, answer, tokens, times) in <data_dir>/logs/calls: the raw
+# material for evals and training data. Personal, so it stays in the data folder.
+log_calls = true
+# Who may connect besides this computer: Tailscale devices always (encrypted, from anywhere). With
+# home_network = true also any device on the home Wi-Fi (it still needs a paired token, but it can
+# see that Bina is there, and plain HTTP crosses the Wi-Fi). Off: the Wi-Fi gets a refusal for
+# everything; a new phone pairs over Tailscale.
+home_network = false
+
+[tools]
+# Folders Bina's file tools may search and read (read-only). `~` is your user folder; folders
+# that don't exist are skipped. Secrets, hidden folders and Bina's own data stay off limits anyway.
+file_roots = ["~/Documents", "~/Desktop", "~/Downloads", "D:/"]
+# Files you send Bina from the phone (or drop into the chat) are saved here, a folder per month.
+inbox = "~/Documents/Bina"
+
+[camera]
+# The live view's sound, both ways (the app's "שידור חי"): which microphone the phone hears, and which
+# speakers play what the phone says. Part of the device's name as Windows shows it; empty = Windows' default
+# (a headset when it's the default: for the room, name the speakers here).
+live_mic = ""
+live_speaker = ""

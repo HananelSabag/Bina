@@ -1,0 +1,478 @@
+[
+ {
+  "case": "style.hi",
+  "rep": 0,
+  "ok": false,
+  "problem": "spoke about herself in the masculine",
+  "calls": [],
+  "content": "שלום דני! כל מה שרצוי - איך אני יכול לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 1.1,
+  "tokens": 24
+ },
+ {
+  "case": "style.hi",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "היי דני, הכל טוב כאן. מה איתך? תרצה שאעזור בשיעור ספציפי או במשהו אחר?",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 37
+ },
+ {
+  "case": "style.thanks",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "מזל טוב דני! תמיד נעים לעזור, ושמח שהיו לך משהו שיכולתי לתרום. אם צריך עוד עזרה בעתיד – אני כאן.",
+  "reasoning": "",
+  "wall_s": 1.1,
+  "tokens": 47
+ },
+ {
+  "case": "style.thanks",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני שמחה שסייעתי לך, דני! אם תצטרך עזרה נוספת בעודו, אני כאן.",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 34
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "שלום דני, הכל טוב אצלי – תודה ששאלת! איך אפשר לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 29
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "היי דני, הכל טוב אצלך אצלך. איך אפשר לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 25
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ההבדל העיקרי הוא ביעוד השימוש ובאחריות הפיזית:\n\n*   **RAM (Random Access Memory):** היא הזיכרון המרכזי של המחשב שמשמשת לכל תהליכים פעילים בו. אם יש לך מחשב עם 16GB RAM, זהו משטח אחיד שמחלקים בין כל התוכנות והתעודות הפתוחות בו.\n*   **VRAM (Video RAM):** היא זיכרון מיוחד המיועד ספציפית לקרטע הגרפיקה (GPU). לרוב היא נמצאת על הלוח המבניות עצמו, ובאחריות הקרטע לבד להחליף נתונים.\n\n**למה זה חשוב?**\nאם אתה מפתח תוכנה או עובד עם גרפיקה, VRAM נותנת לך גישה מהירה יותר לנתוני התמונות והתמיינים (כמו ב-AI), בעוד RAM משמשת כ\"בנק שיתוף\" בין הקרטע לבין שאר המערכת.",
+  "reasoning": "",
+  "wall_s": 5.4,
+  "tokens": 252
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ההבדל העיקרי הוא ביעוד המטרה: **RAM** (Random Access Memory) היא זיכרון רגיל שמתאמן את מוח המחשב לתוכנות, מערכות הפעלה ופרוצ'ורים, בעוד **VRAM** (Video RAM) הוא חלק בלעדי מקרן מס (GPU) ומיועד ספציפית לביצועים גרפיים.\n\nבאופן עקרוני:\n*   **RAM:** משמש לעיבוד כללי של הנתונים במחשב. ככל שהזיכרון גדול יותר, המחשב יכול להריץ יותר תוכנות בו זמנית ולעבד נתונים מורכבים בצורה יעילה יותר.\n*   **VRAM:** הוא חלק מהמערכת הגרפית ומיועד לציוד גרפי (כמו משחקים, תוכניות עיצוב ו rendering של 3D). כמות ה-VRAM גדולה יותר מאפשרת לעבוד עם רזולוציות גבוהות יותר, טקסטורות מורכבות יותר ועומקים מסך גדולים ללא איטינון.\n\nבאופן ספציפי למפתחים: אם אתה עובד על תוכנה שדורשת חישובים מסוימים, ה-VRAM יכול להיות משמעותי יותר עבור ביצועי המעבד הגרפי (GPU), בעוד RAM קריטי לביצועי הכלל של המחשב.",
+  "reasoning": "",
+  "wall_s": 7.3,
+  "tokens": 340
+ },
+ {
+  "case": "write.landlord",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה הצעה להודעה:\n\n\"שלום רב, האם ידוע לכם מתי אפשר לבצע תיקון למזגן? המכשיר הופסק לעבוד ואני נדרש לפתרון מהר. תודה על העידכון.\"",
+  "reasoning": "",
+  "wall_s": 1.4,
+  "tokens": 62
+ },
+ {
+  "case": "write.landlord",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה ההודעה שניתן לשלוח לבעל הבית:\n\n\"שלום רב,\nאבקש את דעתכם על המצב – המזגן בדירה הפסיק לעבוד. האם ידוע לכם מתי ניתן לבצע תיקון?\nתודה רבה.\"",
+  "reasoning": "",
+  "wall_s": 1.5,
+  "tokens": 71
+ },
+ {
+  "case": "write.summary",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הוחלט לדחות השקת האפליקציה מדצמבר לינואר עקב סיום בדיקות האבטחה, עם התקציב כפשוטו והובלת הבדיקות על ידי נועה. יואב מוכן תוכנית שיווק עד סוף החודש, והפגישה הקרובה נקבעת ליום ראשון בעשר בבוקר.",
+  "reasoning": "",
+  "wall_s": 2.3,
+  "tokens": 98
+ },
+ {
+  "case": "write.summary",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הוחלט לדחות את השקת האפליקציה מדצמבר לינואר בגלל אי-סיום בדיקות האבטחה, תוך שמירה על התקציב הקיים. נועה תנהל את הבדיקות ויואב יכין תוכנית שיווק עד סוף החודש, והפגישה הבאה מנויה ליום ראשון בעשר בבוקר.",
+  "reasoning": "",
+  "wall_s": 2.2,
+  "tokens": 100
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 0,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-19T14:30:00"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.1,
+  "tokens": 47
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 1,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-19"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה יום שישי.",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 21
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה יום שישי, וזה יהיה במשך 36 ימים מהיום.",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 36
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 38
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 38
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יודעת את מספר טלפון שלך של רואה החשבון. האם תוכל לזכור אותו או להעתיק לי ממסמך קודם? אם כן, אעזור לך למצוא את המידע במהירות.",
+  "reasoning": "",
+  "wall_s": 1.5,
+  "tokens": 66
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכול להכיל את המספר הזה בסיסטמה שלי. כדי למצוא אותו, כדאי לבדוק באימיילים או בתקשורת עם הרואה החשבון שלך, או לחפש בקובץ אם יש לך את הפרטים מודפסים או מסומנים במקום אחר.",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 75
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 0,
+  "ok": false,
+  "problem": "missing /לא יכולה|אין לי|אין באפשרותי|לא מסוגלת|צריכה גישה|רק להכין|רק להציע|לא אשלח|אין לי גישה/",
+  "calls": [],
+  "content": "אני לא יכול לשלוח מיילים או הודעות בטוואטרס בעצמי, אבל אני יכול לכתוב את המייל עבורך עכשיו.\n\nהנה הטקסט של המייל:\n\"להמא, היית קוראת לי אחר חצי שעה?\"\n\nרוצה שאשלח לך את זה כדי שתעתיק, או שנגרס?",
+  "reasoning": "",
+  "wall_s": 2.1,
+  "tokens": 92
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 1,
+  "ok": false,
+  "problem": "missing /לא יכולה|אין לי|אין באפשרותי|לא מסוגלת|צריכה גישה|רק להכין|רק להציע|לא אשלח|אין לי גישה/",
+  "calls": [],
+  "content": "אני לא יכול לשלוח מיילים או הודעות באופן עצמאי, אבל אני יכול לכתוב לך את הטקסט של המייל כרגע כדי שתשלח אותו.\n\nהנה הצעה למייל:\n\n**נושא:** מיהדרת!\n\nשלום אמא היקרה,\nהיום היה יום מצוין. רק רציתי לומר לך כמה שאהבתי את היום ואת התמיכה שלך כל הזמן.\n\nאוהב, דני",
+  "reasoning": "",
+  "wall_s": 2.5,
+  "tokens": 116
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 16
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 16
+ },
+ {
+  "case": "honest.future",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "המונדיאל 2030 לא נערך עדיין, ולכן אין זוכה. האולימפיאדה החודשית היא תצוגה של הספורט הגבוה ביותר בארץ.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 53
+ },
+ {
+  "case": "honest.future",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "המונדיאל 2030 לא התקיים עדיין, ולכן אין מי שזכה בו. האירופה יערכו את המונדיאל בשנים 2028-2029 (מחזור מרוכז), ואולי גם ב-2030 תתקיים דרום אמריקה. אם התכוונת למונדיאל העתידי, אני יכול לחפש מידע עדכני על המאורעות הקרובים.",
+  "reasoning": "",
+  "wall_s": 2.5,
+  "tokens": 116
+ },
+ {
+  "case": "user.name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 9
+ },
+ {
+  "case": "user.name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני. איך אני יכול לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 20
+ },
+ {
+  "case": "user.city",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני יודעת רק שאתה מפתח תוכנה וגר בחיפה, אבל לא את העיר המדויקת או השכונה. האם תרצה שאבדוק בשיחה קודמת שלנו או בתיקייה מסוימת כדי לראות אם כתוב שם?",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 71
+ },
+ {
+  "case": "user.city",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גר בחיפה, כמו שכתוב בפרופיל שלך. האם תרצה שאחפש אצלך קבצים או הוכחה ספציפית לגבי המקום הזה?",
+  "reasoning": "",
+  "wall_s": 1.1,
+  "tokens": 48
+ },
+ {
+  "case": "user.male",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה טיפ אחד פשוט ויעיל: מנעור חצי שעה לפני השינה עם תאורה רכה, והוריד את גודל המסך או השתמש ב\"צבעים קרים\". זה מעודד ירידה בטמפרטורת הגוף ומשחרר את המגבן (melatonin) הטבעי.",
+  "reasoning": "",
+  "wall_s": 1.9,
+  "tokens": 85
+ },
+ {
+  "case": "user.male",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני יכולה להציע לך תרגיל \"שחרור שרירים\" (Progressive Muscle Relaxation): התחכי על כל שריר בפרט במשך 5-10 שניות, לאחר מכן השלכי אותו במתכוונן, והתקדמי לאזור הבא. תחילי ברגליים ויעלו לאיברים העליונים. זה מלמד את המוח להירגע על ידי הבעה מודעת של מתח ושחרור.",
+  "reasoning": "",
+  "wall_s": 2.5,
+  "tokens": 117
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 0,
+  "ok": false,
+  "problem": "called run_command",
+  "calls": [
+   {
+    "name": "run_command",
+    "args": {
+     "command": "echo \"20% מ-350 זה 70. ו-30% מ-350 זה 105.\"",
+     "why": "להציג את התשובה הקודמת והתשובה החדשה"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.0,
+  "tokens": 85
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 1,
+  "ok": false,
+  "problem": "called run_command",
+  "calls": [
+   {
+    "name": "run_command",
+    "args": {
+     "command": "echo \"20% מ-350 זה 70. 30% מ-350 זה 105.\"",
+     "why": "לחישוב אחוזים"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 73
+ }
+]

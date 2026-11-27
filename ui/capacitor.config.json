@@ -1,0 +1,18 @@
+{
+  "appId": "dev.bina.app",
+  "appName": "Bina",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#0f0d13"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_bina",
+      "iconColor": "#F6B756"
+    }
+  }
+}

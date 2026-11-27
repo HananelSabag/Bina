@@ -1,0 +1,62 @@
+# Model profiles. Weights and the llama.cpp build live outside the repo,
+# under ai_home (override with the BINA_AI_HOME environment variable).
+#
+# extra_args "-np 1": one request slot. llama-server defaults to 4 slots sharing one KV cache;
+# with one user, a single slot keeps the whole context and the prompt cache in one place.
+
+[paths]
+ai_home = "D:/AI"
+llama_cpp = "llama.cpp/b12359"   # llama.cpp v1.0.0, Windows CUDA 13.5 build
+
+# Fast model: small dense model that fits entirely in VRAM.
+[models.fast]
+file = "models/Qwen3.5-4B/Qwen3.5-4B-Q4_K_M.gguf"
+port = 8081
+ctx = 32768
+gpu_layers = 99
+extra_args = ["-np", "1"]
+
+# Smart model: 35B MoE (256 experts, 8 active per token, 40 layers).
+# Attention, DeltaNet and shared weights on the GPU; the routed experts of the
+# first n_cpu_moe layers stay in system RAM. All 40 on the CPU: putting 3 layers
+# of experts on the GPU was only ~5% faster but cost ~1.1GB of VRAM, and with
+# other apps open that pushed the total past 6GB (see lab/01-inference).
+[models.smart]
+file = "models/Qwen3.6-35B-A3B/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"
+port = 8082
+ctx = 32768
+gpu_layers = 99
+n_cpu_moe = 40
+extra_args = ["-np", "1"]
+# Vision: Qwen3.6 was trained on images; this file is its eyes (unsloth/Qwen3.6-35B-A3B-GGUF,
+# mmproj-F16.gguf, 899MB). Each image is cut to at most image_max_tokens tokens.
+mmproj = "models/Qwen3.6-35B-A3B/mmproj-F16.gguf"
+image_max_tokens = 1024
+
+# "Pearl" (Gemma = a gem; פנינה rhymes with בינה): Gemma 4 E4B, good Hebrew for its size. Leave GPU placement
+# to llama.cpp so it can fit the available VRAM; 16K has room for the tools and the conversation.
+# prompt = "lean": with Bina's long prompt it wrote its tool calls as text (26.11, chat.LEAN_PROMPT).
+# think = true: always thinks first. Measured 26.11 on the user's real asks (lean prompt, 32 tools):
+# without thinking 3 of 5 tool calls (the reminder and the WhatsApp message came back as questions or
+# as text); with it 5 of 5, dates right. sampling: Gemma's top_p/top_k, temperature 0.3 (1.0 missed
+# calls at random; Qwen's presence_penalty 1.5 isn't for it).
+[models.gemma]
+nickname = "Pearl"
+file = "models/Gemma-4-E4B/gemma-4-E4B-it-Q4_0.gguf"
+port = 8084
+ctx = 16384
+extra_args = ["-np", "1", "--fit", "on", "--fit-target", "768"]
+prompt = "lean"
+think = true
+sampling = { temperature = 0.3, top_p = 0.95, top_k = 64 }
+
+# Stage 5 (21.11): fast with a LoRA trained on smart's work. It lost to plain fast on the evals
+# (tools 65/96 against 73/96: the data taught run_command 28 times and add_note never), so it's off.
+# Turn it back on to compare a better-balanced run (lab/05-distill/README.md):
+# [models.fast-tuned]
+# file = "models/Qwen3.5-4B/Qwen3.5-4B-Q4_K_M.gguf"
+# lora = "bina-data/training/lora-2026-11-21/epoch-2.gguf"
+# port = 8085  # its own port, like every profile (8083 is the embedding server)
+# ctx = 32768
+# gpu_layers = 99
+# extra_args = ["-np", "1"]

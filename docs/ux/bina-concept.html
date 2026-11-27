@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'">
+<title>בינה — הצעת ממשק</title>
+<style>
+:root{color-scheme:light;--canvas:#f1ebe1;--surface:#fffdfa;--soft:#f7f2e9;--ink:#211a14;--muted:#65594d;--line:#e6dbcb;--accent:#793a18;--amber:#f6e0bf;--focus:#923e16;--ok:#365f48;--warning:#974822;--radius:20px;font:16px/1.5 'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-width:300px;background:var(--canvas);color:var(--ink)}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+button,summary{-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+small{font-size:.82rem}
+.muted{color:var(--muted)}
+.top{border-bottom:1px solid #ded0bd;background:#fbf6ed}
+.top-inner{max-width:1200px;margin:auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.identity{display:flex;align-items:center;gap:11px}
+.mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#34261c;color:#fff3db}
+.mark i{width:19px;height:19px;border:1.5px solid #ffe2b0;border-radius:50%;position:relative}
+.mark i:after{position:absolute;content:"";inset:4px;border-radius:50%;background:#f8c17e}
+.identity strong{display:block;font-size:1.15rem;line-height:1.2}
+.identity small{display:block;margin-top:2px;color:var(--muted)}
+.segment{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.segment button{white-space:nowrap;border:0;background:transparent;border-radius:10px;padding:0 12px;min-height:42px;color:var(--muted);font-size:.87rem;font-weight:600}
+.segment button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #4b342420}
+.stage{padding:30px 20px 40px;min-height:calc(100dvh - 65px);background:radial-gradient(ellipse at 42% 4%,#fbf6ed 0%,var(--canvas) 64%)}
+.phone{max-width:450px;min-height:680px;margin:auto;background:var(--surface);border:1px solid #dcccba;border-radius:28px;box-shadow:0 18px 55px #59442d24;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(740px,calc(100dvh - 126px))}
+.phone-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.phone-status{display:flex;align-items:center;gap:10px}
+.phone-head .mark{width:34px;height:34px;border-radius:10px}
+.phone-head .mark i{width:16px;height:16px}
+.phone-head .mark i:after{inset:3.5px}
+.phone-name{font-size:1.1rem;font-weight:700;line-height:1.2}
+.connection{display:flex;align-items:center;gap:5px;color:var(--ok);font-size:.76rem;margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.model{min-height:44px;display:flex;align-items:center;gap:8px;border:1px solid #e5cda9;border-radius:12px;background:#fbefdb;padding:0 11px;white-space:nowrap;font-weight:650;font-size:.9rem;color:var(--accent)}
+.model .caret{font-size:.7rem;margin-inline-start:3px}
+.phone-main{min-height:0;position:relative;background:var(--surface)}
+.phone-view{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
+.view-pad{padding:22px 18px}
+.page-title{font-size:1.56rem;letter-spacing:-.025em;line-height:1.2;margin-bottom:16px}
+.chat{display:flex;flex-direction:column}
+.transcript{overflow:auto;min-height:0;flex:1;padding:24px 18px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.chat-day{align-self:center;color:var(--muted);font-size:.82rem}
+.bubble{max-width:94%;border-radius:16px;padding:12px 14px}
+.bubble.user{align-self:flex-end;background:#f3e4d1;border-bottom-left-radius:5px}
+.answer{padding:5px 0;width:100%}
+.answer>p{margin-bottom:9px}
+.answer ul{margin:0 0 8px;padding-inline-start:22px}
+.answer li{margin:3px 0}
+.inline-detail{font-size:.88rem;color:var(--muted)}
+summary{cursor:pointer}
+.inline-detail summary{color:var(--accent);min-height:40px;align-content:center}
+.inline-detail p{padding:0 8px 8px}
+.compose{display:flex;align-items:center;gap:8px;margin:0 13px 10px;padding:6px 7px 6px 6px;border:1px solid var(--line);border-radius:16px;background:#fdf9f1}
+.compose input{min-width:0;flex:1;border:0;background:transparent;padding:8px;color:var(--ink)}
+.send{width:45px;min-width:45px;height:45px;background:#503120;border:0;border-radius:12px;color:#fff4e3;font-size:1.2rem}
+.phone-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:5px 6px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fcf7ee}
+.phone-nav button{min-height:51px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-size:.84rem;font-weight:650;display:flex;align-items:center;justify-content:center;gap:5px}
+.phone-nav button[aria-pressed="true"]{background:#faead2;color:var(--accent)}
+.nav-ico{font-weight:400;font-size:1.12rem}
+.counter{display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;border-radius:8px;background:#e9d0ad;font-size:.73rem;color:#552607}
+.activity-tabs{margin-bottom:17px}
+.activity-tabs button{flex:1}
+.group-title{font-weight:700;font-size:1.03rem;margin:19px 0 9px}
+.action-card{padding:16px;border:1px solid #e8ca9b;border-inline-start:3px solid #a76228;background:#fbefda;border-radius:16px;margin:0 0 18px}
+.action-card h3{font-size:1.06rem;margin:2px 0}
+.action-card .label{color:var(--accent);font-size:.8rem;font-weight:700}
+.action-card p{color:#5d4c3b;font-size:.9rem}
+.button{min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-weight:650;font-size:.88rem}
+.button.primary{background:#503120;color:#fff6e9;border-color:#503120}
+.button.subtle{color:var(--accent);border-color:transparent;background:transparent}
+.action-card .button{margin-top:11px}
+.rows{border-top:1px solid var(--line)}
+.item{margin:0;border-bottom:1px solid var(--line);background:transparent}
+.item summary{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:58px;padding:8px 1px;gap:7px;align-items:center;list-style:none}
+.item summary::-webkit-details-marker{display:none}
+.item summary:after{content:"‹";font-size:1.3rem;color:var(--accent);line-height:1;transition:transform .16s ease}
+.item[open] summary:after{transform:rotate(-90deg)}
+.item b{display:block;line-height:1.28}
+.item .sub{display:block;color:var(--muted);font-size:.84rem;margin-top:3px}
+.item p{padding:0 0 12px;color:var(--muted);font-size:.93rem}
+.empty{background:var(--soft);padding:13px 15px;border-radius:13px;color:var(--muted)}
+.settings-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.91rem}
+.settings-details{padding-bottom:9px}
+.setting-link{margin-top:16px}
+.desktop{max-width:1120px;margin:auto;min-height:625px;overflow:hidden;display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--surface);border:1px solid #dfd1c0;border-radius:24px;box-shadow:0 16px 42px #59442d22}
+.control-rail{background:#f9f3e9;padding:22px 13px;border-inline-end:1px solid var(--line)}
+.control-rail h2{font-size:1.16rem;margin:3px 10px 21px}
+.control-rail button{display:block;width:100%;min-height:45px;padding:9px 12px;text-align:right;border:0;background:transparent;border-radius:10px;font-weight:650;color:var(--muted)}
+.control-rail button[aria-pressed="true"]{background:#eedabe;color:#44271b}
+.control-content{padding:26px 29px 34px}
+.control-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:19px}
+.control-title h1{font-size:1.8rem;letter-spacing:-.035em}
+.ready-line{color:var(--ok);font-size:.87rem;display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:#fbf6ed;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column}
+.stat span{font-size:.82rem;color:var(--muted)}
+.stat b{font-size:1.07rem;margin-top:4px}
+.control-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.control-item .item-copy{min-width:0}
+.control-item p{margin-top:4px;font-size:.9rem;color:var(--muted)}
+.issue{color:var(--warning);font-weight:700;font-size:.85rem}
+.dialog{width:min(410px,calc(100% - 28px));padding:19px 20px;border:1px solid #dac9af;border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:0 25px 85px #2d231c52}
+.dialog::backdrop{background:#2f261e75}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.dialog-head h2{font-size:1.2rem}
+.close{width:44px;height:44px;border:0;border-radius:11px;background:var(--soft);font-size:1.25rem}
+.model-list{display:grid;gap:6px}
+.model-option{min-height:59px;border:1px solid var(--line);background:var(--surface);border-radius:11px;text-align:right;padding:7px 11px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.model-option b{display:block}
+.model-option small{color:var(--muted)}
+.model-option[aria-pressed="true"]{background:#f9ead3;border-color:#e3bc86}
+.dialog-body{padding:0 0 14px}
+.dialog-body .muted{margin-top:8px}
+.footer-note{max-width:1120px;margin:14px auto 0;text-align:center;color:var(--muted);font-size:.8rem}
+.sr-only{position:absolute;clip:rect(0,0,0,0);clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:650px){
+.top-inner{padding:7px 10px;gap:4px}
+.top .mark{display:none}
+.identity strong{font-size:1rem}
+.identity small{font-size:.72rem}
+.top .segment button{padding:0 9px;font-size:.79rem}
+.stage{padding:0;min-height:calc(100dvh - 59px)}
+.phone{height:calc(100dvh - 56px);min-height:440px;max-width:none;margin:0;border-radius:0;border:0;box-shadow:none}
+.footer-note{display:none}
+.desktop{grid-template-columns:minmax(0,1fr);min-height:calc(100dvh - 58px);border:0;border-radius:0;box-shadow:none}
+.control-rail{padding:5px 7px;border-inline-end:0;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap}
+.control-rail h2{display:none}
+.control-rail button{display:inline-block;width:auto;flex:1 0 auto;text-align:center;font-size:.81rem;padding-inline:7px;min-height:44px}
+.control-content{padding:19px 15px}
+.control-title h1{font-size:1.45rem}
+.stat{padding:8px}
+.stat b{font-size:.93rem}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="identity"><span class="mark" aria-hidden="true"><i></i></span><div><strong>הצעת ממשק לבינה</strong><small>הדגמה · נתוני דמה</small></div></div>
+    <nav class="segment" aria-label="תצוגת ההדגמה">
+      <button type="button" data-preview="phone" aria-pressed="true">טלפון</button>
+      <button type="button" data-preview="desktop" aria-pressed="false">חדר בקרה</button>
+    </nav>
+  </div>
+</header>
+<main class="stage">
+<section id="phone" class="phone" aria-label="בינה בטלפון">
+  <header class="phone-head">
+    <div class="phone-status"><span class="mark" aria-hidden="true"><i></i></span><div><div class="phone-name">בינה</div><div class="connection"><span class="dot"></span>מחוברת</div></div></div>
+    <button class="model" id="model-button" aria-haspopup="dialog" aria-label="בחירת מודל, smart נבחר"><span>מודל</span><bdi id="chosen-model">smart</bdi><span class="caret" aria-hidden="true">▾</span></button>
+  </header>
+  <div class="phone-main">
+    <section class="phone-view chat" id="chat" aria-label="צ׳אט">
+      <div id="transcript" class="transcript" aria-live="polite">
+        <span class="chat-day">היום</span>
+        <p class="bubble user">איך היום שלי נראה?</p>
+        <div class="answer">
+          <p>יש לך פגישה אחת ותזכורת אחת.</p>
+          <ul><li><bdi>10:30</bdi> · פגישת תיאום</li><li><bdi>17:00</bdi> · להשקות את העציצים</li></ul>
+          <details class="inline-detail"><summary>מקורות התשובה</summary><p>היומן שלך והתזכורות בבינה.</p></details>
+        </div>
+      </div>
+      <form class="compose" id="demo-chat"><input id="message" aria-label="הודעה לבינה" placeholder="לכתוב לבינה…" autocomplete="off"><button class="send" type="submit" aria-label="שליחה בהדגמה">↑</button></form>
+    </section>
+    <section class="phone-view view-pad" id="activity" aria-labelledby="activity-title" hidden>
+      <h1 class="page-title" id="activity-title">הפעילות שלך</h1>
+      <nav class="segment activity-tabs" aria-label="סינון פעילות">
+        <button type="button" data-activity="now" aria-pressed="true">עכשיו</button>
+        <button type="button" data-activity="upcoming" aria-pressed="false">בהמשך</button>
+        <button type="button" data-activity="archive" aria-pressed="false">ארכיון</button>
+      </nav>
+      <div id="now" data-activity-panel>
+        <div id="draft-card" class="action-card">
+          <div class="label">טיוטת WhatsApp מוכנה</div><h3>הודעה לדנה</h3>
+          <p>היי דנה, נוח לך לדבר מחר בבוקר?</p>
+          <button class="button primary" id="review-draft">לבדוק טיוטה</button>
+        </div>
+        <p class="empty" id="nothing-to-do" hidden>אין כרגע מה שמחכה לך.</p>
+        <h2 class="group-title">עדכונים מהיום</h2>
+        <div class="rows">
+          <details class="item"><summary><span><b>סיכום בוקר</b><span class="sub">פגישה אחת, תזכורת אחת · 07:00</span></span></summary><p>פגישת תיאום ב־10:30. ב־17:00 תזכורת להשקות את העציצים.</p></details>
+          <details class="item"><summary><span><b>סיכום תכנון השבוע</b><span class="sub">שתי החלטות להמשך · 08:15</span></span></summary><p>להכין את רשימת הציוד עד רביעי, ולעבור על התכנית ביום חמישי.</p></details>
+        </div>
+      </div>
+      <div id="upcoming" data-activity-panel hidden>
+        <div class="rows">
+          <details class="item"><summary><span><b>להשקות את העציצים</b><span class="sub">היום, 17:00 · תזכורת</span></span></summary><p>התראה מתוזמנת בטלפון.</p></details>
+          <details class="item"><summary><span><b>סיכום בוקר</b><span class="sub">מחר, 07:00 · כל יום</span></span></summary><p>בינה תסכם את היומן ואת התזכורות של היום.</p></details>
+        </div>
+      </div>
+      <div id="archive" data-activity-panel hidden>
+        <div class="rows">
+          <details id="archived-draft" class="item" hidden><summary><span><b>טיוטה לדנה</b><span class="sub">טופלה · היום</span></span></summary><p>הטיוטה סומנה כטופלה בהדגמה.</p></details>
+          <details class="item"><summary><span><b>אתמול</b><span class="sub">סיכום בוקר ותזכורת</span></span></summary><p>סיכום הבוקר הושלם והתזכורת הגיעה במועד.</p></details>
+          <details class="item"><summary><span><b>בשבוע שעבר</b><span class="sub">5 ריצות של סיכום הבוקר</span></span></summary><p>ארבע ריצות הסתיימו. ריצה אחת דולגה כשהמחשב ישן.</p></details>
+        </div>
+      </div>
+    </section>
+    <section class="phone-view view-pad" id="settings" aria-labelledby="settings-title" hidden>
+      <h1 class="page-title" id="settings-title">הגדרות</h1>
+      <div class="rows">
+        <details class="item"><summary><span><b>הטלפון הזה</b><span class="sub">התראות והרשאות · ההתראות פעילות</span></span></summary><div class="settings-details"><div class="settings-row"><span>התראות</span><strong>פעילות</strong></div><div class="settings-row"><span>מיקרופון</span><strong>בעת שימוש</strong></div></div></details>
+        <details class="item"><summary><span><b>חיבורים</b><span class="sub">המחשב מחובר · יומן פעיל</span></span></summary><div class="settings-details"><div class="settings-row"><span>המחשב</span><strong>מחובר</strong></div><div class="settings-row"><span>יומן</span><strong>מחובר</strong></div><div class="settings-row"><span>Gmail</span><strong>לא מחובר</strong></div></div></details>
+        <details class="item"><summary><span><b>עליך וזיכרון</b><span class="sub">פרופיל והעדפות שמורות</span></span></summary><div class="settings-details"><div class="settings-row"><span>שפה</span><strong>עברית</strong></div><div class="settings-row"><span>זיכרון</span><strong>פעיל</strong></div></div></details>
+      </div>
+      <button class="button subtle setting-link" data-preview="desktop">לעבור לחדר הבקרה ←</button>
+    </section>
+  </div>
+  <nav class="phone-nav" aria-label="ניווט בטלפון">
+    <button type="button" data-page="chat" aria-pressed="true">צ׳אט</button>
+    <button type="button" data-page="activity" aria-pressed="false">פעילות <span class="counter" id="activity-count" aria-label="פריט אחד מחכה לך">1</span></button>
+    <button type="button" data-page="settings" aria-pressed="false">הגדרות</button>
+  </nav>
+</section>
+<section id="desktop" class="desktop" aria-label="חדר הבקרה של בינה" hidden>
+  <nav class="control-rail" aria-label="ניווט בחדר הבקרה">
+    <h2>חדר הבקרה</h2>
+    <button type="button" data-control="overview" aria-pressed="true">סקירה</button>
+    <button type="button" data-control="automations" aria-pressed="false">אוטומציות</button>
+    <button type="button" data-control="access" aria-pressed="false">גישה והרשאות</button>
+    <button type="button" data-control="diagnostics" aria-pressed="false">אבחון</button>
+  </nav>
+  <div class="control-content">
+    <section id="overview" data-control-panel>
+      <div class="control-title"><h1>סקירה</h1><span class="ready-line"><span class="dot"></span>בינה מחוברת</span></div>
+      <div class="stats">
+        <div class="stat"><span>צריך טיפול</span><b>ריצה אחת</b></div>
+        <div class="stat"><span>ההרצה הבאה</span><b>מחר, 07:00</b></div>
+        <div class="stat"><span>הטלפון</span><b>מחובר</b></div>
+      </div>
+      <h2 class="group-title">צריך טיפול</h2>
+      <div class="control-item"><div class="item-copy"><div class="issue">נכשלה · אתמול 19:00</div><strong>בדיקת גיבוי מקומי</strong><p>תיקיית הגיבוי לא הייתה זמינה.</p></div><button class="button primary run-details">לפרטי הריצה</button></div>
+      <h2 class="group-title">אחרונות</h2>
+      <div class="control-item"><div class="item-copy"><strong>סיכום בוקר</strong><p>הסתיים · היום 07:00</p></div><button class="button" data-control="automations">ליומן הריצות</button></div>
+    </section>
+    <section id="automations" data-control-panel hidden>
+      <div class="control-title"><h1>אוטומציות</h1></div>
+      <div class="rows">
+        <details class="item"><summary><span><b>סיכום בוקר</b><span class="sub">פעילה · כל יום ב־07:00</span></span></summary><p>ריצה אחרונה: היום, 07:00 · הסתיימה.</p></details>
+        <details class="item"><summary><span><b>בדיקת גיבוי מקומי</b><span class="sub">חד־פעמית · ריצה אחרונה נכשלה</span></span></summary><p><button class="button run-details">לפרטי הריצה</button></p></details>
+      </div>
+    </section>
+    <section id="access" data-control-panel hidden>
+      <div class="control-title"><h1>גישה והרשאות</h1></div>
+      <div class="rows">
+        <details class="item"><summary><span><b>מכשירים</b><span class="sub">המחשב והטלפון מחוברים</span></span></summary><p>לכל מכשיר צימוד משלו.</p></details>
+        <details class="item"><summary><span><b>גישה מהרשת הביתית</b><span class="sub">סגורה · חיבור דרך Tailscale</span></span></summary><p>החיבור למחשב עובר דרך ההתקן המהימן ב־Tailscale.</p></details>
+        <details class="item"><summary><span><b>כלים והרשאות</b><span class="sub">הרשאות לפי סוג פעולה</span></span></summary><p>קריאה ביומן מותרת. גישה למצלמה דורשת אישור.</p></details>
+      </div>
+    </section>
+    <section id="diagnostics" data-control-panel hidden>
+      <div class="control-title"><h1>אבחון</h1></div>
+      <div class="rows">
+        <details class="item"><summary><span><b>מודל וחומרה</b><span class="sub">מצב מנוע, VRAM ו־Context</span></span></summary><p><bdi>smart · 4.4 / 6 GB · 32K</bdi></p></details>
+        <details class="item"><summary><span><b>יומן קריאות</b><span class="sub">פירוט טכני לפי קריאה</span></span></summary><p><bdi>07:00 · tool call · calendar_read</bdi></p></details>
+        <details class="item"><summary><span><b>בדיקות</b><span class="sub">תרחישים סינתטיים</span></span></summary><p>תרחישי עוזרת: 18 מתוך 20 עברו · היום 06:20.</p></details>
+      </div>
+    </section>
+  </div>
+</section>
+<p class="footer-note">קונספט מקומי. הבחירות אינן משנות את בינה הפעילה.</p>
+</main>
+<dialog class="dialog" id="model-dialog" aria-labelledby="model-title">
+  <div class="dialog-head"><h2 id="model-title">בחירת מודל</h2><form method="dialog"><button type="submit" class="close" aria-label="סגירה">×</button></form></div>
+  <div class="model-list">
+    <button class="model-option" data-model="smart" aria-pressed="true"><span><bdi><b>smart</b></bdi><small>בחירת ברירת המחדל לצ׳אט ולכלים</small></span><span aria-hidden="true">✓</span></button>
+    <button class="model-option" data-model="fast" aria-pressed="false"><span><bdi><b>fast</b></bdi><small>לתשובות קצרות ומהירות</small></span><span aria-hidden="true"></span></button>
+    <button class="model-option" data-model="Gemma" aria-pressed="false"><span><bdi><b>Gemma</b></bdi><small>מודל נוסף למשימות טקסט</small></span><span aria-hidden="true"></span></button>
+  </div>
+</dialog>
+<dialog class="dialog" id="draft-dialog" aria-labelledby="draft-title">
+  <div class="dialog-head"><h2 id="draft-title">טיוטה לדנה</h2><form method="dialog"><button type="submit" class="close" aria-label="סגירה">×</button></form></div>
+  <div class="dialog-body"><p>היי דנה, נוח לך לדבר מחר בבוקר?</p><p class="muted">טיוטה בהדגמה. היא אינה נשלחת.</p></div>
+  <button class="button primary" id="finish-draft">לסמן כטופלה</button>
+</dialog>
+<dialog class="dialog" id="run-dialog" aria-labelledby="run-title">
+  <div class="dialog-head"><h2 id="run-title">בדיקת גיבוי מקומי</h2><form method="dialog"><button type="submit" class="close" aria-label="סגירה">×</button></form></div>
+  <div class="dialog-body"><p><b>הריצה נכשלה.</b> תיקיית הגיבוי לא הייתה זמינה.</p><p class="muted">התחילה אתמול ב־19:00. לא מתוכננת ריצה נוספת.</p></div>
+</dialog>
+<div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+<script>
+const byId = (id) => document.getElementById(id);
+const all = (selector) => Array.from(document.querySelectorAll(selector));
+function setScope(buttonSelector, dataKey, ids, selected) {
+  for (const id of ids) byId(id).hidden = id !== selected;
+  for (const button of all(buttonSelector)) button.setAttribute('aria-pressed', String(button.dataset[dataKey] === selected));
+}
+function focusView(id) {
+  const view = byId(id);
+  const heading = view.querySelector('h1,h2');
+  if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+}
+const previewModes = ['phone','desktop'];
+all('[data-preview]').forEach((button) => button.addEventListener('click', () => {
+  setScope('.top [data-preview]', 'preview', previewModes, button.dataset.preview);
+  window.scrollTo({top:0});
+  if (!button.closest('.top')) focusView(button.dataset.preview);
+}));
+all('[data-page]').forEach((button) => button.addEventListener('click', () => {
+  setScope('[data-page]', 'page', ['chat','activity','settings'], button.dataset.page);
+}));
+all('[data-activity]').forEach((button) => button.addEventListener('click', () => {
+  setScope('[data-activity]', 'activity', ['now','upcoming','archive'], button.dataset.activity);
+}));
+all('[data-control]').forEach((button) => button.addEventListener('click', () => {
+  setScope('.control-rail [data-control]', 'control', ['overview','automations','access','diagnostics'], button.dataset.control);
+  if (!button.closest('.control-rail')) focusView(button.dataset.control);
+}));
+byId('model-button').addEventListener('click', () => byId('model-dialog').showModal());
+all('[data-model]').forEach((button) => button.addEventListener('click', () => {
+  const model = button.dataset.model;
+  byId('chosen-model').textContent = model;
+  byId('model-button').setAttribute('aria-label','בחירת מודל, ' + model + ' נבחר');
+  for (const option of all('[data-model]')) {
+    const chosen = option === button;
+    option.setAttribute('aria-pressed', String(chosen));
+    option.lastElementChild.textContent = chosen ? '✓' : '';
+  }
+  byId('model-dialog').close();
+  byId('announcement').textContent = 'נבחר המודל ' + model + ' בהדגמה.';
+}));
+byId('review-draft').addEventListener('click', () => byId('draft-dialog').showModal());
+byId('finish-draft').addEventListener('click', () => {
+  byId('draft-dialog').close();
+  for (const id of ['draft-card','activity-count']) byId(id).hidden = true;
+  for (const id of ['archived-draft','nothing-to-do']) byId(id).hidden = false;
+  byId('announcement').textContent = 'הטיוטה סומנה כטופלה ועברה לארכיון.';
+  document.querySelector('[data-activity="now"]').focus();
+});
+all('.run-details').forEach((button) => button.addEventListener('click', () => byId('run-dialog').showModal()));
+byId('demo-chat').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const input = byId('message');
+  const text = input.value.trim();
+  if (!text) return;
+  const request = document.createElement('p');
+  request.className = 'bubble user'; request.textContent = text; request.dir = 'auto';
+  const reply = document.createElement('p');
+  reply.className = 'answer'; reply.textContent = 'זו תצוגת הדגמה. ההודעה נשארה כאן.';
+  byId('transcript').append(request, reply);
+  byId('transcript').scrollTop = byId('transcript').scrollHeight;
+  input.value = '';
+});
+</script>
+</body>
+</html>

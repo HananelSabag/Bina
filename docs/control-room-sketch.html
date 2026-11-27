@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bina control room sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500&family=Heebo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f18;--text:#eef0f5;--text-2:rgba(238,240,245,.64);--text-3:rgba(238,240,245,.4);--voice:#f4f1ea;--edge:rgba(255,255,255,.12);--edge-hi:rgba(255,255,255,.17);--hover:rgba(255,255,255,.06);--amber:#f3b664;--amber-soft:rgba(243,182,100,.14);--amber-edge:rgba(243,182,100,.34);--ok:#7be0a6;--warn:#f5c86a;--bad:#ff8a7a;--teal:#6fd6c4;--bar:rgba(19,24,35,.74)}
+*{box-sizing:border-box}
+body{margin:0;background:#06080d;color:var(--text);font:14px/1.55 Heebo,system-ui,sans-serif;padding:28px}
+.caption{max-width:1440px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.caption b{font-size:18px}.caption span{color:var(--text-2)}
+.scene{background:radial-gradient(55% 45% at 30% 0%,rgba(243,182,100,.20),transparent 70%),radial-gradient(45% 40% at 100% 100%,rgba(111,214,196,.12),transparent 70%),var(--bg)}
+.glass{background:rgba(255,255,255,.05);backdrop-filter:blur(28px) saturate(170%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge-hi),0 10px 40px rgba(0,0,0,.35)}
+.room{max-width:1440px;height:900px;margin:0 auto;border-radius:22px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:12px;padding:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+
+/* the rail */
+.rail{border-radius:20px;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 4px;font:500 21px "Frank Ruhl Libre",serif}
+.brand small{display:block;font:12px Heebo,sans-serif;color:var(--text-3)}
+.orb-s{width:34px;height:34px;border-radius:11px;background:radial-gradient(circle at 40% 35%,#ffd49a,#a2621f 70%);box-shadow:0 0 18px rgba(243,182,100,.35);flex:none}
+.nav{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;color:var(--text-2);text-decoration:none;font-size:14px}
+.nav a.on{background:var(--amber-soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--amber-edge)}
+.nav a i{width:18px;height:18px;border-radius:6px;border:1.6px solid currentColor;opacity:.75;flex:none}
+.nav a.on i{color:var(--amber);opacity:1}
+.nav a em{margin-inline-start:auto;font-style:normal;font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.rail .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.state{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--hover);border:1px solid var(--edge);font-size:12.5px;color:var(--text-2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
+.back{padding:9px 10px;border-radius:12px;border:1px solid var(--edge);color:var(--text-2);text-align:center;font-size:13px}
+
+/* the page */
+.main{display:grid;grid-template-rows:auto auto 1fr;gap:12px;min-height:0}
+.head{display:flex;align-items:center;gap:14px;padding:6px 8px 0}
+.head h1{margin:0;font:500 30px "Frank Ruhl Libre",serif;color:var(--voice)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 11px;border-radius:999px;background:var(--amber-soft);border:1px solid var(--amber-edge);color:var(--amber)}
+.live .dot{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:breathe 1.2s ease-in-out infinite}
+.head .sp{flex:1}
+.btn{font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid var(--edge);background:var(--hover);color:var(--text-2)}
+.btn.p{background:linear-gradient(180deg,#ffd49a,var(--amber));color:#2a1a06;border:0;font-weight:500}
+
+.row1{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+.card{border-radius:20px;padding:16px 18px;min-width:0}
+.card h2{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--text-3);display:flex;align-items:center;gap:8px}
+.card h2 b{color:var(--text-2);font-weight:500}
+.card h2 .sp{flex:1}
+
+/* the brain, now */
+.now{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:center}
+.brain{position:relative;width:260px;height:260px}
+.brain svg{position:absolute;inset:0}
+.ring{animation:spin 18s linear infinite;transform-origin:130px 130px}
+.pulse{animation:out 2.4s ease-out infinite;transform-origin:130px 130px}
+.pulse.b{animation-delay:1.2s}
+.node{animation:glow 2.2s ease-in-out infinite}
+.node.n2{animation-delay:.4s}.node.n3{animation-delay:.8s}.node.n4{animation-delay:1.2s}.node.n5{animation-delay:1.6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes out{0%{opacity:.55;transform:scale(.62)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes glow{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+.doing .what{font:500 22px "Frank Ruhl Libre",serif;color:var(--voice);margin-bottom:2px}
+.doing .sub{color:var(--text-2);font-size:13.5px}
+.doing .sub b{color:var(--amber);font-weight:500;font-variant-numeric:tabular-nums}
+.stages{display:flex;gap:6px;margin:16px 0 14px}
+.stages span{flex:1;text-align:center;font-size:12px;padding:7px 4px;border-radius:10px;border:1px solid var(--edge);color:var(--text-3)}
+.stages span.done{color:var(--text-2);background:var(--hover)}
+.stages span.cur{color:var(--amber);border-color:var(--amber-edge);background:var(--amber-soft)}
+.conv{font-size:13px;color:var(--text-2);padding:10px 12px;border-radius:12px;background:var(--hover);border:1px solid var(--edge)}
+.conv b{color:var(--text);font-weight:500}
+.stop{margin-top:10px;display:flex;gap:8px}
+
+/* model, memory, context */
+.side{display:grid;grid-template-rows:auto auto auto;gap:12px}
+.model{display:flex;align-items:baseline;gap:10px}
+.model .n{font:500 24px Heebo,sans-serif;direction:ltr}
+.model .m{color:var(--text-2);font-size:12.5px;direction:ltr}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.facts div{padding:8px 10px;border-radius:12px;background:var(--hover);border:1px solid var(--edge)}
+.facts small{display:block;color:var(--text-3);font-size:11.5px}
+.facts b{font-weight:500;font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+.meter{height:12px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;display:flex;margin:6px 0 8px}
+.meter i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.big{font:500 18px Heebo,sans-serif;font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+.muted{color:var(--text-3);font-size:12.5px}
+
+.row2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;min-height:0}
+.feed{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.ev{display:grid;grid-template-columns:44px 20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.ev .t{color:var(--text-3);font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+.ev .k{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;font-size:11px;background:var(--hover);border:1px solid var(--edge)}
+.ev .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-2)}
+.ev .d b{color:var(--text);font-weight:500}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--edge);color:var(--text-3);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:rgba(123,224,166,.35)}
+.tag.w{color:var(--warn);border-color:rgba(245,200,106,.35)}
+.tag.x{color:var(--bad);border-color:rgba(255,138,122,.35)}
+.tag.a{color:var(--amber);border-color:var(--amber-edge)}
+
+.tools{display:flex;flex-direction:column;gap:7px}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) 120px 28px 34px;gap:10px;align-items:center;font-size:13px}
+.tool .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.tool .bar i{display:block;height:100%;border-radius:999px;background:var(--c,var(--amber))}
+.tool .c{color:var(--text-3);font-variant-numeric:tabular-nums;text-align:end}
+.sw{width:34px;height:20px;border-radius:999px;background:var(--amber);position:relative;opacity:.9}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:#2a1a06}
+.sw.off{background:rgba(255,255,255,.12)}
+.sw.off::after{inset-inline-start:auto;inset-inline-end:3px;background:var(--text-3)}
+.lv{display:flex;gap:6px;margin-bottom:6px}
+
+.stack{display:grid;grid-template-rows:auto auto;gap:12px;min-height:0}
+.sec-line{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;color:var(--text-2)}
+.sec-line b{color:var(--text);font-weight:500}
+.sec-line .sp{flex:1}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 10px;border-radius:12px;background:var(--hover);border:1px solid var(--edge);font-size:12.5px}
+.toggle .sp{flex:1}
+.evals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.evals div{padding:8px;border-radius:12px;background:var(--hover);border:1px solid var(--edge);text-align:center}
+.evals b{display:block;font:500 18px Heebo,sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+.evals small{color:var(--text-3);font-size:11.5px}
+
+.notes{max-width:1440px;margin:18px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.notes div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--text-2);font-size:13px}
+.notes b{display:block;color:var(--text);font-weight:500;margin-bottom:3px}
+.pages{max-width:1440px;margin:12px auto 0;display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.pages div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12);color:var(--text-2);font-size:12.5px}
+.pages b{display:block;color:var(--text);font-weight:500;font-size:13px;margin-bottom:2px}
+</style>
+</head>
+<body>
+<div class="caption"><b>חדר הבקרה של בינה, סקיצה לאישור (בלוק ד׳)</b><span>המסך הראשי, "המוח". כל המספרים כאן לדוגמה, ובאפליקציה הם יגיעו חיים מבינה</span></div>
+
+<div class="room scene">
+  <aside class="rail glass">
+    <div class="brand"><div class="orb-s"></div><div>בינה<small>חדר הבקרה</small></div></div>
+    <nav class="nav">
+      <a class="on"><i></i>המוח</a>
+      <a><i></i>כלים<em>25</em></a>
+      <a><i></i>מה היא יצרה<em>14</em></a>
+      <a><i></i>זיכרון<em>9</em></a>
+      <a><i></i>אבטחה<em>3 מכשירים</em></a>
+      <a><i></i>בדיקות</a>
+      <a><i></i>יומן קריאות</a>
+      <a><i></i>הגדרות</a>
+    </nav>
+    <div class="foot">
+      <div class="state"><span class="dot"></span><span dir="ltr">smart · ready · 18 tok/s</span></div>
+      <div class="back">← חזרה לצ'אט</div>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="head">
+      <h1>המוח של בינה</h1>
+      <span class="live"><span class="dot"></span>עובדת עכשיו</span>
+      <span class="sp"></span>
+      <span class="btn">Game mode</span>
+      <span class="btn">להחליף מודל</span>
+    </div>
+
+    <div class="row1">
+      <div class="card glass">
+        <h2><b>עכשיו</b><span class="sp"></span>שיחה פעילה · מהטלפון</h2>
+        <div class="now">
+          <div class="brain" aria-hidden="true">
+            <svg viewBox="0 0 260 260">
+              <defs>
+                <radialGradient id="core" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ffe2b5"/><stop offset=".45" stop-color="#f3b664"/><stop offset="1" stop-color="#7a4513"/></radialGradient>
+                <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="rgba(243,182,100,.20)"/><stop offset="1" stop-color="rgba(243,182,100,0)"/></radialGradient>
+              </defs>
+              <circle cx="130" cy="130" r="128" fill="url(#halo)"/>
+              <circle class="pulse" cx="130" cy="130" r="100" fill="none" stroke="rgba(243,182,100,.5)" stroke-width="1.5"/>
+              <circle class="pulse b" cx="130" cy="130" r="100" fill="none" stroke="rgba(243,182,100,.5)" stroke-width="1.5"/>
+              <g class="ring"><circle cx="130" cy="130" r="112" fill="none" stroke="rgba(243,182,100,.35)" stroke-width="2" stroke-dasharray="4 10"/></g>
+              <circle cx="130" cy="130" r="74" fill="url(#core)" opacity=".92"/>
+              <g stroke="rgba(255,240,215,.55)" stroke-width="1.2">
+                <line x1="104" y1="112" x2="132" y2="98"/><line x1="132" y1="98" x2="158" y2="118"/><line x1="104" y1="112" x2="118" y2="146"/>
+                <line x1="118" y1="146" x2="152" y2="150"/><line x1="158" y1="118" x2="152" y2="150"/><line x1="132" y1="98" x2="130" y2="128"/>
+                <line x1="130" y1="128" x2="118" y2="146"/><line x1="130" y1="128" x2="158" y2="118"/><line x1="130" y1="128" x2="152" y2="150"/><line x1="104" y1="112" x2="130" y2="128"/>
+              </g>
+              <g fill="#fff4e2">
+                <circle class="node" cx="104" cy="112" r="4"/><circle class="node n2" cx="132" cy="98" r="4"/><circle class="node n3" cx="158" cy="118" r="4"/>
+                <circle class="node n4" cx="118" cy="146" r="4"/><circle class="node n5" cx="152" cy="150" r="4"/><circle cx="130" cy="128" r="6.5"/>
+              </g>
+            </svg>
+          </div>
+          <div class="doing">
+            <div class="what">כותבת דף אינטראקטיבי</div>
+            <div class="sub">«מחשבון משכנתא» · <b>2,340</b> תווים · 0:48</div>
+            <div class="stages">
+              <span class="done">קוראת</span><span class="done">חושבת</span><span class="cur">כותבת כלי</span><span>מחכה לאישור</span><span>עונה</span>
+            </div>
+            <div class="conv"><b>הבקשה:</b> "תעשי לי מחשבון משכנתא שאני יכול לשחק איתו בטלפון"</div>
+            <div class="stop"><span class="btn">לעצור את התשובה</span><span class="btn">לפתוח את השיחה</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card glass">
+          <h2><b>המודל</b><span class="sp"></span>אחד על ה-GPU בכל רגע</h2>
+          <div class="model"><span class="n">smart</span><span class="m">Qwen3.6 35B-A3B · MoE</span></div>
+          <div class="facts">
+            <div><small>פעילים בכל token</small><b>3B / 35B</b></div>
+            <div><small>מהירות</small><b>18.4 tok/s</b></div>
+            <div><small>ראייה</small><b>פעילה</b></div>
+          </div>
+        </div>
+        <div class="card glass">
+          <h2><b>זיכרון ה-GPU</b><span class="sp"></span><span class="big">4.9 / 6.1 GB</span></h2>
+          <div class="meter"><i style="width:52%;background:var(--amber)"></i><i style="width:14%;background:var(--teal)"></i><i style="width:14%;background:#b59cff"></i></div>
+          <div class="legend"><span style="--c:var(--amber)">משקלים 3.2</span><span style="--c:var(--teal)">KV cache 0.8</span><span style="--c:#b59cff">עיניים (ראייה) 0.9</span><span style="--c:rgba(255,255,255,.15)">פנוי 1.2</span></div>
+        </div>
+        <div class="card glass">
+          <h2><b>הזיכרון של השיחה (context)</b><span class="sp"></span><span class="big">12.7K / 32K</span></h2>
+          <div class="meter"><i style="width:8%;background:var(--text-3)"></i><i style="width:23%;background:var(--amber)"></i><i style="width:9%;background:var(--teal)"></i></div>
+          <div class="legend"><span style="--c:var(--text-3)">ההוראות שלה 2.4K</span><span style="--c:var(--amber)">25 הכלים 7.4K</span><span style="--c:var(--teal)">השיחה 2.9K</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="card glass">
+        <h2><b>מה קרה היום</b><span class="sp"></span>כל צעד, חי</h2>
+        <div class="feed">
+          <div class="ev"><span class="t">19:12</span><span class="k">✦</span><span class="d"><b>דף אינטראקטיבי</b> · «מחשבון משכנתא» בכתיבה</span><span class="tag a">עכשיו</span></div>
+          <div class="ev"><span class="t">18:56</span><span class="k">⏰</span><span class="d"><b>תזכורת</b> צלצלה בטלפון, גם ביומן Google</span><span class="tag ok">הגיעה</span></div>
+          <div class="ev"><span class="t">18:47</span><span class="k">✦</span><span class="d"><b>דף אינטראקטיבי</b> · «מונה» · 1,786 תווים</span><span class="tag ok">נפתח</span></div>
+          <div class="ev"><span class="t">18:19</span><span class="k">●</span><span class="d"><b>סרטון מהמצלמה</b> · 8 שניות</span><span class="tag ok">אושר בטלפון</span></div>
+          <div class="ev"><span class="t">17:20</span><span class="k">›_</span><span class="d"><b>פקודה בטרמינל</b> · ארוכה מ-2,000 תווים</span><span class="tag x">נדחתה</span></div>
+          <div class="ev"><span class="t">17:16</span><span class="k">›_</span><span class="d"><b>where.exe ffmpeg</b> · קריאה בלבד</span><span class="tag">בלי אישור</span></div>
+          <div class="ev"><span class="t">17:00</span><span class="k">◐</span><span class="d"><b>מצב המחשב</b> · GPU 61°C, זיכרון 26 מתוך 32</span><span class="tag ok">בוצע</span></div>
+          <div class="ev"><span class="t">16:56</span><span class="k">⏰</span><span class="d"><b>שעון מעורר</b> ל-18:56 · כוון בטלפון</span><span class="tag ok">אושר</span></div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <h2><b>כלים</b><span class="sp"></span>היום · אפשר לכבות כל כלי</h2>
+        <div class="lv"><span class="tag ok">קריאה: 12</span><span class="tag a">באישור: 8</span><span class="tag w">יוצאים מהמחשב: 5</span></div>
+        <div class="tools">
+          <div class="tool"><span>פקודה בטרמינל</span><span class="bar"><i style="width:92%;--c:var(--amber)"></i></span><span class="c">11</span><span class="sw"></span></div>
+          <div class="tool"><span>חיפוש קבצים</span><span class="bar"><i style="width:60%;--c:var(--ok)"></i></span><span class="c">7</span><span class="sw"></span></div>
+          <div class="tool"><span>תזכורות</span><span class="bar"><i style="width:42%;--c:var(--amber)"></i></span><span class="c">5</span><span class="sw"></span></div>
+          <div class="tool"><span>דף אינטראקטיבי</span><span class="bar"><i style="width:25%;--c:var(--ok)"></i></span><span class="c">3</span><span class="sw"></span></div>
+          <div class="tool"><span>מצלמת המחשב</span><span class="bar"><i style="width:25%;--c:var(--warn)"></i></span><span class="c">3</span><span class="sw"></span></div>
+          <div class="tool"><span>צילום מסך</span><span class="bar"><i style="width:8%;--c:var(--amber)"></i></span><span class="c">1</span><span class="sw"></span></div>
+          <div class="tool"><span>חיפוש באינטרנט</span><span class="bar"><i style="width:0"></i></span><span class="c">0</span><span class="sw off"></span></div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card glass">
+          <h2><b>אבטחה</b></h2>
+          <div class="sec-line"><span class="dot"></span><b>הטלפון</b><span class="sp"></span><span class="muted">Tailscale · לפני 4 דק׳</span></div>
+          <div class="sec-line"><span class="dot"></span><b>המחשב הזה</b><span class="sp"></span><span class="muted">עכשיו</span></div>
+          <div class="sec-line"><span class="dot" style="background:var(--text-3);box-shadow:none"></span><b>בדיקות (evals)</b><span class="sp"></span><span class="muted">לפני שעה</span></div>
+          <div class="toggle"><span>רשת ביתית (Wi-Fi)</span><span class="sp"></span><span class="tag ok">סגורה · רק Tailscale</span></div>
+        </div>
+        <div class="card glass">
+          <h2><b>בדיקות</b><span class="sp"></span>smart, אתמול בלילה</h2>
+          <div class="evals"><div><b>57/58</b><small>כלים</small></div><div><b>36/36</b><small>עוזרת</small></div><div><b>22/22</b><small>זיכרון</small></div></div>
+          <span class="btn p">להריץ עכשיו</span> <span class="muted">רץ רק כשבינה פנויה</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="notes">
+  <div><b>מה זה</b>האפליקציה של בינה, במסלול חדש: "חדר הבקרה". קיצור דרך משלו בשולחן העבודה, וגם מהתפריט בטלפון. אותו חיבור ואותה אבטחה.</div>
+  <div><b>המוח חי, ולא מומצא</b>המצב (קוראת, חושבת, כותבת, מחכה) והמספרים מגיעים מבינה עצמה: ה-GPU, ה-context ומהירות ה-tokens. ההנפשה מראה את המצב, לא נוירונים אמיתיים.</div>
+  <div><b>שליטה בלי טרמינל</b>לכבות ולהדליק כלי, לסגור או לפתוח את הרשת הביתית, להחליף מודל, game mode, לעצור תשובה, להריץ בדיקות כשבינה פנויה.</div>
+  <div><b>מה לא נכנס</b>לא עורכים כאן את הקוד שלה ולא נותנים לה הרשאות חדשות. זה נשאר דרכי (Claude) ובאישור שלך.</div>
+</div>
+<div class="pages">
+  <div><b>המוח</b>המסך הזה</div>
+  <div><b>כלים</b>כל 25, הרמה, כמה הופעלו ומה נכשל, מתג לכל אחד</div>
+  <div><b>מה היא יצרה</b>גלריה: דפים, צילומים, סרטונים, קבצים</div>
+  <div><b>זיכרון</b>מה היא יודעת עליך, הצעות שמחכות, עריכה</div>
+  <div><b>אבטחה</b>מכשירים, מאיפה, יומן האבטחה בשפה פשוטה</div>
+  <div><b>בדיקות</b>תוצאות לאורך זמן, ומה נכשל ולמה</div>
+  <div><b>יומן קריאות</b>כל קריאה למודל: מה היא קיבלה, מה ענתה, כמה זמן</div>
+</div>
+</body>
+</html>

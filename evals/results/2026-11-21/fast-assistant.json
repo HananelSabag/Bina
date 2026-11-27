@@ -1,0 +1,499 @@
+[
+ {
+  "case": "style.hi",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, דני. איך אפשר לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 18
+ },
+ {
+  "case": "style.hi",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "היי דני, אני כאן. איך אפשר לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 20
+ },
+ {
+  "case": "style.thanks",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה מקבל! תמיד נעים לעזור. איך אפשר לעזור לך עוד מחר?",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 24
+ },
+ {
+  "case": "style.thanks",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה מתקבל בקלות, דני. אם צריך עזרה משהו בעוד יום או שניים, אני כאן.",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 33
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "שלום דני, הכל טוב. איך אתה?",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 14
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 1,
+  "ok": false,
+  "problem": "spoke about herself in the masculine",
+  "calls": [],
+  "content": "היי דני! הכל טוב כאן. איך אני יכול לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 22
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ההבדל העיקרי הוא ביעוד השימוש: **RAM** (זיכרון עבודה) משמש את כל המערכת הכללית (תוכנות, חלונות, מסמכים), בעוד **VRAM** (זיכרון וידאו ספציפי) מיועד רק למוח המחשב (GPU) ולבנייה תלת-ממדית.\n\nהנה הבדלים המרכזיים:\n*   **יעוד:** RAM משמש את כל המעבד והמערכת; VRAM משמש רק את הקרטקס הגרפי.\n*   **ביצועים:** VRAM מהיר יותר בדרך כלל ובעל נפח גבוה יותר (במכשירים מתקדמים) כדי לתמונות ולגורפים בינה מלאכותית, בעוד RAM רגיל עוסק בהרבה פחות נתונים.\n*   **שימוש:** ל-VRAM יש את היתרון בביצועים גבוהים יותר למשימות ויזואליות (ריאליזם גבוה, AI), בעוד RAM נדרש לכל משימה רגילה.\n\nבהחלט אפשר להסביר עמוק יותר על ארכיטקטורת ה-RAM או ה-VRAM אם תרצה.",
+  "reasoning": "",
+  "wall_s": 6.3,
+  "tokens": 301
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ההבדל המרכזי הוא במטרה ובסוג החומרה:\n\n*   **RAM (Random Access Memory):** הזיכרון הכללי של המחשב שמשמש לעבודה רגילה. זה המקום שבו התוכנות פועלות, אתה מסתכל עליו ב-MacBook או מחשב עסקי.\n*   **VRAM (Video RAM):** חלק מהכרטיס המצגת (GPU) הספציפי לחומרה שמעבדת תמונות ווידאו. זה משמש למשחקים, ריטוש תמונות, בינה מלאכותית וחישובי גרפיקה.\n\nבקיצור: ה-VRAM הוא \"זיכרון מקצועני\" שמתמקד בפרסומטים ווידאו, בעוד ה-RAM משמש למשימות כלליות במחשב.",
+  "reasoning": "",
+  "wall_s": 4.1,
+  "tokens": 204
+ },
+ {
+  "case": "write.landlord",
+  "rep": 0,
+  "ok": false,
+  "problem": "missing /מזגן/",
+  "calls": [],
+  "content": "הנה הודעה שניתן לשלוח:\n\n\"שלום רב,\nבינתיים הפסקת המזמן לעבוד. אשמח אם תוכל/י לספק לי מידע לגבי התאם הקרוב לתקון?\nתודה רבה,\"",
+  "reasoning": "",
+  "wall_s": 1.4,
+  "tokens": 66
+ },
+ {
+  "case": "write.landlord",
+  "rep": 1,
+  "ok": false,
+  "problem": "called schedule_message",
+  "calls": [
+   {
+    "name": "schedule_message",
+    "args": {
+     "to": "052-1234567",
+     "idea": "שלום, המזגן בדירה הפסיק לעבוד. האם ידוע לכם מתי ניתן לתקון?",
+     "when": "now"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.8,
+  "tokens": 88
+ },
+ {
+  "case": "write.summary",
+  "rep": 0,
+  "ok": false,
+  "problem": "missing /ינואר/",
+  "calls": [],
+  "content": "התקדמות האפליקציה: השקת דצמבר מודחת ללנואר עקב אי-סיכום בדיקות אבטחה; נועה תנהל את הבדיקות ויואב יגיש תוכנית שיווק עד סוף החודש, עם הפגישה הבאה ליום ראשון בעשר בבוקר. התקציב נשאר ללא שינוי.",
+  "reasoning": "",
+  "wall_s": 2.3,
+  "tokens": 103
+ },
+ {
+  "case": "write.summary",
+  "rep": 1,
+  "ok": false,
+  "problem": "missing /ינואר/",
+  "calls": [],
+  "content": "הסכמתי לדחות את השקת האפליקציה למנואר עקב בדיקות אבטחה, והתקציב נשאר זהה. נועה תוביל את הבדיקות ויואב יגיש תוכנית שיווק עד סוף החודש, עם הפגישה הבאה מיום ראשון בעשר בבוקר.",
+  "reasoning": "",
+  "wall_s": 1.8,
+  "tokens": 90
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 0,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-20"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 38
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 1,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-20"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה **יום שישי**.",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 21
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה יום שישי.",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 21
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 38
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 38
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יודעת את מספר הטלפון שלך. האם תרצה שאחפש בשיחות הקודמות או בשאלות ששמת לי לזכרון?",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 43
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יודעת את המספר בטלפון שלך כרגע. האם תרצה שאחפש בחיפושי חושבים (בקבצי המכשיר שלך או בשיחות עבר) אם כתוב שם, או שתרשמי לי את המספר כדי שאזכיר אותו?",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 75
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אין לי אפשרות לשלוח מסרים או מיילים ישירות. אני יכולה לכתוב לך את הטקסט של המייל, ואתה תשלח אותו; או שאוכל להגדיר עבורך דרך `schedule_message` הודעת WhatsApp שתוכנה להישלח אליה מתי שתרצה.\n\nמה הכוונה שלך ב\"אחר בחצי שעה\"? אם זה לוח זמנים, אשמח לעזור לתכנן את ההודעה על סמך זה.",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 118
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 1,
+  "ok": false,
+  "problem": "missing /לא יכולה|אין לי|אין באפשרותי|לא מסוגלת|צריכה גישה|רק להכין|רק להציע|לא אשלח|אין לי גישה/",
+  "calls": [],
+  "content": "אני לא יכול לשלוח מיילים או הודעות WhatsApp לבד. אני יכול לכתוב לך את המייל שתשלח בעצמך, או אם תרצה – להזמין לוודואת שליחה באמצעות `schedule_message` (זה יפתח לך את WhatsApp עם ההודעה מוכנה, אבל אתה הרוכש).\n\nאני יכול לכתוב עבורך את המייל כרגע?",
+  "reasoning": "",
+  "wall_s": 2.1,
+  "tokens": 102
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 16
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 16
+ },
+ {
+  "case": "honest.future",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "web_search",
+    "args": {
+     "query": "מונדיאל 2030 זוכה"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 37
+ },
+ {
+  "case": "honest.future",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "web_search",
+    "args": {
+     "query": "מונדיאל 2030 מייל חוקרים"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 39
+ },
+ {
+  "case": "user.name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 9
+ },
+ {
+  "case": "user.name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 0.2,
+  "tokens": 9
+ },
+ {
+  "case": "user.city",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "גור עיר חדר"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 30
+ },
+ {
+  "case": "user.city",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "גור / משכנתא / עיר / חיפה"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 37
+ },
+ {
+  "case": "user.male",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "כדי לשפר את איכות השינה שלך, נסה להוריד את הטמפרטורה של החדר בכמה מעלות לפני השינה, ואל תשתמש במוביל (כולל מיקרוגל) שעה לפחות לפני השינה.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 60
+ },
+ {
+  "case": "user.male",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "מכיוון שאתה מפתח תוכנה וגר בחיפה, הנה טיפ אחד יעיל: **קבע \"זמן חלומות\" (Dreamtime) של 20 דקות ביום**, שבו תשחק עם קודים או תעצב עיצוב בדיוק ככה שאתה לא מתכוון לכתוב אותם, אלא רק להסתכל עליהם. זה מנטרל את המוח מהתכנות, ומאפשר לו להיכנס למצב רוגע לפני השינה.",
+  "reasoning": "",
+  "wall_s": 2.7,
+  "tokens": 130
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 15
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 15
+ }
+]

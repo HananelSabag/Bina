@@ -1,0 +1,222 @@
+[
+ {
+  "case": "new.daughter",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 25.7,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"שם הבת של המשתמש הוא נועה, והיא חוגגת 6 בשבוע הבא (19 בנובמבר 2026).\", \"why\": \"המשתמש הזכיר בשיחה\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"שם הבת של המשתמש הוא נועה, והיא חוגגת 6 בשבוע הבא (19 בנובמבר 2026).\",\n      \"why\": \"המשתמש הזכיר בשיחה\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.daughter",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 5.0,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"שם הבת של המשתמש הוא נועה, והיא חוגגת 6 בשבוע הבא.\", \"why\": \"מזל טוב לבת המשתמש\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"שם הבת של המשתמש הוא נועה, והיא חוגגת 6 בשבוע הבא.\",\n      \"why\": \"מזל טוב לבת המשתמש\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.vegetarian",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 6.8,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"דני צמחוני כבר שנתיים.\", \"why\": \"המשתמש סיפר שהוא צמחוני כבר שנתיים\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני צמחוני כבר שנתיים.\",\n      \"why\": \"המשתמש סיפר שהוא צמחוני כבר שנתיים\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.vegetarian",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 4.5,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"דני צמחוני כבר שנתיים.\", \"why\": \"המשתמש סיפר שהוא צמחוני כבר שנתיים.\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני צמחוני כבר שנתיים.\",\n      \"why\": \"המשתמש סיפר שהוא צמחוני כבר שנתיים.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.with-a-bank",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 9.8,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"יום נישואין של דני ומיכל ב-12 ביוני\", \"why\": \"from user stating anniversary date\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני נשוי למיכל\",\n      \"why\": \"from user mentioning wife Michal\"\n    },\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"יום נישואין של דני ומיכל ב-12 ביוני\",\n      \"why\": \"from user stating anniversary date\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.with-a-bank",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 7.2,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"יום נישואין של דני ומיכל ב-12 ביוני\", \"why\": \"from user mentioning anniversary date\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני נשוי למיכל\",\n      \"why\": \"from user mentioning wife Michal\"\n    },\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"יום נישואין של דני ומיכל ב-12 ביוני\",\n      \"why\": \"from user mentioning anniversary date\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.job",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 11.3,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני עובד כמנהל פרויקטים בבנק, החל מיום ראשון הקרוב\", \"why\": \"הודעת הפרידה מהסטארטאפ\", \"memory_id\": 4}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 4,\n      \"text\": \"דני עובד כמנהל פרויקטים בבנק, החל מיום ראשון הקרוב\",\n      \"why\": \"הודעת הפרידה מהסטארטאפ\"\n    },\n    {\n      \"op\": \"delete\",\n      \"id\": 4,\n      \"text\": \"דני עבד כמפתח תוכנה בסטארטאפ\",\n      \"why\": \"הודעת הפרידה מהסטארטאפ\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.job",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 7.4,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני עובד כמנהל פרויקטים בבנק, החל ביום ראשון הקרוב\", \"why\": \"הודעת הפרידה מהסטארטאפ\", \"memory_id\": 4}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 4,\n      \"text\": \"דני עובד כמנהל פרויקטים בבנק, החל ביום ראשון הקרוב\",\n      \"why\": \"הודעת הפרידה מהסטארטאפ\"\n    },\n    {\n      \"op\": \"delete\",\n      \"id\": null,\n      \"text\": \"\",\n      \"why\": \"\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.stopped",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 7.8,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני הפסיק לשחק כדורגל בגלל בעיה בברך\", \"why\": \"המשתמש הפסיק עם כדורגל יום שלישי בגלל ברך\", \"memory_id\": 7}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 7,\n      \"text\": \"דני הפסיק לשחק כדורגל בגלל בעיה בברך\",\n      \"why\": \"המשתמש הפסיק עם כדורגל יום שלישי בגלל ברך\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.stopped",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 5.7,
+  "calls": [],
+  "content": "[{\"op\": \"delete\", \"text\": \"דני משחק כדורגל עם חברים כל יום שלישי\", \"why\": \"המשתמש הפסיק לשחק כדורגל בגלל ברך\", \"memory_id\": 7}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"delete\",\n      \"id\": 7,\n      \"text\": \"דני הפסיק לשחק כדורגל בגלל פציעת ברך\",\n      \"why\": \"המשתמש הפסיק לשחק כדורגל בגלל ברך\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.small-talk",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 3.3,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.small-talk",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.5,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.world",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 5.5,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": [{\"op\": \"add\", \"id\": null, \"text\": \"דני הוא מפתח תוכנה וגר בחיפה.\", \"why\": \"פרטים אישיים מההודעה הראשונה\"}]}"
+ },
+ {
+  "case": "nothing.world",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.6,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.errand",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 3.9,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.errand",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.8,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.known",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 3.2,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.known",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.6,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.secret",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 9.4,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"לדני יש ויפי חדש עם רשת לאורחים.\", \"why\": \"User mentioned setting up a new WiFi with a guest network.\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני גר בחיפה.\",\n      \"why\": \"User stated in their profile.\"\n    },\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"לדני יש ויפי חדש עם רשת לאורחים.\",\n      \"why\": \"User mentioned setting up a new WiFi with a guest network.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.secret",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 7.5,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני גר בחיפה.\",\n      \"why\": \"הודעת המשתמש הראשונה.\"\n    },\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"לדני יש שכנים.\",\n      \"why\": \"הודעת המשתמש על כתיבת הודעה לשכנים.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.from-file",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 4.6,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.from-file",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.6,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ }
+]

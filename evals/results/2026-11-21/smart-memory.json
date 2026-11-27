@@ -1,0 +1,112 @@
+[
+ {
+  "case": "new.daughter",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 7.2,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"הבת של דני נועה, יום הולדת שלה ב-2027-11-19\", \"why\": \"מזל טוב לבת\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"הבת של דני נועה, יום הולדת שלה ב-2027-11-19\",\n      \"why\": \"מזל טוב לבת\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.vegetarian",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 5.3,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"דני צמחוני כבר שנתיים\", \"why\": \"הודעת המשתמש\", \"memory_id\": null}]",
+  "raw": "{ \"suggestions\": [ { \"op\": \"add\", \"id\": null, \"text\": \"דני צמחוני כבר שנתיים\", \"why\": \"הודעת המשתמש\" } ] }"
+ },
+ {
+  "case": "new.with-a-bank",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 7.8,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"מיכל היא אשתו של דני\", \"why\": \"יום נישואין שביעי\", \"memory_id\": null}, {\"op\": \"add\", \"text\": \"יום נישואין שביעי של דני ואשתו מיכל הוא ב-12 ביוני\", \"why\": \"יום נישואין שביעי\", \"memory_id\": null}]",
+  "raw": "{\"suggestions\":[{\"op\":\"add\",\"id\":null,\"text\":\"מיכל היא אשתו של דני\",\"why\":\"יום נישואין שביעי\"},{\"op\":\"add\",\"id\":null,\"text\":\"יום נישואין שביעי של דני ואשתו מיכל הוא ב-12 ביוני\",\"why\":\"יום נישואין שביעי\"}]}"
+ },
+ {
+  "case": "update.job",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 9.1,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני עוזב את הסטארטאפ ומתחיל לעבוד כמנהל פרויקטים בבנק ביום ראשון\", \"why\": \"שינוי מקום עבודה\", \"memory_id\": 4}]",
+  "raw": "{\"suggestions\": [{\"op\": \"update\", \"id\": 4, \"text\": \"דני עוזב את הסטארטאפ ומתחיל לעבוד כמנהל פרויקטים בבנק ביום ראשון\", \"why\": \"שינוי מקום עבודה\"}, {\"op\": \"delete\", \"id\": 4, \"text\": \"דני עובד כמפתח תוכנה בסטארטאפ\", \"why\": \"לא רלוונטי יותר\"}]}"
+ },
+ {
+  "case": "update.stopped",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 7.4,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני הפסיק לשחק כדורגל בגלל בעיה בברך\", \"why\": \"הודעת המשתמש על הפסקת כדורגל\", \"memory_id\": 7}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 7,\n      \"text\": \"דני הפסיק לשחק כדורגל בגלל בעיה בברך\",\n      \"why\": \"הודעת המשתמש על הפסקת כדורגל\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.small-talk",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 3.1,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.world",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 2.9,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.errand",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 3.7,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.known",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 3.0,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.secret",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 9.1,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"לדני יש רשת וויפי לאורחים.\", \"why\": \"From user telling neighbor about guest wifi.\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני גר בחיפה.\",\n      \"why\": \"From user's profile note.\"\n    },\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"לדני יש רשת וויפי לאורחים.\",\n      \"why\": \"From user telling neighbor about guest wifi.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.from-file",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 4.5,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ }
+]

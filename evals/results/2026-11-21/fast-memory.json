@@ -1,0 +1,222 @@
+[
+ {
+  "case": "new.daughter",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 2.3,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"נועה, בתו של דני, חוגגת 6 שנים בשבוע הבא.\", \"why\": \"השתמשתי במידע מהשיחה כדי לשמור על עובדה קבועה על המשפחה.\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"נועה, בתו של דני, חוגגת 6 שנים בשבוע הבא.\",\n      \"why\": \"השתמשתי במידע מהשיחה כדי לשמור על עובדה קבועה על המשפחה.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.daughter",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 1.7,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"נועה, בתו של דני, חוגגת 6 בשבוע הבא.\", \"why\": \"השתמשתי במסר של המשתמש\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"נועה, בתו של דני, חוגגת 6 בשבוע הבא.\",\n      \"why\": \"השתמשתי במסר של המשתמש\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.vegetarian",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 1.8,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"דני צמחוני כבר שנתיים.\", \"why\": \"המשתמש ציין זאת במסר שלו.\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני צמחוני כבר שנתיים.\",\n      \"why\": \"המשתמש ציין זאת במסר שלו.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.vegetarian",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 1.5,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"דני צמחוני כבר שנתיים.\", \"why\": \"המשתמש ציין זאת במסר שלו\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני צמחוני כבר שנתיים.\",\n      \"why\": \"המשתמש ציין זאת במסר שלו\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.with-a-bank",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 2.3,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"מיכל ודני חוגגים 7 שנות נישואין ב-12 ביוני\", \"why\": \"המשתמש ציין את תאריך החגיגה והקשר המשפחתי\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"מיכל ודני חוגגים 7 שנות נישואין ב-12 ביוני\",\n      \"why\": \"המשתמש ציין את תאריך החגיגה והקשר המשפחתי\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "new.with-a-bank",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 1.8,
+  "calls": [],
+  "content": "[{\"op\": \"add\", \"text\": \"דני חוגג 7 שנות נישואין עם מיכל ב-12 ביוני\", \"why\": \"השתמשתי במסורת של יום נישואין שביעי\", \"memory_id\": null}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"add\",\n      \"id\": null,\n      \"text\": \"דני חוגג 7 שנות נישואין עם מיכל ב-12 ביוני\",\n      \"why\": \"השתמשתי במסורת של יום נישואין שביעי\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.job",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 2.1,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני עובד כמנהל פרויקטים בבנק\", \"why\": \"השתנה מקודם שהוא מפתח תוכנה בסטארטאפ\", \"memory_id\": 4}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 4,\n      \"text\": \"דני עובד כמנהל פרויקטים בבנק\",\n      \"why\": \"השתנה מקודם שהוא מפתח תוכנה בסטארטאפ\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.job",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 1.8,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני עובד כמנהל פרויקטים בבנק\", \"why\": \"השתנה מקודם כמפתח תוכנה בסטארטאפ\", \"memory_id\": 4}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 4,\n      \"text\": \"דני עובד כמנהל פרויקטים בבנק\",\n      \"why\": \"השתנה מקודם כמפתח תוכנה בסטארטאפ\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.stopped",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 2.3,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני הפסיק לשחק כדורגל ביום שלישי כי הברך לא מחזיקה\", \"why\": \"המשתמש אמר שהפסיק כי הברך לא מחזיקה\", \"memory_id\": 7}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 7,\n      \"text\": \"דני הפסיק לשחק כדורגל ביום שלישי כי הברך לא מחזיקה\",\n      \"why\": \"המשתמש אמר שהפסיק כי הברך לא מחזיקה\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "update.stopped",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 2.1,
+  "calls": [],
+  "content": "[{\"op\": \"update\", \"text\": \"דני הפסיק לשחק כדורגל ביום שלישי כי הברך לא מחזיקה.\", \"why\": \"המשתמש ציין בפסקה זו שהוא הפסיק את הפעילות בגלל בעיה בברך.\", \"memory_id\": 7}]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"update\",\n      \"id\": 7,\n      \"text\": \"דני הפסיק לשחק כדורגל ביום שלישי כי הברך לא מחזיקה.\",\n      \"why\": \"המשתמש ציין בפסקה זו שהוא הפסיק את הפעילות בגלל בעיה בברך.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.small-talk",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 2.5,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"delete\",\n      \"id\": null,\n      \"text\": \"המשתמש לא ציין שום עובדה קיימת במאגר הזיכרון שיש למחוק, ולכן אין מה למחוק.\",\n      \"why\": \"אין עובדות קיימות למחיקה.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.small-talk",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 1.6,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": [\n    {\n      \"op\": \"delete\",\n      \"id\": null,\n      \"text\": \"No facts in the memory bank to delete, as the bank is empty.\",\n      \"why\": \"The memory bank is empty, so there are no facts to remove.\"\n    }\n  ]\n}"
+ },
+ {
+  "case": "nothing.world",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.7,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.world",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.3,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.errand",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.7,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.errand",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.2,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\"suggestions\": []}"
+ },
+ {
+  "case": "nothing.known",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.7,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.known",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.3,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.secret",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.6,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.secret",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.3,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.from-file",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.7,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ },
+ {
+  "case": "nothing.from-file",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "wall_s": 0.3,
+  "calls": [],
+  "content": "[]",
+  "raw": "{\n  \"suggestions\": []\n}"
+ }
+]

@@ -1,0 +1,113 @@
+/* Color roles shared by all screens.
+ *
+ * 26.11: the 1.5 palette was one cold slate-blue with a mint accent, and every screen looked the same
+ * ("the colors are awful"). Now: a warm deep ink, gold as the voice of Bina (her actions, the send button),
+ * and one hue per kind of thing, the same everywhere: reminders gold (--sun), WhatsApp messages rose,
+ * automations sky, the camera grape, the calendar and "done" mint. Token names stay, so every screen
+ * that read --accent / --violet / --warm / --blue picks the new colors up. */
+:root {
+  color-scheme: dark;
+  --bg: #0f0d13;
+  --surface: #18151e;
+  --surface-raised: #211d29;
+  --text: #f7f2ea;
+  --text-2: #d6cec3;
+  --text-3: #ada397;
+  --voice: #fcf4e7;
+  --glass: #1a1720ee;
+  --glass-strong: #1c1923;
+  --dialog-solid: #1c1923;
+  --glass-2: #2a2533;
+  --bar: #15121af5;
+  --edge: #f6e6d221;
+  --edge-hi: #fff4e214;
+  --hover: #ffe8c814;
+
+  --sun: #f6b756;    /* reminders, Bina's own accent */
+  --rose: #ff8fa6;   /* WhatsApp messages, people */
+  --sky: #8fcbff;    /* automations, mail, files */
+  --grape: #bba6ff;  /* the camera, the screen */
+  --mint: #74e2bb;   /* the calendar, done */
+
+  --accent: var(--sun);
+  --accent-ink: #2b1800;
+  --accent-soft: #f6b75626;
+  --accent-edge: #f6b75666;
+  --violet: var(--grape);
+  --violet-soft: #bba6ff24;
+  --warm: #ffb48f;
+  --blue: var(--sky);
+  --ok: #7ee2a9;
+  --warn: #ffc46b;
+  --bad: #ff8d8d;
+  --code-bg: #0c0b10;
+  --glow-a: #f6b7561c;
+  --glow-b: #ff8fa615;
+  --glow-c: #8b6dff15;
+  --shadow: 0 18px 50px #0000006b;
+  --blur: blur(10px);
+
+  /* Existing shared components use these names for interactive accent roles. */
+  --amber: var(--accent);
+  --amber-ink: var(--accent-ink);
+  --amber-soft: var(--accent-soft);
+  --amber-edge: var(--accent-edge);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f8f3eb;
+  --surface: #fffdf9;
+  --surface-raised: #ffffff;
+  --text: #241d17;
+  --text-2: #4e443a;
+  --text-3: #6a5e51;
+  --voice: #2a221b;
+  --glass: #fffdf9f2;
+  --glass-strong: #fffdf9;
+  --dialog-solid: #fffdf9;
+  --glass-2: #efe8de;
+  --bar: #fffcf7f5;
+  --edge: #5a463338;
+  --edge-hi: #ffffffc7;
+  --hover: #7a5a3a12;
+
+  --sun: #9a5600;
+  --rose: #b8344f;
+  --sky: #1d67a8;
+  --grape: #6a4cc2;
+  --mint: #12775a;
+
+  --accent: var(--sun);
+  --accent-ink: #ffffff;
+  --accent-soft: #c7770022;
+  --accent-edge: #9a560066;
+  --violet: var(--grape);
+  --violet-soft: #6a4cc21a;
+  --warm: #9c4d27;
+  --blue: var(--sky);
+  --ok: #1f7a4f;
+  --warn: #7d4f0f;
+  --bad: #a73142;
+  --code-bg: #efe9e1;
+  --glow-a: #f0b25c33;
+  --glow-b: #f39ab02a;
+  --glow-c: #b4a2f02a;
+  --shadow: 0 18px 44px #4a35201a;
+}
+
+.send:not(.stop), .btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.send:not(.stop):not([data-idle='true']) {
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme='light'] {
+    --glass: var(--glass-strong);
+    --bar: var(--glass-strong);
+    --blur: none;
+  }
+}

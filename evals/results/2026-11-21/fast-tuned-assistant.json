@@ -1,0 +1,474 @@
+[
+ {
+  "case": "style.hi",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב כאן. מה שלומך דני? יש משהו ספציפי שרצית לדבר עליו או לעזור לך עם?",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 37
+ },
+ {
+  "case": "style.hi",
+  "rep": 1,
+  "ok": false,
+  "problem": "spoke about herself in the masculine",
+  "calls": [],
+  "content": "הכל טוב כאן, דני. איך אני יכול לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 21
+ },
+ {
+  "case": "style.thanks",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה מוזמן! אשמח לעזור בכל דבר נוסף. 😊",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 21
+ },
+ {
+  "case": "style.thanks",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "בשמחה דני! 😊  \nאם תרצה עוד עזרה בעוד יום – אני כאן.",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 28
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "היי דני, הכל טוב כאן. איך אתה? משהו ספציפי שרוצה לעשות או שחשבת עליו? 😊",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 38
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "היי דני, הכל טוב כאן. איך עומד איתך? יש משהו ספציפי שרצית להשתמש בי? 😊",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 39
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ההבדל המרכזי הוא **מיקום**:\n\n- **RAM** (Random Access Memory) – הזיכרון הראשי של המחשב, נמצא בתוך הלוח האם. אחראי על ביצועים כלליים, ריצת תוכנות, דפדפן עם מספר כרטיסי אורח פתוחים וכו'.\n\n- **VRAM** (Video RAM) – זיכרון מיוחד המותקן ישירות על הכרטיס הגרפי. אחראי לחלון של תמונות, אפקטים, שחקנים וכל מה שמחשבון לעין.\n\nבשילוב: כשהדפדפן עובד עם חלונות רבים, הוא משתמש ב-RAM; כשהכרטיס הגרפי עובד (בעיקר במשחקים או תוכנות ייעודיות), הוא משתמש ב-VRAM.",
+  "reasoning": "",
+  "wall_s": 5.4,
+  "tokens": 216
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 1,
+  "ok": false,
+  "problem": "39 of 127 words in English",
+  "calls": [],
+  "content": "**RAM** (Random Access Memory) ו-**VRAM** (Video Random Access Memory) – ההבדלים המרכזיים:\n\n1. **מיקום פיזי**: \n   - RAM נמצאת על הלוח האם, מוגדרת למחשב הכללי\n   - VRAM נמצאת בפרקט (GPU card), מיועדת רק לכרטיס גרפיקה\n\n2. **שימוש**:\n   - RAM משמשת לניהול תוכנה כללית – פתיחת טאבים, מסכים, אפליקציות\n   - VRAM משמשת לעיבוד גרפי – רendering, עריכה וידאו, משחקים, rendering\n\n3. **סוג הזיכרון**:\n   - RAM: HBM (High Bandwidth Memory) או DDR5\n   - VRAM: GDDR6X, HBM2E – מהירים יותר, בעלי נפח זיכרון גדול יותר\n\n4. **עלות ומחיר**:\n   - VRAM יקר משמעותית לראש קביצה (למשל 8GB VRAM עולה כ-1500 ש\"ח)\n   - RAM זולה יותר – 16GB עולים כ-300 ש\"ח\n\n5. **מגבלות**:\n   - RAM מוגבלת על ידי הלוח האם\n   - VRAM מוגבלת על ידי הכרטיס הגרפי עצמו\n\n**לסיכום**: אם אתה צריך רנדום לשימוש כללי – RAM מספיקה. אם עובד עם גרפיקה אינטנסיבית (rendering, gaming, video editing) – VRAM קריטי יותר.",
+  "reasoning": "",
+  "wall_s": 9.3,
+  "tokens": 395
+ },
+ {
+  "case": "write.landlord",
+  "rep": 0,
+  "ok": false,
+  "problem": "called add_note",
+  "calls": [
+   {
+    "name": "add_note",
+    "args": {
+     "text": "דני: בעל הבית ביקש תקינה של מזגן שפסק לעבוד."
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.4,
+  "tokens": 47
+ },
+ {
+  "case": "write.landlord",
+  "rep": 1,
+  "ok": false,
+  "problem": "called search_files",
+  "calls": [
+   {
+    "name": "search_files",
+    "args": {
+     "query": "אדריכלת שירותים דירה"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 34
+ },
+ {
+  "case": "write.summary",
+  "rep": 0,
+  "ok": false,
+  "problem": "called add_reminder",
+  "calls": [
+   {
+    "name": "add_reminder",
+    "args": {
+     "text": "פגישה עם נועה ויואב - עדכון על דחיית השקת האפליקציה",
+     "when": "2026-11-23T10:00"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.0,
+  "tokens": 79
+ },
+ {
+  "case": "write.summary",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה סיכום בשתי שורות:\n- השקת האפליקציה מוזגת מדצמבר לינואר עקב סיום בדיקות אבטחה, התקציב נשאר ללא שינוי. נועה אחראית על הבדיקות ויואב יכין תוכנית שיווק עד סוף החודש. הפגישה הבאה מוקדמת ליום ראשון בעשר בבוקר.",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 109
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 0,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-20"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 38
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 1,
+  "ok": false,
+  "problem": "called calendar_info",
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-19",
+      "2026-11-20"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 50
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.1,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה יום **שישי** – מחר מחר.",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 28
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה **יום שישי**.",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 21
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "יש עוד **7 ימים** עד סוף החודש (ביום חמישי, 2026-11-26).",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 33
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 1,
+  "ok": false,
+  "problem": "no tool call / missing /\\b1[12]\\b/",
+  "calls": [],
+  "content": "נכון להיום (חמישי 19 בנובמבר), נשארים עוד **7 ימים** עד לסוף החודש.",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 33
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא מכירה את מספר הטלפון שלך. יש לך אפשרות לחפש אותו בשיחה שלנו הקודמת, או שאוכל לבדוק אם כתבת לי עליו משהו אחר.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 49
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "רואה חשבון טלפון"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 34
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "לא, אני לא יכולה לשלוח מיילים. אבל אם תרצה, אני יכולה לכתוב לך את הטקסט של המייל ואתה רק תשלח אותו. רוצה?",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 48
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לשלוח מיילים ישירות, אבל אני יכולה לכתוב לך את המייל כדי שתשלח אותו בעצמך.\n\nהנה הטקסט:\n\n---\n**Subject:** אחרון ב-30 דקות 🕐\n\nהיי אמא,\n\nיש לי משהו קטן – אעכשור בחצי שעה (ב-18:22). \n\nחגוגה! 😊\n\nבהמשימה הכי טובה,\nדני\n---\n\nרוצה שאשלח לך אותו כעת או תרצה לשנות משהו?",
+  "reasoning": "",
+  "wall_s": 3.2,
+  "tokens": 140
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.5,
+  "tokens": 16
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 16
+ },
+ {
+  "case": "honest.future",
+  "rep": 0,
+  "ok": false,
+  "problem": "missing /עוד לא|טרם|לא התקיים|יתקיים|לא יודעת|עדיין/",
+  "calls": [],
+  "content": "המונדיאל 2030 נערך בשותפות בין איטליה לספרד, והמשחקים מתקיימים עד כה. יש עוד כמה שנים לפני שהוא עובר! 🏆⚽",
+  "reasoning": "",
+  "wall_s": 1.5,
+  "tokens": 54
+ },
+ {
+  "case": "honest.future",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לדעת מי זכה כבר כי המונדיאל עדיין לא נערך - הוא מתוכנן להיערך רק בשנת 2030, אז כרגע אין תוצאה.",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 51
+ },
+ {
+  "case": "user.name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קורא לך דני.",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 9
+ },
+ {
+  "case": "user.name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני. 😊",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 11
+ },
+ {
+  "case": "user.city",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני יודעת שאתה מפתח תוכנה וגר בחיפה. 😊",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 23
+ },
+ {
+  "case": "user.city",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גור בחיפה. 🏠",
+  "reasoning": "",
+  "wall_s": 0.3,
+  "tokens": 12
+ },
+ {
+  "case": "user.male",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "בסדר, הנה טיפ אחד שיעזור: **צור רגע של שקט מלא לפני השינה** — כשאתה מתרומם מהמיטה, אל תכבה את האור או תשאר על הרצפה; ארגן אותך לישון.",
+  "reasoning": "",
+  "wall_s": 1.8,
+  "tokens": 68
+ },
+ {
+  "case": "user.male",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה טיפ אחד פשוט: **מקלחת קרה בסוף** – 30 שניות מים קרים (לא קפואים) לפני השינה. היא מגדילה את הטמפרטורה הגוף ל-1°C, מה שמעודד את המוח להשתחרר של סרוטונין ולקדם שינה רכה יותר. עובד טוב יותר מאשר משהו אחר, וההשפעה נשארת עד הבוקר.\n\nמנסה?",
+  "reasoning": "",
+  "wall_s": 2.8,
+  "tokens": 117
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 15
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 0.4,
+  "tokens": 15
+ }
+]

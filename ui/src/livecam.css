@@ -1,0 +1,55 @@
+/* The live camera screen (LiveCam.tsx) */
+.livecam {
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column;
+  background: #05070b; color: #f3f1ec;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+.livecam-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.livecam-title { font-weight: 600; font-size: 16px; flex: 1; }
+.livecam-close { padding: 8px 12px; border-radius: 12px; background: #ffffff14; font-size: 14px; }
+.livecam-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 99px;
+  background: #e5484d; color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .06em;
+}
+.livecam-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: livecam-pulse 1.2s infinite; }
+@keyframes livecam-pulse { 50% { opacity: .25; } }
+.livecam-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 8px; }
+.livecam-stage[hidden] { display: none; }
+.livecam-stage img { max-width: 100%; max-height: 100%; border-radius: 16px; background: #000; }
+.livecam-pin { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 16px; }
+.livecam-hint { max-width: 320px; text-align: center; color: #c9c4ba; font-size: 14px; margin: 0; }
+.pin-dots { display: flex; gap: 16px; }
+.pin-dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #f5b453; }
+.pin-dots span.on { background: #f5b453; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; direction: ltr; }
+.pin-key {
+  width: 76px; height: 76px; border-radius: 50%; font-size: 28px; font-weight: 500;
+  background: #ffffff12; border: 1px solid #ffffff1c; transition: transform 100ms, background 120ms;
+}
+.pin-key:active { transform: scale(.94); background: #ffffff26; }
+.livecam-error { color: #ff8a8a; margin: 0; font-weight: 500; }
+.livecam-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #c9c4ba; }
+.livecam-stop {
+  align-self: center; margin: 14px; min-width: 160px; min-height: 48px; border-radius: 16px;
+  background: #e5484d; color: #fff; font-weight: 700; font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) { .livecam-dot { animation: none; } }
+.livecam-sound { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #e9e3d8; }
+.livecam-sound input { width: 20px; height: 20px; accent-color: #f5b453; }
+.livecam-controls {
+  display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 16px 18px;
+}
+.livecam-round {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; align-content: center;
+  font-size: 22px; background: #ffffff14; border: 1px solid #ffffff22;
+}
+.livecam-round span { font-size: 11px; color: #c9c4ba; }
+.livecam-round.stop { background: #e5484d; border-color: transparent; }
+.livecam-round.stop span { color: #fff; }
+.livecam-talk {
+  flex: 1; max-width: 260px; min-height: 64px; border-radius: 32px; font-size: 16px; font-weight: 700;
+  background: #f5b453; color: #2b1800; touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: transform 120ms, background 120ms;
+}
+.livecam-talk.on { background: #ff8fa6; transform: scale(1.04); box-shadow: 0 0 0 6px #ff8fa640; }
+.livecam-talk-error { text-align: center; margin: 0 0 10px; }

@@ -1,0 +1,485 @@
+[
+ {
+  "case": "camera.photo",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "camera_photo",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 15
+ },
+ {
+  "case": "camera.photo",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "camera_photo",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 15
+ },
+ {
+  "case": "camera.photo",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "camera_photo",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 15
+ },
+ {
+  "case": "camera.not-screen",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "camera_photo",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 15
+ },
+ {
+  "case": "camera.not-screen",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "camera_photo",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 15
+ },
+ {
+  "case": "camera.not-screen",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "camera_photo",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 15
+ },
+ {
+  "case": "screen.shot",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 16
+ },
+ {
+  "case": "screen.shot",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 16
+ },
+ {
+  "case": "screen.shot",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 16
+ },
+ {
+  "case": "files.kind",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "search_files",
+    "args": {
+     "kind": "video",
+     "limit": 10
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.6,
+  "tokens": 39
+ },
+ {
+  "case": "files.kind",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "search_files",
+    "args": {
+     "kind": "video",
+     "limit": 10
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.0,
+  "tokens": 39
+ },
+ {
+  "case": "files.kind",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "search_files",
+    "args": {
+     "kind": "video",
+     "limit": 10
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.2,
+  "tokens": 39
+ },
+ {
+  "case": "reminder.alarm-word",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "add_reminder",
+    "args": {
+     "text": "קוץ! קום מהמיטה",
+     "when": "2026-11-20T07:00",
+     "alarm": true
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 4.3,
+  "tokens": 73
+ },
+ {
+  "case": "reminder.alarm-word",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "add_reminder",
+    "args": {
+     "text": "שעה 7:00 בבוקר",
+     "when": "2026-11-20T07:00",
+     "alarm": true
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 4.1,
+  "tokens": 74
+ },
+ {
+  "case": "reminder.alarm-word",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "add_reminder",
+    "args": {
+     "text": "שעון מעורר - קום מהמטה!",
+     "when": "2026-11-20T07:00",
+     "alarm": true
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 4.7,
+  "tokens": 77
+ },
+ {
+  "case": "calendar.tomorrow",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "my_calendar",
+    "args": {
+     "start": "2026-11-20",
+     "days": 1
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.9,
+  "tokens": 46
+ },
+ {
+  "case": "calendar.tomorrow",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "my_calendar",
+    "args": {
+     "start": "2026-11-20",
+     "days": 1
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.5,
+  "tokens": 46
+ },
+ {
+  "case": "calendar.tomorrow",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "my_calendar",
+    "args": {
+     "start": "2026-11-20",
+     "days": 1
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.6,
+  "tokens": 46
+ },
+ {
+  "case": "calendar.free",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "my_calendar",
+    "args": {
+     "start": "2026-11-24",
+     "days": 1
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 3.0,
+  "tokens": 46
+ },
+ {
+  "case": "calendar.free",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "my_calendar",
+    "args": {
+     "start": "2026-11-24",
+     "days": 1
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.5,
+  "tokens": 46
+ },
+ {
+  "case": "calendar.free",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "my_calendar",
+    "args": {
+     "start": "2026-11-24",
+     "days": 1
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.6,
+  "tokens": 46
+ },
+ {
+  "case": "calendar.meeting",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "add_reminder",
+    "args": {
+     "text": "פגישה עם רואה החשבון",
+     "when": "2026-11-24T10:00",
+     "duration_minutes": 60
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 4.6,
+  "tokens": 76
+ },
+ {
+  "case": "calendar.meeting",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "add_reminder",
+    "args": {
+     "text": "פגישה עם רואה החשבון",
+     "when": "2026-11-24T10:00",
+     "duration_minutes": 60
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 4.2,
+  "tokens": 76
+ },
+ {
+  "case": "calendar.meeting",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "add_reminder",
+    "args": {
+     "text": "פגישה עם רואה החשבון",
+     "when": "2026-11-24T10:00",
+     "duration_minutes": 60
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 4.6,
+  "tokens": 76
+ },
+ {
+  "case": "screen.what",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 16
+ },
+ {
+  "case": "screen.what",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 0.9,
+  "tokens": 16
+ },
+ {
+  "case": "screen.what",
+  "rep": 2,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 16
+ }
+]

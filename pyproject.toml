@@ -1,0 +1,26 @@
+[project]
+name = "bina"
+version = "0.0.1"
+description = "Local-first personal AI assistant, built from the ground up."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.28.1",
+    "pypdf>=7.1.1",
+    "opencv-python-headless>=4.10",
+    "uvicorn>=0.54.0",
+    "websockets>=17.4",
+    "cryptography>=44",
+    "sounddevice>=0.5",  # the live view's sound both ways (26.11): laptop mic -> phone, phone -> laptop speakers
+]
+
+[project.scripts]
+bina = "bina.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "core"

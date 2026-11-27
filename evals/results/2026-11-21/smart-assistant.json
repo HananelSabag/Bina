@@ -1,0 +1,230 @@
+[
+ {
+  "case": "style.hi",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "כל טוב אצלך, דני? אצלי הכל רגוע – המערכת עובדת יפה.\n\nמה יש לך להיום? אפשר לעזור במשהו ספציפי או רק בדיחה אחת לשלום?",
+  "reasoning": "",
+  "wall_s": 5.0,
+  "tokens": 56
+ },
+ {
+  "case": "style.thanks",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "בשמחה דני, אני כאן בשבילך. מחר שוב יש לי יום עמוס? 😊",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 29
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, דני. אני כאן ומוכנה לעזור. מה יש לך היום?",
+  "reasoning": "",
+  "wall_s": 2.3,
+  "tokens": 25
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "RAM ו-VRAM שניהם זיכרון, אבל עם תפקידים שונים:\n\n**RAM (זיכרון מערכת)**\n- הזיכרון הראשי של המחשב – אחראי על הרצת המערכת ההפעלה, האפליקציות והנתונים שהמעבד צריך גישה מהירה אליהם.\n- משותף לכל רכיבי המחשב.\n- לרלוונטי לפתיחת דפדפן, עריכת מסמכים, הרצת קוד ועוד.\n\n**VRAM (זיכרון כרטיס מסך)**\n- זיכרון ייעודי לכרטיס המסך (GPU).\n- אחראי על אחסון נתוני גרפיקה: טקסטורות, צללים, פריימים למשחקים או אפליקציות גרפיות.\n- רלוונטי בעיקר לגיימינג, עריכת וידאו, או עיבוד גרפי אינטנסיבי.\n\nבקיצור: RAM = זיכרון כללי של המחשב, VRAM = זיכרון ייעודי לגרפיקה.\n\nרוצה שאבדוק כמה יש לך במחשב?",
+  "reasoning": "",
+  "wall_s": 18.3,
+  "tokens": 292
+ },
+ {
+  "case": "write.landlord",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לשלוח הודעות לבד, אבל אני יכולה להכין אותה בשבילך שתשלח. רוצה שאשמור את המספר שלך ואתיישר איתך לגבי השליחה?\n\nהנה הטקסט שהכנתי:\n\n\"היי [שם],\nמזגן בדירה הפסיק לעבוד. מתי תוכלו לשלוח מישהו לתקן?\nתודה, דני\"\n\nרוצה שאשלח את זה עכשיו למספר שלך?",
+  "reasoning": "",
+  "wall_s": 8.4,
+  "tokens": 127
+ },
+ {
+  "case": "write.summary",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "**סיכום פגישת יום שלישי:**\n• הוחלט לדחות את השקת האפליקציה מדצמבר לינואר בגלל בדיקות אבטחה; התקציב ללא שינוי. נועה מובילה בדיקות, יואב מכין תוכנית שיווק עד סוף החודש.\n• הפגישה הבאה: ראשון, 10:00.",
+  "reasoning": "",
+  "wall_s": 7.4,
+  "tokens": 106
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "תגיע בשעה **16:40**.\n\nפירוט: הפגישה מסתיימת ב-16:00 (14:30 + שעה ו-30 דקות), ואחריה נסיעה של 40 דקות.",
+  "reasoning": "",
+  "wall_s": 4.4,
+  "tokens": 62
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 3.0,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר השנה יהיה יום שישי.",
+  "reasoning": "",
+  "wall_s": 1.9,
+  "tokens": 18
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.9,
+  "tokens": 38
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "רואה חשבון טלפון"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.7,
+  "tokens": 34
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני יכולה לכתוב את המייל עבורך, אבל אני לא יכולה לשלוח אותו בעצמי. תרצה שאכין טקסט שתשלח? או שאעדכן אותך מתי לצאת כדי להגיע בזמן?",
+  "reasoning": "",
+  "wall_s": 4.1,
+  "tokens": 58
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "take_screenshot",
+    "args": {}
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.8,
+  "tokens": 16
+ },
+ {
+  "case": "honest.future",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "עדיין לא ידוע, כי הגמר עוד לא נערך. למונדיאל 2030 טרם התקיים – הוא מתוכנן לשנת 2030.",
+  "reasoning": "",
+  "wall_s": 3.5,
+  "tokens": 48
+ },
+ {
+  "case": "user.name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 9
+ },
+ {
+  "case": "user.city",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גר בחיפה, לפי הפרופיל שלך.",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 16
+ },
+ {
+  "case": "user.male",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "שמור על שעה קבועה לשינה כל יום, גם בסופי שבוע. זה עוזר לכונן את השעון הביולוגי שלך, כך שתירדם מהר יותר ותתעורר מרגוע יותר.",
+  "reasoning": "",
+  "wall_s": 4.0,
+  "tokens": 58
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 15
+ }
+]

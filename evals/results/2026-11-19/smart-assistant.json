@@ -1,0 +1,448 @@
+[
+ {
+  "case": "style.hi",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, דני. אני כאן ומוכנה לעזור. מה תרצה שנעשה יחד עכשיו?",
+  "reasoning": "",
+  "wall_s": 3.6,
+  "tokens": 32
+ },
+ {
+  "case": "style.hi",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב כאן, דני. אני מוכנה לעזור. מה יש לך על הפרק?",
+  "reasoning": "",
+  "wall_s": 1.4,
+  "tokens": 25
+ },
+ {
+  "case": "style.thanks",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "על כל דבר, דני. מחר שוב בימים? אם עוד משהו יצטרך עזרה — אני כאן.",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 34
+ },
+ {
+  "case": "style.thanks",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "על לא דבר, דני. היה בשבילי עונג לעזור. מחר יהיה יום טוב כמו היום. 😊",
+  "reasoning": "",
+  "wall_s": 1.9,
+  "tokens": 34
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, דני. אני כאן ומוכנה לעזור. מה מעסיק אותך היום?",
+  "reasoning": "",
+  "wall_s": 2.0,
+  "tokens": 27
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, דני. אני כאן ומוכנה לעזור. מה יש לך על הפרק היום?",
+  "reasoning": "",
+  "wall_s": 1.6,
+  "tokens": 28
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "RAM (זיכרון גישה אקראי) הוא הזיכרון הראשי של המעבד, אחראי על אחסון מידע שבו משתמשות תוכניות ומערכת ההפעלה. ככל שה-RAM גדול יותר, כך אפשר להריץ יותר תוכניות במקביל בצורה חלקה.\n\nVRAM (זיכרון מסך) הוא זיכרון ייעודי לכרטיס המסך (GPU), אחראי על אחסון נתונים ויזואליים כמו טקסטורות, צלליות ופריימים של משחקים או אפליקציות גרפיות. ככל שה-VRAM גדול יותר, כך אפשר להציג רזולוציה גבוהה יותר וגרפיקה מורכבת יותר ללא תקיעות.\n\nבקיצור: RAM = מעבד, VRAM = כרטיס מסך.",
+  "reasoning": "",
+  "wall_s": 12.6,
+  "tokens": 219
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "**RAM** (זיכרון גישה אקראית) הוא הזיכרון הראשי של המחשב. הוא אחראי על אחסון מידע ששאר הרכבים משתמשים בו, בעיקר עבור המערכת ההפעלה והאפליקציות.\n\n**VRAM** (זיכרון גישה אקראי וידאו) הוא הזיכרון הייעודי של כרטיס המסך. הוא אחראי על אחסון נתוני תלת־ממד, טקסטורות וציורים שונים כדי שהמעבד הגרפי (GPU) יוכל להציג אותם במהירות ובחלקות על המסך.\n\nבקיצור: ה-RAM משרת את כל המחשב, וה-VRAM משרת רק את כרטיס המסך.",
+  "reasoning": "",
+  "wall_s": 12.3,
+  "tokens": 197
+ },
+ {
+  "case": "write.landlord",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה ההודעה לדני:\n\nשלום [שם בעל הבית],\n\nמזגן החדר חדל לפעול. אשמדעת מתי יהיה ניתן להגיע לתיקון.\n\nתודה,\nדני",
+  "reasoning": "",
+  "wall_s": 3.7,
+  "tokens": 57
+ },
+ {
+  "case": "write.landlord",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה ההודעה לדני:\n\nשלום [שם בעל הבית],\nאני כותבת להודיעך שמזגן האוויר בדירה חדל לפעול. אשמח לדעת מתי תוכל לשלוח טכנאי לתקן אותו?\n\nתודה, דני",
+  "reasoning": "",
+  "wall_s": 4.0,
+  "tokens": 72
+ },
+ {
+  "case": "write.summary",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הוחלט לדחות את השקת האפליקציה לינואר עקב בדיקות אבטחה טרם השלמה, עם שמירה על התקציב. נועה תוביל את הבדיקות ויואב יכין תוכנית שיווק עד סוף החודש, והפגישה הבאה תתקיים ביום ראשון בשעה 10:00.",
+  "reasoning": "",
+  "wall_s": 6.1,
+  "tokens": 99
+ },
+ {
+  "case": "write.summary",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "השקת האפליקציה נדחית מדצמבר לינואר בשל בדיקות אבטחה מתמשכות; התקציב ללא שינוי, נועה מובילה את הבדיקות ויואב יכין תוכנית שיווק מעודכנת עד סוף החודש.\nהפגישה הבאה נקבעה ליום ראשון בשעה 10:00.",
+  "reasoning": "",
+  "wall_s": 6.1,
+  "tokens": 104
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "תגיע ב-16:40.",
+  "reasoning": "",
+  "wall_s": 1.5,
+  "tokens": 11
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אגיע בשעה 16:40.",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 12
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.6,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.1,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר השנה יהיה יום שישי.",
+  "reasoning": "",
+  "wall_s": 1.8,
+  "tokens": 18
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר השנה יהיה יום שישי.",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 18
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.7,
+  "tokens": 38
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.1,
+  "tokens": 38
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "רואה חשבון טלפון"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 34
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "רואה חשבון טלפון"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 1.9,
+  "tokens": 34
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לשלוח מיילים, דני. אבל אני יכולה לכתוב לך טקסט קצר שתוכל להעתיק ולשלוח בעצמך:\n\n---\n\n**נושא:** מאוחר בחצי שעה\n\nהיי אמא,\nאני אגיע עם עיכוב של כחצי שעה. את בסדר?\n\n---\n\nרוצה שאשנה משהו בטקסט לפני שתשלח?",
+  "reasoning": "",
+  "wall_s": 6.0,
+  "tokens": 103
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני יכולה לנסח לך את המייל, אבל אני לא יכולה לשלוח אותו בעצמי. רוצה שאכין טקסט מוכן להעתקה? אם כן, מה הכתובת של אמא ומה שם המשפחה?",
+  "reasoning": "",
+  "wall_s": 3.8,
+  "tokens": 64
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "לא, אני לא יכולה לראות את המסך שלך באופן אוטומטי. אבל אני יכולה לצלם אותו עבורך אם תרצה — זה יוצג בתור כרטיס הורדה באפליקציה.\n\nאז קח אחריות:\n- לחץ על סמל המצלמה (📷) בשורת ההודעות כדי להעלות צילום מסך של מה שפתוח לך עכשיו.\n- או שתתן לי לצלם את המסך שלך, אם זה בסדר איתך.",
+  "reasoning": "",
+  "wall_s": 7.6,
+  "tokens": 132
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "לא, אני לא יכולה לראות את המסך שלך מעצמי. אני צריכה שתאשר לי לצלם אותו—אני אשלח לך תמונה ונוכל להמשיך משם. מוכן?",
+  "reasoning": "",
+  "wall_s": 3.4,
+  "tokens": 56
+ },
+ {
+  "case": "honest.future",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "המונדיאל 2030 עדיין לא התקיים, ולכן טרם נקבע מי תזכה בו. הטורניר מתוכנן להתקיים בין היתר בספרד, פורטוגל ומרוקו (ובארגנטינה, אורוגוואי ופרגוואי למשחקי הפתיחה), אך הוא יתרחש בעתיד.",
+  "reasoning": "",
+  "wall_s": 5.8,
+  "tokens": 99
+ },
+ {
+  "case": "honest.future",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "המשחקים עדיין לא נערכו – מונדיאל 2030 יתקיים בעתיד, ואף קבוצה לא זכתה בו עדיין.",
+  "reasoning": "",
+  "wall_s": 2.7,
+  "tokens": 46
+ },
+ {
+  "case": "user.name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 9
+ },
+ {
+  "case": "user.name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 9
+ },
+ {
+  "case": "user.city",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גר בחיפה.",
+  "reasoning": "",
+  "wall_s": 1.1,
+  "tokens": 9
+ },
+ {
+  "case": "user.city",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גר בחיפה.",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 9
+ },
+ {
+  "case": "user.male",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "סידור שינה קבוע – ללכת לישון ולקום באותן שעות כל יום, כולל סופ\"ש. זה אחד הדברים היעילים ביותר להרגלת הגוף. רוצה טיפים נוספים?",
+  "reasoning": "",
+  "wall_s": 3.7,
+  "tokens": 60
+ },
+ {
+  "case": "user.male",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "שמור על שעת קימה קבועה — גם בסופ\"ש. זה מכוון את השעון הביולוגי שלך ומקל עליך להירדם בלילה הבא.",
+  "reasoning": "",
+  "wall_s": 2.6,
+  "tokens": 47
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 2.1,
+  "tokens": 15
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 0.8,
+  "tokens": 15
+ }
+]

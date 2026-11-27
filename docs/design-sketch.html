@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bina sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Frank+Ruhl+Libre:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0d14; --text:#eef0f5; --text-2:rgba(238,240,245,.62); --text-3:rgba(238,240,245,.38);
+  --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.09); --edge:rgba(255,255,255,.13);
+  --amber:#f3b664; --amber-soft:rgba(243,182,100,.16); --teal:#6fd6c4; --ok:#7be0a6;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:var(--text);font-family:Heebo,system-ui,sans-serif;padding:40px 32px 56px;min-height:100vh}
+.caption{max-width:1320px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:baseline;color:var(--text-2);font-size:14px}
+.caption b{color:var(--text);font-weight:500;font-size:17px}
+.stage{max-width:1320px;margin:0 auto;display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.label{font-size:12px;letter-spacing:.08em;color:var(--text-3);margin:0 4px 10px;text-transform:uppercase;direction:ltr;text-align:right}
+
+/* the "world" behind the glass: soft light, like a lamp in a dark room */
+.scene{position:relative;overflow:hidden;background:
+  radial-gradient(60% 50% at 85% 0%, rgba(243,182,100,.28), transparent 70%),
+  radial-gradient(50% 45% at 0% 100%, rgba(111,214,196,.18), transparent 70%),
+  radial-gradient(40% 35% at 40% 55%, rgba(120,110,255,.08), transparent 70%),
+  #0b0f18}
+.glass{background:var(--glass);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);
+  border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 40px rgba(0,0,0,.35)}
+
+/* desktop */
+.desk{width:880px;height:600px;border-radius:22px;display:grid;grid-template-columns:250px 1fr;border:1px solid rgba(255,255,255,.08)}
+.side{margin:12px;margin-left:0;border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
+.mark{width:30px;height:30px;border-radius:10px;background:radial-gradient(circle at 35% 30%,#ffe3b8,var(--amber) 45%,#b06a2a);box-shadow:0 0 22px rgba(243,182,100,.55)}
+.brand span{font-family:"Frank Ruhl Libre",serif;font-size:22px;font-weight:500}
+.new{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px;border-radius:12px;background:var(--glass-2);border:1px solid var(--edge);font-size:14px;margin-bottom:10px}
+.sec{font-size:11px;color:var(--text-3);padding:8px 8px 4px}
+.conv{padding:9px 10px;border-radius:10px;font-size:14px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv.on{background:rgba(255,255,255,.08);color:var(--text)}
+.side .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:10px 8px 2px;font-size:13px;color:var(--text-2);border-top:1px solid rgba(255,255,255,.07)}
+
+.main{position:relative;display:flex;flex-direction:column;min-width:0}
+.top{position:absolute;inset:12px 12px auto 12px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:2}
+.title{font-size:15px;font-weight:500}
+.pill{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--edge);direction:ltr}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.pill i{font-style:normal;color:var(--text-3)}
+.tools{display:flex;gap:8px;align-items:center}
+.ibtn{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--edge);color:var(--text-2)}
+.ibtn svg{width:17px;height:17px}
+
+.thread{flex:1;padding:86px 56px 120px;display:flex;flex-direction:column;gap:22px;overflow:hidden}
+.u{align-self:flex-start;max-width:70%;padding:11px 16px;border-radius:18px 18px 18px 6px;background:var(--amber-soft);border:1px solid rgba(243,182,100,.28);font-size:15px;line-height:1.6}
+.b{max-width:88%;font-family:"Frank Ruhl Libre",serif;font-size:17px;line-height:1.75;color:#f3f1ec}
+.b ul{margin:6px 0 0;padding-inline-start:20px}
+.meta{margin-top:8px;font-family:Heebo,sans-serif;font-size:12px;color:var(--text-3);direction:ltr;text-align:right}
+.caret{display:inline-block;width:8px;height:18px;margin-inline-start:3px;vertical-align:-3px;border-radius:2px;background:var(--amber);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.composer{position:absolute;inset:auto 40px 18px 40px;border-radius:22px;padding:12px 12px 10px 14px}
+.composer .field{font-size:15px;color:var(--text-3);padding:4px 6px 12px}
+.composer .row{display:flex;justify-content:space-between;align-items:center}
+.chips{display:flex;gap:8px}
+.chip{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--edge);color:var(--text-2);display:flex;gap:6px;align-items:center}
+.chip.on{color:var(--amber);border-color:rgba(243,182,100,.4);background:var(--amber-soft)}
+.send{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#ffd49a,var(--amber));color:#2a1a07;box-shadow:0 6px 20px rgba(243,182,100,.35)}
+.send svg{width:18px;height:18px}
+
+/* phone */
+.phone{width:390px;height:800px;border-radius:52px;padding:12px;background:#111;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.screen{width:100%;height:100%;border-radius:42px;display:flex;flex-direction:column}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:500;direction:ltr}
+.ptop{position:absolute;top:50px;inset-inline:12px;height:56px;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;z-index:2}
+.ptop .mid{text-align:center}
+.ptop .mid .t{font-size:15px;font-weight:500}
+.ptop .mid .s{font-size:11.5px;color:var(--text-3);direction:ltr;display:flex;gap:6px;align-items:center;justify-content:center}
+.ptop .mid .s .dot{width:6px;height:6px}
+.pthread{flex:1;padding:80px 18px 140px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.pthread .u{max-width:82%;font-size:15px}
+.pthread .b{font-size:16.5px}
+.approve{border-radius:18px;padding:14px;font-family:Heebo,sans-serif}
+.approve .h{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--amber);margin-bottom:6px}
+.approve p{font-size:14px;color:var(--text-2);line-height:1.5}
+.approve .acts{display:flex;gap:8px;margin-top:12px}
+.approve .acts span{flex:1;text-align:center;padding:9px;border-radius:12px;font-size:14px;border:1px solid var(--edge)}
+.approve .acts .yes{background:linear-gradient(180deg,#ffd49a,var(--amber));color:#2a1a07;border:0;font-weight:500}
+.pcomp{position:absolute;bottom:26px;inset-inline:12px;border-radius:26px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px}
+.pcomp .field{flex:1;font-size:15px;color:var(--text-3);padding-inline-start:6px}
+.home{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+.note{max-width:1320px;margin:26px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.note div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.55;color:var(--text-2)}
+.note b{display:block;color:var(--text);font-weight:500;margin-bottom:4px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="caption"><b>Bina, סקיצה לאישור</b><span>כהה כברירת מחדל, יהיה גם מצב בהיר · RTL · אותו קוד ל-desktop ולטלפון</span></div>
+
+<div class="stage">
+  <div>
+    <div class="label">Desktop · browser / app</div>
+    <div class="desk scene">
+      <aside class="side glass">
+        <div class="brand"><div class="mark"></div><span>בינה</span></div>
+        <div class="new">＋ שיחה חדשה</div>
+        <div class="sec">היום</div>
+        <div class="conv on">תוכנית לשבוע הבא</div>
+        <div class="conv">מה ההבדל בין prefill ל-decode</div>
+        <div class="sec">אתמול</div>
+        <div class="conv">הודעה לבעל הבית על המזגן</div>
+        <div class="conv">רעיונות למתנה לאמא</div>
+        <div class="conv">סיכום מאמר על LoRA</div>
+        <div class="foot"><span>חבר טלפון</span><span style="direction:ltr">⌘K</span></div>
+      </aside>
+      <section class="main">
+        <div class="top glass">
+          <div class="title">תוכנית לשבוע הבא</div>
+          <div class="tools">
+            <div class="pill"><span class="dot"></span>smart <i>· ready · 18 tok/s</i></div>
+            <div class="ibtn" title="game mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18 14h.01"/></svg></div>
+          </div>
+        </div>
+        <div class="thread">
+          <div class="u">תעזרי לי לתכנן את השבוע הבא? יש לי עבודה, שני אימונים, ואני רוצה לשבת על Bina כמה שעות.</div>
+          <div class="b">בשמחה. ככה הייתי מחלקת את זה:
+            <ul><li><b>ראשון ושלישי בערב</b>: אימונים, ככה נשאר יום מנוחה ביניהם.</li>
+            <li><b>שני אחרי העבודה</b>: שעתיים על lab 02, לולאת ה-agent.</li>
+            <li><b>חמישי</b>: עוד שעה לסגור את מה שנפתח<span class="caret"></span></li></ul>
+          </div>
+        </div>
+        <div class="composer glass">
+          <div class="field">הודעה לבינה…</div>
+          <div class="row">
+            <div class="chips"><span class="chip on">✦ חשיבה</span><span class="chip">smart ▾</span></div>
+            <div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div>
+    <div class="label">Phone · PWA / APK</div>
+    <div class="phone">
+      <div class="screen scene" style="position:relative">
+        <div class="status"><span>21:30</span><span>●●● ▮</span></div>
+        <div class="ptop glass">
+          <div class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+          <div class="mid"><div class="t">בינה</div><div class="s"><span class="dot"></span>smart · ready</div></div>
+          <div class="ibtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        </div>
+        <div class="pthread">
+          <div class="u">תזכירי לי מחר בחמש להתקשר לאמא</div>
+          <div class="b">אין בעיה. אני צריכה אישור שלך לפני שאני יוצרת תזכורת:</div>
+          <div class="approve glass">
+            <div class="h">◆ בקשת אישור · שלב 2</div>
+            <p><b style="color:var(--text);font-weight:500">יצירת תזכורת</b><br>מחר, יום רביעי 17:00 · "להתקשר לאמא"</p>
+            <div class="acts"><span class="yes">אשר</span><span>לא עכשיו</span></div>
+          </div>
+        </div>
+        <div class="pcomp glass">
+          <div class="field">הודעה לבינה…</div>
+          <div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+        </div>
+        <div class="home"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <div><b>זכוכית רק על מה שצף</b>הסרגל העליון, שורת הכתיבה והרשימה בצד הם זכוכית, והשיחה גוללת מתחתם. התשובות עצמן בלי בועה: טקסט נקי.</div>
+  <div><b>שני קולות</b>ההודעות שלך ב-Heebo. בינה עונה ב-Frank Ruhl, גופן עם serif. כך רואים מי מדבר עוד לפני שקוראים.</div>
+  <div><b>אור של מנורה</b>כתום-ענבר חם (בינה = תובנה, אור) על רקע כהה, ונגיעה של טורקיז. בלי הסגול-כחול הגנרי של אפליקציות AI.</div>
+  <div><b>המצב תמיד גלוי</b>איזה מודל טעון, מהירות, ו-game mode בלחיצה. בטלפון רואים את אותו מצב בזמן אמת, ושם גם מאשרים פעולות (שלב 2).</div>
+</div>
+</body>
+</html>

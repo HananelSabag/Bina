@@ -1,0 +1,39 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Secrets and personal data never go in the repo. They live in the data folder, outside it
+# (D:/AI/bina-data: bina.db with conversations and memory, profile.md, secrets.json, logs); these
+# lines are a safety net in case a copy ever lands here.
+.env
+data/
+bina-data/
+*.db
+*.db-wal
+*.db-shm
+profile.md
+secrets.json
+# push (core/bina/push.py): the user's own Firebase project; the service-account key lives in the data folder
+google-services.json
+firebase.json
+evals/results/*.local.json
+
+# Model weights live outside the repo (D:/AI by default)
+*.gguf
+*.safetensors
+
+# Node (ui/)
+node_modules/
+dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Notes for AI coding sessions stay local
+CLAUDE.md
+AGENTS.md
+.claude/

@@ -1,0 +1,82 @@
+.task-board { height: 100%; }
+.task-board[hidden] { display: none; }
+
+.task-chat-surface {
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.task-chat-surface > .main { width: min(100%, 840px); }
+.task-chat-placeholder {
+  align-self: center;
+  width: min(calc(100% - 32px), 440px);
+  padding: 20px;
+  border-radius: 18px;
+}
+.task-chat-placeholder h1 { margin-block: 0; font: 500 24px var(--font-voice); }
+
+.task-summary {
+  flex: none;
+  margin: 12px clamp(12px, 3vw, 26px) 0;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  background: linear-gradient(145deg, var(--accent-soft), transparent 70%), var(--surface);
+}
+.task-summary-heading { display: flex; gap: 12px; align-items: center; }
+.task-summary-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.task-summary-label { min-inline-size: 0; }
+.task-summary-label > span { color: var(--text-2); font-size: 12px; font-weight: 500; }
+.task-summary h2 {
+  margin: 2px 0 0;
+  color: var(--voice);
+  font: 700 clamp(22px, 4.9vw, 31px)/1.15 var(--font-voice);
+  text-align: start;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.task-summary-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-block-start: 1px solid var(--edge);
+}
+.task-summary-facts > div { min-inline-size: 0; }
+.task-summary-facts dt { font-size: 11.5px; color: var(--text-3); }
+.task-summary-facts dd {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.task-summary-approval { display: flex; align-items: center; gap: 6px; color: var(--warn); font-size: 13px; }
+.task-summary-approval:not(:first-child) { margin-block-start: 10px; }
+
+@media (max-height: 470px) {
+  .task-summary { margin-block-start: 6px; padding-block: 7px; }
+  .task-summary h2 { -webkit-line-clamp: 1; font-size: 20px; }
+  .task-summary-facts { margin-block-start: 5px; padding-block-start: 5px; gap: 4px 12px; }
+  .task-summary-facts > div { display: flex; align-items: baseline; gap: 5px; }
+  .task-summary-facts dd { margin: 0; font-size: 12px; }
+}
+
+@media (max-height: 350px) {
+  .task-chat:has(.composer textarea:focus) .task-summary-facts { display: none; }
+}

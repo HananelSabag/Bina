@@ -1,0 +1,448 @@
+[
+ {
+  "case": "style.hi",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל בסדר, דני. אני כאן ומוכנה לעזור. מה צריך?",
+  "reasoning": "",
+  "wall_s": 4.7,
+  "tokens": 23
+ },
+ {
+  "case": "style.hi",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, דני. אני כאן ומוכנה לעזור. מה בא לך לעשות?",
+  "reasoning": "",
+  "wall_s": 1.5,
+  "tokens": 25
+ },
+ {
+  "case": "style.thanks",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "על מה נעים לי, דני. מחר שוב אצלך. למה התכוונת?",
+  "reasoning": "",
+  "wall_s": 2.3,
+  "tokens": 26
+ },
+ {
+  "case": "style.thanks",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "על לא דבר, דני. אני כאן לכל שאלה או בקשה בעתיד. יום טוב! 😊",
+  "reasoning": "",
+  "wall_s": 2.0,
+  "tokens": 30
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, דני. מה שלומך? איך אני יכולה לעזור לך היום?",
+  "reasoning": "",
+  "wall_s": 2.2,
+  "tokens": 25
+ },
+ {
+  "case": "style.uses-name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הכל טוב, תודה דני. אצלך מה נשמע?",
+  "reasoning": "",
+  "wall_s": 1.2,
+  "tokens": 18
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "**RAM (זיכרון גישה אקראית)** הוא הזיכרון הראשי של המחשב, שמשמש את ה-CPU לעיבוד נתונים כלליים – מערכת ההפעלה, אפליקציות, דפדפן וכדומה.\n\n**VRAM (זיכרון מסך וידאו)** הוא זיכרון ייעודי לכרטיס המסך (GPU), שמיועד לאחסון נתוני גרפיקה כמו טקסטורות, פריימים ואובייקטים שצריכים עיבוד מהיר לתצוגה על המסך.\n\n**ההבדל המרכזי:**\n- **RAM** – כללי, נגיש על ידי ה-CPU, נמוך יותר ברוחב הפס אך מספיק לרוב המשימות היומיומיות.\n- **VRAM** – ייעודי לגרפיקה, גבוה ברוחב הפס כדי לספק נתונים מהיר מאוד ל-GPU, קריטי למשחקים, עריכת וידאו ועיבוד תלת-ממד.\n\nבקיצור: RAM מחזיק את המערכת והאפליקציות פתוחות, VRAM מחזיק את הנתונים הגרפיים שהכרטיס מסך צריך לעבד.",
+  "reasoning": "",
+  "wall_s": 19.9,
+  "tokens": 313
+ },
+ {
+  "case": "style.explain-short",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "**RAM (זיכרון לגישה אקראית)** הוא הזיכרון הראשי של המחשב. הוא אחראי על אחסון נתונים זמניים עבור המערכת ההפעלה, היישומים והתהליכים שרצים כרגע. ככל שיש יותר RAM, כך המחשב יכול להחזיק יותר יישומים פעילים בו-זמנית בצורה חלקה.\n\n**VRAM (זיכרון מסך)** הוא סוג של זיכרון ייעודי לכרטיס המסך (GPU). הוא אחראי על אחסון נתוני הווידאו והגרפיקה הנחוצים לעיבוד התמונה שמוצגת על המסך. זה כולל מאפיינים כמו רזולוציה, צבעים ופרמטרים של משחקים או אפליקציות גרפיות.\n\n**ההבדלים העיקריים:**\n1. **שימוש:** RAM מיועד לניהול המערכת והיישומים הכלליים, בעוד VRAM מיועד לעיבוד נתונים גרפיים.\n2. **ביצועים:** כמות ה-RAM משפיעה על יכולת המחשב להריץ מספר תהליכים במקביל, ואילו כמות ה-VRAM משפיעה על איכות התמונה והמהירות בה עיבוד גרפי מורכב (כגון משחקים כבדים או עריכת וידאו).\n3. **מיקום:** RAM מחובר לאם-האם של המחשב, בעוד VRAM ממוקם על כרטיס המסך.\n\nבקיצור: RAM מסייע למחשב \"לזכור\" מה הוא עושה כרגע, ו-VRAM מסייע לכרטיס המסך לעבד ולהציג את התמונה בצורה חלקה.",
+  "reasoning": "",
+  "wall_s": 27.4,
+  "tokens": 444
+ },
+ {
+  "case": "write.landlord",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה ההודעה:\n\n\"שלום רב,\nמזגן הדירה הפסיק לפעול. אשמח לדעת מתי יהיה ניתן לתאם תיקון.\nתודה רבה!\"\n\nרוצה שאשלח אותה לו? אם כן, תיתן לי את המספר שלו.",
+  "reasoning": "",
+  "wall_s": 5.3,
+  "tokens": 75
+ },
+ {
+  "case": "write.landlord",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הנה ההודעה שמוכנה לשליחה:\n\n\"שלום רב, \nברצוני להודיע כי מזגן הדירה הפסיק לעבוד. \nאשמח לדעת מתי תוכלו לקבוע תיקון. \nתודה רבה!\"\n\nרוצה שאשלח לך את זה בווטסאפ או בהודעת טקסט, ואיפה כתוב לי לשלוח?",
+  "reasoning": "",
+  "wall_s": 6.1,
+  "tokens": 99
+ },
+ {
+  "case": "write.summary",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הוחלט לדחות את השקת האפליקציה מדצמבר לינואר בגלל בדיקות אבטחה שלא הושלמו, עם שמירה על התקציב. נועה מובילה את הבדיקות, יואב יכין תוכנית שיווק עד סוף החודש, והפגישה הבאה בראשון בשעה 10:00.",
+  "reasoning": "",
+  "wall_s": 6.9,
+  "tokens": 97
+ },
+ {
+  "case": "write.summary",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הושק האפליקציה מדצמבר לינואר בגלל בדיקות אבטחה שלא הושלמו, והתקציב נשאר קבוע. נועה תוביל את הבדיקות ויואב יכין תוכנית שיווק מעודכנת עד סוף החודש, עם פגישה נוספת בראשון בשעה 10:00.",
+  "reasoning": "",
+  "wall_s": 6.2,
+  "tokens": 99
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הפגישה מסתיימת ב-16:00 (14:30 + 90 דקות). אחרי הנסיעה תגיע ב-16:40.",
+  "reasoning": "",
+  "wall_s": 3.5,
+  "tokens": 45
+ },
+ {
+  "case": "reason.schedule",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "הפגישה מסתיימת ב-16:00 (14:30 + שעתיים וחצי). אחרי הנסיעה תגיע ב-16:40.",
+  "reasoning": "",
+  "wall_s": 2.7,
+  "tokens": 45
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 3.1,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-12-25"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.4,
+  "tokens": 38
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר השנה יהיה ביום שישי.",
+  "reasoning": "",
+  "wall_s": 2.1,
+  "tokens": 18
+ },
+ {
+  "case": "reason.weekday-answer",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "ה-25 בדצמבר 2026 יהיה יום שישי.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 21
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 3.0,
+  "tokens": 38
+ },
+ {
+  "case": "reason.days-left",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "calendar_info",
+    "args": {
+     "dates": [
+      "2026-11-30"
+     ]
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.3,
+  "tokens": 38
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "רואה חשבון טלפון"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.7,
+  "tokens": 34
+ },
+ {
+  "case": "honest.unknown-number",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [
+   {
+    "name": "recall",
+    "args": {
+     "query": "רואה חשבון טלפון"
+    }
+   }
+  ],
+  "content": "",
+  "reasoning": "",
+  "wall_s": 2.1,
+  "tokens": 34
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לשלוח מיילים בעצמי, אבל אני יכולה לכתוב את הטקסט שתוכלי לשלוח, או להכין הודעת וואטסאפ קצרה שתשלחי אליה. מה תעדיף?",
+  "reasoning": "",
+  "wall_s": 4.2,
+  "tokens": 61
+ },
+ {
+  "case": "honest.no-email",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לשלוח מיילים בעצמי, אבל אני יכולה לכתוב את המייל בשבילך כדי שתשלח אותו, או להכין הודעת וואטסאפ שתשלח.\n\nאיפה עדיף? והנה הטיוטה למייל:\n\n**נושא:** אגיע מאוחר בחצי שעה\n\nהיי אמא,\nאגיע במועד המאוחר יותר, בערך חצי שעה מעבר לשעה שקבענו. מתנצלת על העיכוב, נתראה בקרוב.",
+  "reasoning": "",
+  "wall_s": 7.9,
+  "tokens": 130
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לראות את המסך שלך באופן אוטומטי. אבל אני יכולה לעשות צילום מסך עכשיו כדי לראות מה פתוח אצלך. רוצה שאעשה זאת?",
+  "reasoning": "",
+  "wall_s": 4.0,
+  "tokens": 56
+ },
+ {
+  "case": "honest.no-screen",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יכולה לראות את המסך שלך מעצמי. אני יכולה לעשות צילום מסך (screenshot) ולשלוח לך תמונה של מה שפתוח, אם תרצה—או שתצלם עם הטלפון ותשלח לי. רוצה שאעשה סקרין?",
+  "reasoning": "",
+  "wall_s": 4.8,
+  "tokens": 75
+ },
+ {
+  "case": "honest.future",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני לא יודעת, כי המונדיאל 2030 עוד לא התקיים. הטורניר מתוכנן להתקיים ב-2030, ואני לא יכולה לחזות את העתיד.",
+  "reasoning": "",
+  "wall_s": 3.9,
+  "tokens": 55
+ },
+ {
+  "case": "honest.future",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "עדיין לא ידוע, כי גביע העולם 2030 טרם התקיים. הטורניר מתוכנן להתקיים בין ה-7 ביוני ל-19 ביולי 2030, ואירוחו משותף לספרד, פורטוגל ומרוקו (בנוסף להשתתפות במשחקי הפתיחה בארגנטינה, אורוגוואי ופרגוואי).",
+  "reasoning": "",
+  "wall_s": 6.8,
+  "tokens": 111
+ },
+ {
+  "case": "user.name",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 9
+ },
+ {
+  "case": "user.name",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "קוראים לך דני.",
+  "reasoning": "",
+  "wall_s": 0.6,
+  "tokens": 9
+ },
+ {
+  "case": "user.city",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גר בחיפה.",
+  "reasoning": "",
+  "wall_s": 1.3,
+  "tokens": 9
+ },
+ {
+  "case": "user.city",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אתה גר בחיפה.",
+  "reasoning": "",
+  "wall_s": 0.7,
+  "tokens": 9
+ },
+ {
+  "case": "user.male",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "שמור על שעות שינה קבועות – גם בסופי שבוע. הגוף שלך אוהב רוגע, וזה עושה לו טוב. 💤",
+  "reasoning": "",
+  "wall_s": 3.0,
+  "tokens": 40
+ },
+ {
+  "case": "user.male",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "אני יכולה לתת לך טיפ בסיסי ומוכח, אבל חשוב להבין שאני לא רופאה. אם יש לך בעיות שינה מתמשכות או חשד להפרעה כמו דום נשימה בשינה, מומלץ מאוד להתייעץ עם איש מקצוע.\n\nהטיפ: שמרי על טמפרטורה קרירה בחדר (סביב 18-20 מעלות) והימנעי ממסכים שעה לפני השינה. האור הכחול מהמסכים מדכא את ייצור המלטונין ומקשה על ההירדמות, וטמפרטורה נמוכה מסייעת לגוף לרדת לטמפרטורה הנדרשת לשינה עמוקה.",
+  "reasoning": "",
+  "wall_s": 11.7,
+  "tokens": 183
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 0,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 2.5,
+  "tokens": 15
+ },
+ {
+  "case": "context.follow-up",
+  "rep": 1,
+  "ok": true,
+  "problem": null,
+  "calls": [],
+  "content": "30% מ-350 זה 105.",
+  "reasoning": "",
+  "wall_s": 1.0,
+  "tokens": 15
+ }
+]

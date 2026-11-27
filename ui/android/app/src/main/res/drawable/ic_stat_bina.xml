@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The open Hebrew bet from the launcher, simplified for the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5.2,4.5H13C17.1,4.5 20,7.4 20,11.5V12.5C20,16.6 17.1,19.5 13,19.5H5.2C4,19.5 3.5,18.7 3.5,17.5C3.5,16.3 4,15.5 5.2,15.5H13C15,15.5 16,14.1 16,12V11.7C16,9.8 15,8.5 13,8.5H5.2C4,8.5 3.5,7.7 3.5,6.5C3.5,5.3 4,4.5 5.2,4.5Z" />
+</vector>
