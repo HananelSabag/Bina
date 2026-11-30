@@ -756,9 +756,9 @@ export function SettingsDialog({ onClose, welcome, focus, onDevices, theme, onTh
                     </button></li>
                   })}
                   {section.theme && theme && onTheme && <li>
-                    <button type="button" className="preferences-row" role="switch" aria-checked={theme === 'dark'} aria-label="מצב כהה" onClick={onTheme}>
+                    <button type="button" className="preferences-row" role="switch" aria-checked={theme === 'dark'} aria-label="מצב ערב" onClick={onTheme}>
                       <span className="preferences-icon"><IconMoon width={19} height={19} aria-hidden="true" /></span>
-                      <span className="preferences-label"><b>מצב כהה</b><span>{theme === 'dark' ? 'פעיל' : 'כעת במצב בהיר'}</span></span>
+                      <span className="preferences-label"><b>מצב ערב</b><span>{theme === 'dark' ? 'פעיל' : 'כעת במצב יום'}</span></span>
                       <span className="preferences-switch" aria-hidden="true" />
                     </button>
                   </li>}

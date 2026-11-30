@@ -7,12 +7,12 @@
     "cleartext": true
   },
   "android": {
-    "backgroundColor": "#0f0d13"
+    "backgroundColor": "#a3cbef"
   },
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_bina",
-      "iconColor": "#F6B756"
+      "iconColor": "#1D4A86"
     }
   }
 }

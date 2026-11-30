@@ -2,9 +2,9 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { useBack } from './back'
 import { listen, type TaskTarget } from './bus'
-import { isDedicatedTaskChat, isTaskChat, type TaskBrief, repeatName } from './taskChat'
+import { isDedicatedTaskChat, type TaskBrief, repeatName } from './taskChat'
 import { useBina } from './context'
-import { IconBell, IconBrain, IconCalendar, IconCheck, IconChevron, IconNote, IconPlus, IconShield, IconSpark } from './icons'
+import { IconBell, IconBrain, IconCalendar, IconChevron, IconMessage, IconPlus, IconSpark } from './icons'
 import type { CalendarDay, ControlTask, Reminder } from './protocol'
 import { TaskCreate } from './TaskCreate'
 import './tasks.css'
@@ -13,14 +13,15 @@ const timeFormat = new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '
 const dateFormat = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long' })
 const headingFormat = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })
 const syncFormat = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
+// one vocabulary on every screen (28.11): הסתיימה / נכשלה, משימה (she runs it), הודעה (WhatsApp she writes)
 const runNames = {
-  queued: 'מחכה להרצה', running: 'רצה עכשיו', succeeded: 'הריצה הסתיימה', failed: 'ההרצה לא הושלמה',
-  skipped: 'הריצה דולגה', cancelled: 'הריצה בוטלה',
+  queued: 'מחכה להרצה', running: 'רצה עכשיו', succeeded: 'הסתיימה', failed: 'נכשלה',
+  skipped: 'דולגה', cancelled: 'בוטלה',
 } as const
 
 const kinds = {
-  automation: { label: 'אוטומציה', icon: IconBrain },
-  draft: { label: 'טיוטת WhatsApp', icon: IconNote },
+  automation: { label: 'משימה', icon: IconBrain },
+  draft: { label: 'הודעה', icon: IconMessage },
   alarm: { label: 'שעון מעורר', icon: IconBell },
   calendar: { label: 'אירוע ליומן', icon: IconCalendar },
   reminder: { label: 'תזכורת', icon: IconBell },
@@ -126,7 +127,7 @@ function TaskRow({ reminder: r, task, editing, startEdit, stopEdit, saved, ask, 
   const editable = r.state === 'pending' && !r.alarm
   const fired = r.state === 'fired'
   const draftFailed = r.state === 'draft_failed'
-  const kindLabel = draftFailed ? 'הטיוטה לא הוכנה' : fired && kind === 'draft' && r.message ? 'טיוטת WhatsApp מוכנה' : label
+  const kindLabel = draftFailed ? 'ההודעה לא נכתבה' : fired && kind === 'draft' && r.message ? 'הודעה מוכנה' : label
   const runStatus = task?.status
   const details = r.task || (kind === 'draft' && !draftFailed ? r.message || r.compose : '')
 
@@ -232,42 +233,38 @@ function CalendarToday({ snapshot, day }: { snapshot?: CalendarDay | null; day: 
   </section>
 }
 
-type TaskView = 'today' | 'upcoming'
+type Filter = 'all' | 'reminder' | 'draft' | 'automation'
+const FILTERS: [Filter, string][] = [['all', 'הכל'], ['reminder', 'תזכורות'], ['draft', 'הודעות'], ['automation', 'משימות']]
+const passes = (f: Filter, r: Reminder) => f === 'all' || (f === 'reminder' ? !['draft', 'automation'].includes(kindOf(r)) : kindOf(r) === f)
 
+/** The schedule (לו״ז, 28.11): everything time-based in one list by day, filtered by kind. What already went off
+ *  waits in "מחכה לך" on the home screen, so it isn't repeated here. */
 export function Tasks({ onClose, onAsk, target }: {
   onClose: () => void; onAsk: (prompt: string, existingId?: string, brief?: TaskBrief) => void; target?: TaskTarget | null
 }) {
-  const { state, dismissReminder, open } = useBina()
+  const { state, dismissReminder } = useBina()
   const [schedule, setSchedule] = useState<Schedule | null>(null)
   const [calendar, setCalendar] = useState<{ day: string; snapshot: CalendarDay | null }>()
   const [error, setError] = useState(false)
   const [editId, setEditId] = useState<number | null>(null)
   const [notice, setNotice] = useState('')
-  const [openingApproval, setOpeningApproval] = useState(false)
-  const [failedApprovalId, setFailedApprovalId] = useState<string | null>(null)
   const [now, setNow] = useState(() => new Date())
   const [creating, setCreating] = useState(false)
   const [savingNew, setSavingNew] = useState(false)
-  const [selectedView, setSelectedView] = useState<{ target: typeof target; view: TaskView }>()
+  // a target from a notification always lands on the full list (the filter belongs to the target it was set under)
+  const [chosen, setChosen] = useState<{ target: typeof target; filter: Filter }>({ target, filter: 'all' })
+  const filter = chosen.target === target ? chosen.filter : 'all'
+  const setFilter = (f: Filter) => setChosen({ target, filter: f })
   const request = useRef(0)
   const main = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const createButton = useRef<HTMLButtonElement>(null)
-  const upcomingButton = useRef<HTMLButtonElement>(null)
   const focusedTarget = useRef<TaskTarget | null>(null)
   const online = state.connection === 'open'
   const day = localDateTime(now).slice(0, 10)
   const today = localDay(now)
-  const targetItem = target?.kind === 'reminder' ? schedule?.reminders.find((r) => r.id === target.id) : undefined
-  const view = selectedView && selectedView.target === target ? selectedView.view :
-    targetItem?.state === 'pending' && localDay(new Date(targetItem.due_at * 1000)) > today ? 'upcoming' : 'today'
-  const approvals = Object.values(state.approvals)
-    .filter((a) => a.expires_at * 1000 > now.getTime())
-    .sort((a, b) => a.expires_at - b.expires_at)
-  const approval = approvals[0]
-  useBack(true, handleBack)
+  useBack(creating, handleBack) // the tab itself is left with the tab bar; only the new-item form takes the back gesture
   useEffect(() => {
-    heading.current?.focus()
     const timer = window.setInterval(() => setNow(new Date()), 60_000)
     return () => window.clearInterval(timer)
   }, [])
@@ -317,7 +314,7 @@ export function Tasks({ onClose, onAsk, target }: {
     item.scrollIntoView({ block: 'center' })
     const focus = item.querySelector('summary') ?? item
     focus.focus({ preventScroll: true })
-  }, [target, schedule, view, creating])
+  }, [target, schedule, creating])
 
   function handleBack() {
     if (creating) {
@@ -330,9 +327,9 @@ export function Tasks({ onClose, onAsk, target }: {
     requestAnimationFrame(() => createButton.current?.focus({ preventScroll: true }))
   }
 
-  function created(due: Date) {
+  function created() {
     closeCreate()
-    setSelectedView({ target, view: localDay(due) > today ? 'upcoming' : 'today' })
+    setFilter('all')
     setNotice('המשימה נשמרה.')
     void refresh()
   }
@@ -351,30 +348,12 @@ export function Tasks({ onClose, onAsk, target }: {
     void refresh()
   }
 
-  async function openApproval() {
-    if (!approval || openingApproval) return
-    const source = state.conversations.find((item) => item.id === approval.conversation_id)
-    if (source && isTaskChat(source.title)) {
-      onAsk('', source.id)
-      return
-    }
-    setOpeningApproval(true)
-    setFailedApprovalId(null)
-    const opened = await open(approval.conversation_id)
-    if (!heading.current) return
-    if (opened) onClose()
-    else {
-      setOpeningApproval(false)
-      setFailedApprovalId(approval.id)
-    }
-  }
-
   const groups = new Map<number, Reminder[]>()
   const later: Reminder[] = []
   const waiting: Reminder[] = []
   const fired: Reminder[] = []
   const runs = schedule?.runs ?? []
-  const ordered = [...(schedule?.reminders ?? [])].sort((a, b) => a.due_at - b.due_at || a.id - b.id)
+  const ordered = [...(schedule?.reminders ?? [])].filter((r) => passes(filter, r)).sort((a, b) => a.due_at - b.due_at || a.id - b.id)
   for (const r of ordered) {
     if (r.state === 'fired' || r.state === 'draft_failed') {
       fired.push(r)
@@ -390,18 +369,13 @@ export function Tasks({ onClose, onAsk, target }: {
       else groups.set(day, [r])
     }
   }
-  const dueToday = fired.filter((r) => localDay(new Date((r.fired_at ?? r.due_at) * 1000)) === today).reverse()
-  const spotlight = dueToday.slice(0, 3)
-  const visible = new Set(spotlight.map((r) => r.id))
-  const past = fired.filter((r) => !visible.has(r.id)).reverse()
-  const active = runs.filter((r) => r.status === 'queued' || r.status === 'running')
-  const completed = runs.filter((r) => (r.run_id != null || r.pending === false) && r.status && r.status !== 'queued' && r.status !== 'running')
-    .sort((a, b) => (b.last_run ?? b.due_at) - (a.last_run ?? a.due_at))
-  const todayRuns = completed.filter((r) => r.last_run && localDay(new Date(r.last_run * 1000)) === today).slice(0, 3)
-  const previousRuns = completed.filter((r) => !todayRuns.includes(r))
+  const showRuns = filter === 'all' || filter === 'automation'
+  const active = showRuns ? runs.filter((r) => r.status === 'queued' || r.status === 'running') : []
+  const completed = showRuns ? runs.filter((r) => (r.run_id != null || r.pending === false) && r.status && r.status !== 'queued' && r.status !== 'running')
+    .sort((a, b) => (b.last_run ?? b.due_at) - (a.last_run ?? a.due_at)) : []
   const todayTasks = groups.get(today) ?? []
   const upcoming = [...groups.entries()].filter(([date]) => date !== today)
-  const todayIsClear = !error && !approval && !spotlight.length && !waiting.length && !active.length && !todayTasks.length
+  const nothing = !error && !waiting.length && !active.length && !todayTasks.length && !upcoming.length && !later.length
   const missingTarget = target && schedule && !error && (target.kind === 'reminder'
     ? !schedule.reminders.some((r) => r.id === target.id) : !runs.some((r) => r.run_id === target.id))
   const byId = new Map(runs.map((r) => [r.id, r]))
@@ -442,46 +416,28 @@ export function Tasks({ onClose, onAsk, target }: {
 
   return <main className="tasks-screen" ref={main} aria-labelledby="tasks-title">
     <div className="tasks-layout">
-      <header className="tasks-header">
-        <button className="task-button tasks-back" type="button" onClick={handleBack} disabled={creating && savingNew}>
-          <span aria-hidden="true">→</span> {creating ? 'למשימות' : 'לבינה'}
+      {creating && <header className="tasks-header">
+        <button className="task-button tasks-back" type="button" onClick={handleBack} disabled={savingNew}>
+          <span aria-hidden="true">→</span> ללו״ז
         </button>
-      </header>
+      </header>}
       {!creating && <div className="tasks-intro">
         <div>
-          <h1 id="tasks-title" ref={heading} tabIndex={-1}>משימות</h1>
+          <h1 id="tasks-title" ref={heading} tabIndex={-1}>לו״ז</h1>
           <time className="tasks-date" dateTime={day}>{headingFormat.format(now)}</time>
         </div>
         <button ref={createButton} className="task-button task-primary" type="button" onClick={() => {
           setNotice('')
           setCreating(true)
-        }}><IconPlus width={19} height={19} aria-hidden="true" /> משימה חדשה</button>
+        }}><IconPlus width={19} height={19} aria-hidden="true" /> חדש</button>
       </div>}
       {creating ? <TaskCreate online={online} pending={savingNew} onBusy={setSavingNew} onCancel={closeCreate} onSaved={created}
         onAsk={(prompt, brief) => { setCreating(false); onAsk(prompt, undefined, brief) }} /> : <>
-      <nav className="task-view-nav" aria-label="תצוגת משימות">
-        <button type="button" aria-pressed={view === 'today'} aria-controls="tasks-view"
-          onClick={() => setSelectedView({ target, view: 'today' })}>היום</button>
-        <button ref={upcomingButton} type="button" aria-pressed={view === 'upcoming'} aria-controls="tasks-view"
-          onClick={() => setSelectedView({ target, view: 'upcoming' })}>מתוכננות</button>
+      <nav className="task-view-nav" aria-label="סינון לפי סוג">
+        {FILTERS.map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} aria-controls="tasks-view"
+          onClick={() => setFilter(id)}>{label}</button>)}
       </nav>
       <div className="tasks-content" id="tasks-view">
-        {approval && <div>
-          <div className="task-notice task-approval">
-            <div className="task-approval-label">
-              <IconShield width={19} height={19} aria-hidden="true" />
-              <div className="task-entry-main">
-                <span className="task-title" role="status">{approvals.length === 1
-                  ? 'בקשת אישור מחכה לך' : `${approvals.length} בקשות אישור מחכות לך`}</span>
-                <span className="task-entry-label" dir="auto">{approval.title}</span>
-              </div>
-            </div>
-            <button className="task-button" type="button" onClick={() => void openApproval()} disabled={openingApproval}>
-              {openingApproval ? 'פותחת…' : 'לראות את הבקשה'}
-            </button>
-          </div>
-          {failedApprovalId === approval.id && <p className="task-approval-error task-error" role="alert">הבקשה לא נפתחה. אפשר לנסות שוב.</p>}
-        </div>}
         {error && <div className="task-notice" role="alert">
           <span>{schedule ? 'הלוח לא התעדכן. מוצג העדכון האחרון.' : 'הלוח לא נטען. כדאי לבדוק את החיבור לבינה.'}</span>
           <button className="task-button" type="button" onClick={() => void refresh()}>לרענן</button>
@@ -489,46 +445,17 @@ export function Tasks({ onClose, onAsk, target }: {
         {notice && <div className="task-notice" role="status">{notice}</div>}
         {missingTarget && <p className="task-empty" role="status">הפריט מההתראה אינו מופיע עוד בלוח.</p>}
         {!schedule && !error && <p className="task-empty" role="status">טוענת את המשימות…</p>}
-        {!!schedule && (view === 'today' ? <>
-          {todayIsClear && <div className="task-today-empty">
-            <span className="task-entry-icon task-kind-calendar" aria-hidden="true"><IconCheck width={19} height={19} /></span>
-            <h2>אין משימות פתוחות להיום</h2>
-            {!!(upcoming.length || later.length) && <button className="task-button task-today-next" type="button" onClick={() => {
-              setSelectedView({ target, view: 'upcoming' })
-              upcomingButton.current?.focus()
-            }}>למשימות הבאות</button>}
-          </div>}
-          {!!spotlight.length && <section className="tasks-group">
-            <h2>לטיפול</h2>
-            <div className="task-list">{spotlight.map((r) => row(r))}</div>
-          </section>}
-          {!!waiting.length && <section className="tasks-group">
-            <h2>עדיין ממתינות</h2>
-            <div className="task-list">{waiting.map((r) => row(r, true, true))}</div>
-          </section>}
+        {!!schedule && <>
+          {nothing && <p className="task-empty">{filter === 'all' ? 'שום דבר לא מתוזמן.' : 'אין כאן כלום מהסוג הזה.'}</p>}
           {!!active.length && <section className="tasks-group">
-            <h2>בביצוע</h2>
+            <h2>רצה עכשיו</h2>
             <div className="task-list">{active.map(runRow)}</div>
           </section>}
-          {!!todayTasks.length && <section className="tasks-group">
-            <h2>בהמשך היום</h2>
-            <div className="task-list">{todayTasks.map((r) => row(r))}</div>
+          {(!!todayTasks.length || !!waiting.length || filter === 'all') && <section className="tasks-group">
+            <h2>היום</h2>
+            <div className="task-list">{waiting.map((r) => row(r, true, true))}{todayTasks.map((r) => row(r))}</div>
+            {filter === 'all' && <CalendarToday day={day} snapshot={calendar?.day === day ? calendar.snapshot : undefined} />}
           </section>}
-          <CalendarToday day={day} snapshot={calendar?.day === day ? calendar.snapshot : undefined} />
-          {!!todayRuns.length && <section className="tasks-group">
-            <h2>תוצאות היום</h2>
-            <div className="task-list">{todayRuns.map(runRow)}</div>
-          </section>}
-          {!!past.length && <details className="tasks-fold">
-            <summary>עוד לטיפול<IconChevron width={18} height={18} aria-hidden="true" /></summary>
-            <div className="task-list">{past.map((r) => row(r, true))}</div>
-          </details>}
-          {!!previousRuns.length && <details className="tasks-fold">
-            <summary>תוצאות קודמות<IconChevron width={18} height={18} aria-hidden="true" /></summary>
-            <div className="task-list">{previousRuns.map(runRow)}</div>
-          </details>}
-        </> : <>
-          {!upcoming.length && !later.length && <p className="task-empty">אין משימות לימים הבאים.</p>}
           {!!upcoming.length && <div className="tasks-timeline">
             {upcoming.map(([date, rows]) => {
               const due = new Date(rows[0].due_at * 1000)
@@ -544,7 +471,15 @@ export function Tasks({ onClose, onAsk, target }: {
             <summary>תאריכים מאוחרים יותר<IconChevron width={18} height={18} aria-hidden="true" /></summary>
             <div className="task-list">{later.map((r) => row(r, true))}</div>
           </details>}
-        </>)}
+          {!!fired.length && <details className="tasks-fold">
+            <summary>הגיעו ומחכות לך ({fired.length})<IconChevron width={18} height={18} aria-hidden="true" /></summary>
+            <div className="task-list">{[...fired].reverse().map((r) => row(r, true))}</div>
+          </details>}
+          {!!completed.length && <details className="tasks-fold">
+            <summary>תוצאות אחרונות<IconChevron width={18} height={18} aria-hidden="true" /></summary>
+            <div className="task-list">{completed.filter((r, i) => i < 12 || (target?.kind === 'run' && r.run_id === target.id)).map(runRow)}</div>
+          </details>}
+        </>}
       </div>
       </>}
     </div>

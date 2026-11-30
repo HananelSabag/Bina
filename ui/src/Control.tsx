@@ -11,6 +11,7 @@ import {
 import type { ControlBrain, ControlCall, ControlTask, ControlTool, Device } from './protocol'
 import { displayModel } from './text'
 import { isTaskChat, repeatName } from './taskChat'
+import { Rosette } from './Rosette'
 import './control.css'
 
 type Section = 'system' | 'tasks' | 'tools' | 'security' | 'evals' | 'calls'
@@ -129,10 +130,9 @@ function ControlOverview({ onChat, onTasks, onBack, openingChat }: {
   return (
     <div className="ctl-overview">
       <section className={`ctl-hero state-${tone}`} aria-label="מצב בינה">
-        <div className="ctl-hero-art" aria-hidden="true"><img src="bina-core.webp" alt="" /></div>
+        <div className="ctl-hero-art" aria-hidden="true"><Rosette size={96} state={tone === 'active' ? 'thinking' : tone === 'waiting' ? 'loading' : ['paused', 'offline', 'error'].includes(tone) ? 'off' : 'ready'} /></div>
         <div className="ctl-hero-content">
           <div role="status" aria-atomic="true">
-            <div className="ctl-hero-kicker"><span aria-hidden="true" />מצב נוכחי</div>
             <h2>{label}</h2>
             {detail && <p dir="auto">{detail}</p>}
           </div>
@@ -677,7 +677,7 @@ export function ControlRoom({ onClose, onTasks, onTaskChat }: {
   return (
     <div className="control scene">
       <header className="ctl-toolbar">
-        <div className="ctl-brand"><img src="icon.svg" alt="" /><h1>חדר הבקרה</h1></div>
+        <div className="ctl-brand"><Rosette size={36} /><h1>חדר הבקרה</h1></div>
         <div className="ctl-toolbar-actions">
           {showDiagnostics && <button className="btn sm ctl-diagnostics-toggle" aria-expanded={!!section} aria-controls="ctl-diagnostics-nav"
             onClick={() => go(section ? null : 'system')}>{section ? <IconChevron className="ctl-back-icon" aria-hidden="true" />

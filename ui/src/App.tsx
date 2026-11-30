@@ -5,7 +5,6 @@ import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useL
 import { api, auth, isNativeApp, Unauthorized } from './api'
 import { useBack } from './back'
 import { emit, listen, taskTarget, type TaskTarget } from './bus'
-import { AlertBanner } from './AlertBanner'
 import { Chat } from './Chat'
 import { LiveCam } from './LiveCam'
 import { useBina } from './context'
@@ -14,14 +13,12 @@ import { IconPhone, IconTrash, IconX } from './icons'
 import { useModalFocus } from './modal'
 import type { Device, Pairing } from './protocol'
 import { SETUP_KEY } from './settingsStorage'
-import { Sidebar } from './Sidebar'
+import { Shell, type Tab } from './Shell'
 import { BinaProvider } from './state'
-import { Tasks } from './Tasks'
 import { isTaskChat, type TaskBrief } from './taskChat'
 import './workspaces.css'
 
 const ControlRoom = lazy(() => import('./Control').then(({ ControlRoom }) => ({ default: ControlRoom })))
-const InboxDialog = lazy(() => import('./Inbox').then(({ InboxDialog }) => ({ default: InboxDialog })))
 const SearchDialog = lazy(() => import('./Search').then(({ SearchDialog }) => ({ default: SearchDialog })))
 const SettingsDialog = lazy(() => import('./Settings').then(({ SettingsDialog }) => ({ default: SettingsDialog })))
 
@@ -69,12 +66,12 @@ function useTheme(): [Theme, () => void] {
       const saved = localStorage.getItem('bina.theme')
       if (saved === 'dark' || saved === 'light') return saved
     } catch { /* storage blocked */ }
-    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    return 'light' // security print is a daylight paper; the evening version is one tap away (28.11)
   }
   const [theme, setTheme] = useState<Theme>(initial)
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    const background = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+    const background = getComputedStyle(document.documentElement).getPropertyValue('--sky-top').trim()
     if (background) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', background))
   }, [theme])
   return [theme, () => setTheme((t) => {
@@ -354,8 +351,7 @@ export default function App() {
   const [theme, toggleTheme] = useTheme()
   const [paired, setPaired] = useState(() => !!auth.token && !auth.pendingCode)
   const [rejected, setRejected] = useState(false)
-  const [drawer, setDrawer] = useState(false)
-  useBack(drawer, () => setDrawer(false))
+  const [tab, setTab] = useState<Tab>(() => (isTasksHash(location.hash) ? 'plan' : 'today'))
   const [devices, setDevices] = useState(false)
   const [settings, setSettings] = useState<false | 'open' | 'welcome' | 'memory'>(() => (firstRun() ? 'welcome' : false))
 
@@ -371,39 +367,29 @@ export default function App() {
 
   const [search, setSearch] = useState(false)
   const [live, setLive] = useState(false) // the laptop camera, live (LiveCam.tsx)
-  useEffect(() => listen('bina:live', () => { setDrawer(false); setLive(true) }), [])
-  const [inbox, setInbox] = useState(false)  // Bina's own screen; a push about her own work opens it
-  useEffect(() => listen('bina:inbox', () => { setDrawer(false); setInbox(true) }), [])
-  // the control room: from the sidebar, or the "חדר הבקרה" shortcut (#control)
+  useEffect(() => listen('bina:live', () => setLive(true)), [])
+  // a push about her own work used to open the results inbox; it now lands on "מחכה לך" (28.11)
+  useEffect(() => listen('bina:inbox', () => setTab('today')), [])
+  // the control room: from the laptop tab, the status sheet, or the "חדר הבקרה" shortcut (#control)
   const [control, setControl] = useState(() => location.hash === '#control')
-  const [tasks, setTasks] = useState(() => isTasksHash(location.hash))
   const [taskFocus, setTaskFocus] = useState(() => targetFromHash(location.hash))
   const [taskSession, setTaskSession] = useState<TaskSession | null>(null)
   const nextTaskSession = useRef(0)
   const closeTaskChat = useCallback(() => setTaskSession(null), [])
   const focusTasks = useCallback((target: TaskTarget | null) => {
     setSearch(false); setDevices(false); setTaskFocus(target); setTaskSession(null)
-    setDrawer(false); setSettings(false); setInbox(false); setControl(false); setTasks(true)
+    setSettings(false); setControl(false); setTab('plan')
   }, [])
   const openTasks = useCallback(() => focusTasks(null), [focusTasks])
   const openTaskChat = useCallback((prompt: string, conversationId?: string, brief?: TaskBrief) => {
     setTaskSession({ key: ++nextTaskSession.current, prompt, conversationId, brief })
   }, [])
-  const openTaskFromOutside = useCallback((id: string) => {
-    openTasks()
-    openTaskChat('', id)
-  }, [openTasks, openTaskChat])
+  const openTaskFromOutside = useCallback((id: string) => openTaskChat('', id), [openTaskChat])
   useEffect(() => listen('bina:task-chat', openTaskFromOutside), [openTaskFromOutside])
-  const closeTasks = useCallback(() => {
-    setTasks(false); setTaskFocus(null); setTaskSession(null)
-    if (isTasksHash(location.hash) || location.hash === '#control') {
-      history.replaceState(null, '', location.pathname + location.search)
-    }
-  }, [])
   useEffect(() => listen('bina:tasks', focusTasks), [focusTasks])
   useEffect(() => {
     const onHash = () => {
-      if (location.hash === '#control') { setTasks(false); setTaskSession(null); setControl(true) }
+      if (location.hash === '#control') { setTaskSession(null); setControl(true) }
       if (isTasksHash(location.hash)) focusTasks(targetFromHash(location.hash))
     }
     window.addEventListener('hashchange', onHash)
@@ -413,27 +399,30 @@ export default function App() {
     setControl(false)
     if (location.hash === '#control') history.replaceState(null, '', location.pathname + location.search)
   }, [])
+  const pickTab = useCallback((t: Tab) => {
+    setTab(t)
+    if (t !== 'plan') setTaskFocus(null)
+    if (isTasksHash(location.hash)) history.replaceState(null, '', location.pathname + location.search)
+  }, [])
+  // the phone's back gesture: from another tab, back goes home first (then the app goes to the background)
+  useBack(tab !== 'today' && !control && !taskSession, () => pickTab('today'), 0)
 
   if (!paired) return <PairScreen rejected={rejected} onDone={() => { setRejected(false); setPaired(true) }} />
 
   return (
     <BinaProvider onUnauthorized={onUnauthorized}>
-      <AlertBanner onTasks={openTasks} />
       {live && <LiveCam onClose={() => setLive(false)} />}
       {control ? <DeferredScreen title="חדר הבקרה" onClose={closeControl}>
         <ControlRoom onClose={closeControl} onTasks={openTasks} onTaskChat={openTaskFromOutside} />
       </DeferredScreen> : (<>
-        <div className="app scene" hidden={tasks} inert={tasks}>
-          <Sidebar onPair={() => setDevices(true)} onSettings={() => setSettings('open')} onInbox={() => setInbox(true)} theme={theme} onTheme={toggleTheme}
-            onTasks={openTasks} onSearch={() => setSearch(true)} onControl={() => setControl(true)} />
-          <Chat onMenu={() => setDrawer(true)} onTasks={openTasks} />
+        <div hidden={!!taskSession} inert={!!taskSession}>
+          <Shell tab={tab} setTab={pickTab} planTarget={taskFocus} onAsk={openTaskChat} theme={theme} onTheme={toggleTheme}
+            onSettings={() => setSettings('open')} onDevices={() => setDevices(true)} onSearch={() => setSearch(true)}
+            onControl={() => setControl(true)} />
         </div>
-        {!tasks && <Desk onSearch={() => setSearch(true)} />}
-        {tasks && <div className="task-surface">
-          <div className="task-board" hidden={!!taskSession} inert={!!taskSession}>
-            <Tasks target={taskFocus} onClose={closeTasks} onAsk={openTaskChat} />
-          </div>
-          {taskSession && <TaskWorkspace key={taskSession.key} session={taskSession} onClose={closeTaskChat} />}
+        {!taskSession && <Desk onSearch={() => setSearch(true)} />}
+        {taskSession && <div className="task-surface">
+          <TaskWorkspace key={taskSession.key} session={taskSession} onClose={closeTaskChat} />
         </div>}
       </>)}
       <AnimatePresence>
@@ -442,22 +431,7 @@ export default function App() {
         </DeferredScreen>}
       </AnimatePresence>
       <AnimatePresence>
-        {drawer && (<>
-          <motion.div key="scrim" className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
-          <motion.div key="drawer" className="drawer" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={sheet}
-            drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: 0, right: 0.6 }}
-            onDragEnd={(_, i) => { if (i.offset.x > 80 || i.velocity.x > 400) setDrawer(false) }}>
-            <Sidebar compact onPick={() => setDrawer(false)} onPair={() => { setDrawer(false); setDevices(true) }}
-              onSettings={() => { setDrawer(false); setSettings('open') }} onInbox={() => { setDrawer(false); setInbox(true) }}
-              onTasks={openTasks}
-              theme={theme} onTheme={toggleTheme}
-              onSearch={() => { setDrawer(false); setSearch(true) }} onControl={() => { setDrawer(false); setControl(true) }} />
-          </motion.div>
-        </>)}
         {devices && <DevicesDialog key="devices" onClose={() => setDevices(false)} />}
-        {inbox && <DeferredScreen key="inbox" title="תוצאות משימות" onClose={() => setInbox(false)}>
-          <InboxDialog onClose={() => setInbox(false)} onChat={openTaskFromOutside} />
-        </DeferredScreen>}
         {settings && <DeferredScreen key="settings" title="הגדרות" onClose={() => setSettings(false)}>
           <SettingsDialog welcome={settings === 'welcome'} focus={settings === 'memory' ? 'memory' : undefined}
             onDevices={() => { setSettings(false); setDevices(true) }}

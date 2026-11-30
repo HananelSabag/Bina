@@ -333,6 +333,8 @@ def _recipient(a: ScheduleMessage, ctx: Context) -> tuple[str, str]:
         raise ToolError(f"there's no contact called {a.to!r}. The user's contacts are: {known or 'none yet'}. "
                         "If one of them is who the user meant, call again with that exact name; otherwise ask "
                         "for the number, or to add the contact in Settings")
+    if ctx.direct:  # typed by the owner himself in the app's tool (direct.py): his own words, and the card shows the number
+        return next((c["name"] for c in contacts if c["phone"] == to), "+" + to), to
     for c in contacts:
         if c["phone"] == to:
             return c["name"], to

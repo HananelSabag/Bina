@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>בינה · א׳ דפוס בטחון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frame.css?v=2">
+<style>
+/* Direction A: security print. Paper and engraving ink; each kind of thing is a banknote colour that owns its whole
+   field; a guilloche rosette is Bina's live mark and the seal on an approval. Light, for glances in daylight. */
+.app {
+  /* One ink for every note (28.11: "fewer colours, more uniform"). The paper is tinted from the same ink. */
+  --note: #1e5541;
+  --paper: #ecf0eb;
+  --sheet: #f8faf7;
+  --ink: #13201a;
+  --ink-2: #44504a;
+  --ink-3: #6a746e;
+  --rule: #cbd3cc;
+  --red: #a2233a;
+  --focus: var(--note);
+  --tint: color-mix(in oklab, var(--paper) 93%, var(--note));
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Assistant', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'head' 'main' 'tabs';
+  position: relative;
+  overflow: hidden;
+}
+.app[data-ink='blue'] { --note: #26387a; --paper: #edeff4; --sheet: #f9fafc; --rule: #cdd2de; --ink: #141a2c; --ink-2: #454c5e; --ink-3: #6b7285; }
+.app[data-ink='graphite'] { --note: #20262a; --paper: #eeefed; --sheet: #fafaf9; --rule: #d0d2cf; --ink: #16191b; --ink-2: #4a4e50; --ink-3: #707476; }
+.app ::selection { background: color-mix(in oklab, var(--note) 22%, transparent); }
+:where(.app) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+.app :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.ic { flex: none; }
+
+/* status bar + header */
+.head { grid-area: head; padding: 12px 20px 0; }
+.sysbar { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; padding: 4px 10px 10px; }
+.who { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 4px 0 12px; }
+.who .mark { width: 44px; height: 44px; color: var(--ink); }
+.who .name { font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+.who .state { font-size: 14px; color: var(--ink-2); }
+.who .state b { color: var(--ink); font-weight: 700; }
+.who .sp { flex: 1; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--ink-2); }
+.icon-btn:hover { background: #14201b0d; }
+.microprint { height: 9px; overflow: hidden; white-space: nowrap; font-size: 6.5px; letter-spacing: .08em; color: var(--ink-3); opacity: .8; border-block: 1px solid var(--rule); line-height: 7px; }
+
+/* the rosette: Bina's mark. It turns while she writes, draws while she loads, goes faint in game mode */
+.mark path { fill: none; stroke: currentColor; stroke-width: .45; }
+.app[data-state='thinking'] .mark g { animation: turn 14s linear infinite; transform-origin: 50% 50%; }
+.app[data-state='loading'] .mark path { stroke-dasharray: 1; animation: draw 2.4s var(--ease) infinite alternate; }
+.app[data-state='game'] .mark { opacity: .35; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* views */
+.main { grid-area: main; overflow: hidden; position: relative; }
+.view { display: none; height: 100%; overflow-y: auto; padding: 4px 20px 28px; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.app[data-tab='today'] .v-today, .app[data-tab='chat'] .v-chat, .app[data-tab='plan'] .v-plan, .app[data-tab='laptop'] .v-laptop { display: block; }
+.v-chat { padding: 0; display: none; }
+.app[data-tab='chat'] .v-chat { display: flex; flex-direction: column; }
+h2.sec { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 700; margin: 22px 0 10px; }
+h2.sec .count { font-weight: 600; color: var(--ink-2); }
+h2.sec .sp { flex: 1; }
+h2.sec a, .link { color: var(--note); font-weight: 700; font-size: 14px; text-decoration: none; }
+
+/* notes: what waits for you, each in its own banknote colour, stacked like notes in a wallet */
+.notes { display: grid; gap: 0; }
+.note {
+  --c: var(--note);
+  position: relative;
+  background: var(--c);
+  color: #fff;
+  border-radius: 14px;
+  padding: 16px 18px 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 #ffffff1a inset, 0 8px 20px -10px #14201b66;
+  isolation: isolate;
+}
+.note::before { content: ''; position: absolute; inset: 0; background-image: var(--g, var(--g-approval)); background-size: 340px 120px; opacity: .2; z-index: -1; }
+/* same ink for every kind; each kind has its own engraving, like each note's own pattern */
+.note.k-message { --g: var(--g-message); }
+.note.k-reminder, .note.k-alarm { --g: var(--g-reminder); }
+.note.k-task { --g: var(--g-task); }
+.note-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #ffffffd1; }
+.note-top .sp { flex: 1; }
+.note h3 { font-size: 20px; font-weight: 700; line-height: 1.2; margin: 6px 0 4px; letter-spacing: -.01em; }
+.note p { margin: 0; color: #ffffffe0; font-size: 15.5px; }
+.note ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: #ffffffd6; }
+.note ul li::before { content: '—'; margin-inline-end: 6px; opacity: .6; }
+.note-acts { display: flex; gap: 8px; margin-top: 14px; }
+.note-acts button { height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 700; font-size: 15.5px; transition: transform .15s var(--ease); }
+.note-acts button:active { transform: scale(.97); }
+.note-acts .primary { background: #fff; color: var(--c); }
+.note-acts .ghost { color: #fff; box-shadow: 0 0 0 1px #ffffff66 inset; }
+.note-foot { margin-top: 10px; font-size: 12.5px; color: #ffffffb3; }
+.note .seal { position: absolute; inset-inline-start: 14px; top: 12px; width: 76px; height: 76px; color: #fff; opacity: 0; pointer-events: none; }
+.note.sealed .seal { opacity: 1; }
+.note.sealed .seal path { stroke-dasharray: 1; animation: draw .7s var(--ease) forwards; }
+.note.leaving { animation: leave .38s var(--ease) .45s forwards; }
+@keyframes leave { to { opacity: 0; transform: translateY(-10px) scale(.98); } }
+.peek {
+  display: flex; align-items: center; gap: 10px; width: calc(100% - 20px); margin: -6px auto 0; padding: 14px 16px 8px;
+  border-radius: 0 0 12px 12px; background: var(--c); color: #fff; font-size: 15px; font-weight: 600; text-align: start;
+  position: relative; z-index: 0; box-shadow: 0 6px 14px -10px #14201b80;
+}
+.peek { --c: color-mix(in oklab, var(--note) 84%, black); }
+.peek + .peek { width: calc(100% - 40px); --c: color-mix(in oklab, var(--note) 72%, black); }
+.peek + .peek + .peek { width: calc(100% - 60px); --c: color-mix(in oklab, var(--note) 62%, black); }
+.peek .sp { flex: 1; }
+.peek time { font-weight: 500; color: #ffffffc0; }
+.empty { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px dashed var(--rule); border-radius: 14px; color: var(--ink-2); }
+.empty .mark { width: 36px; height: 36px; color: var(--ink-3); }
+
+/* rows: the schedule, ruled with hairlines rather than boxed in cards */
+.rows { border-top: 1px solid var(--rule); }
+.row { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: start; padding: 12px 2px; border-bottom: 1px solid var(--rule); }
+.row time { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.row b { display: block; font-weight: 700; font-size: 16px; line-height: 1.25; }
+.row small { display: block; color: var(--ink-2); font-size: 13.5px; }
+.row .kind { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--note); background: var(--tint); box-shadow: 0 0 0 1px color-mix(in oklab, var(--note) 22%, transparent) inset; }
+.row .more { grid-column: 1 / -1; display: none; padding: 4px 0 2px; color: var(--ink-2); font-size: 14px; }
+.row[aria-expanded='true'] .more { display: block; }
+.more .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.btn { height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 700; font-size: 14.5px; box-shadow: 0 0 0 1px var(--rule) inset; background: var(--sheet); }
+.btn.solid { background: var(--ink); color: var(--paper); box-shadow: none; }
+.day { font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin: 18px 0 2px; }
+
+/* the laptop's controls */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tile { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 14px; background: var(--sheet); box-shadow: 0 0 0 1px var(--rule) inset; font-size: 13.5px; font-weight: 700; text-align: center; }
+.tile .ic { color: var(--note); }
+.tile small { display: block; font-weight: 500; color: var(--ink-2); font-size: 12px; margin-top: -4px; }
+.v-laptop .tiles { grid-template-columns: 1fr 1fr; }
+.v-laptop .tile { padding: 18px 8px 14px; font-size: 15px; }
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; border-top: 1px solid var(--rule); }
+.facts dt, .facts dd { margin: 0; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.facts dt { display: flex; gap: 8px; align-items: center; color: var(--ink-2); font-size: 14.5px; }
+.facts dd { font-weight: 700; font-size: 14.5px; text-align: end; }
+.switch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 0; border-bottom: 1px solid var(--rule); text-align: start; }
+.switch .sp { flex: 1; }
+.switch i { width: 46px; height: 28px; border-radius: 99px; background: var(--rule); position: relative; transition: background .2s; }
+.switch i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: inset-inline-start .25s var(--ease); }
+.switch[aria-checked='true'] i { background: var(--ink); }
+.switch[aria-checked='true'] i::after { inset-inline-start: 21px; }
+.hint { color: var(--ink-2); font-size: 13.5px; margin: 14px 0 0; }
+
+/* chat */
+.chat-head { display: flex; align-items: center; gap: 6px; padding: 0 12px 6px 20px; border-bottom: 1px solid var(--rule); }
+.chat-head h2 { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.thread { flex: 1; overflow-y: auto; padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 14px; }
+.me { align-self: flex-start; max-width: 84%; background: var(--sheet); box-shadow: 0 0 0 1px var(--rule) inset; padding: 10px 14px; border-radius: 16px 16px 16px 4px; font-size: 16px; }
+.bina { max-width: 100%; font-size: 17px; line-height: 1.55; }
+.step { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+.made { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--note); color: #fff; font-size: 14.5px; }
+.made b { font-weight: 700; } .made .sp { flex: 1; } .made span { color: #ffffffcc; }
+.thread .note { margin-top: 2px; }
+.composer { display: flex; align-items: flex-end; gap: 6px; margin: 6px 12px 10px; padding: 6px; background: var(--sheet); border-radius: 18px; box-shadow: 0 0 0 1px var(--rule) inset, 0 6px 18px -12px #14201b55; }
+.composer textarea { flex: 1; border: 0; background: none; resize: none; font: inherit; font-size: 16px; color: var(--ink); padding: 10px 6px; height: 44px; max-height: 120px; outline: none; }
+.composer textarea::placeholder { color: var(--ink-3); }
+.composer .send { width: 44px; height: 44px; border-radius: 13px; background: var(--ink); color: var(--paper); display: grid; place-items: center; }
+.ask { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 22px; height: 52px; padding: 0 16px; border-radius: 16px; background: var(--sheet); box-shadow: 0 0 0 1px var(--rule) inset; color: var(--ink-2); font-size: 16px; text-align: start; }
+.ask .sp { flex: 1; }
+
+/* tabs */
+.tabs { grid-area: tabs; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px 18px; border-top: 1px solid var(--rule); background: var(--paper); }
+.tab { display: grid; justify-items: center; gap: 2px; padding: 6px 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); position: relative; }
+.tab[aria-current='page'] { color: var(--ink); }
+.tab[aria-current='page'] .ic { stroke-width: 2.2; }
+.tab .badge { position: absolute; top: 2px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--note); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 18px; }
+.convs { display: none; }
+
+/* sheets */
+.scrim { position: absolute; inset: 0; background: #14201b55; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 5; }
+.sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 6; background: var(--sheet); border-radius: 22px 22px 0 0; padding: 10px 20px 26px; transform: translateY(105%); transition: transform .38s var(--ease); max-height: 86%; overflow-y: auto; }
+.app[data-sheet] .scrim { opacity: 1; pointer-events: auto; }
+.app[data-sheet='status'] .s-status, .app[data-sheet='new'] .s-new, .app[data-sheet='plus'] .s-plus { transform: none; }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--rule); margin: 0 auto 12px; }
+.sheet h3 { margin: 4px 0 12px; font-size: 19px; font-weight: 700; }
+.seg { display: flex; gap: 4px; background: var(--paper); padding: 4px; border-radius: 12px; }
+.seg button { flex: 1; height: 36px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.seg button[aria-pressed='true'] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px #14201b26; }
+.big-mark { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.big-mark .mark { width: 64px; height: 64px; }
+.big-mark b { display: block; font-size: 24px; }
+.field { width: 100%; min-height: 96px; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-size: 17px; background: var(--paper); color: var(--ink); resize: none; outline: none; box-shadow: 0 0 0 1px var(--rule) inset; }
+.field:focus { box-shadow: 0 0 0 2px var(--note) inset; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.chip { padding: 7px 12px; border-radius: 99px; background: var(--paper); box-shadow: 0 0 0 1px var(--rule) inset; font-size: 14px; }
+.wide-btn { width: 100%; height: 50px; border-radius: 14px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 16px; }
+.toast { position: absolute; z-index: 8; inset-inline: 20px; bottom: 96px; padding: 12px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); font-weight: 600; transform: translateY(20px); opacity: 0; transition: .3s var(--ease); pointer-events: none; }
+.toast.on { transform: none; opacity: 1; }
+
+/* the laptop: a rail, the work in the middle, and today's column always beside it */
+@container app (min-width: 900px) {
+  .app { grid-template-columns: 236px minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr); grid-template-areas: 'tabs main side'; }
+  .head { display: none; }
+  .tabs { grid-area: tabs; display: flex; flex-direction: column; gap: 2px; padding: 18px 12px; border: 0; border-inline-end: 1px solid var(--rule); background: var(--tint); }
+  .tabs .who { display: flex !important; padding: 0 6px 14px; }
+  .tab { display: flex; gap: 10px; align-items: center; justify-items: start; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+  .tab[aria-current='page'] { background: var(--sheet); box-shadow: 0 0 0 1px var(--rule) inset; }
+  .tab .badge { position: static; margin-inline-start: auto; }
+  .tab.t-today { display: none; }
+  .convs { display: block; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .convs p { font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin: 0 12px 6px; }
+  .convs button { display: block; width: 100%; text-align: start; padding: 8px 12px; border-radius: 8px; font-size: 14.5px; }
+  .convs button:hover { background: #14201b0d; }
+  .convs button.on { font-weight: 700; }
+  .app[data-tab='today'] .v-chat { display: flex; flex-direction: column; }
+  .v-today { display: block !important; grid-area: side; border-inline-start: 1px solid var(--rule); background: var(--tint); }
+  .v-today .ask { display: none; }
+  .view:not(.v-today) { max-width: 760px; width: 100%; margin: 0 auto; }
+  .main { display: contents; }
+  .v-chat, .v-plan, .v-laptop { grid-area: main; }
+  .thread { padding: 24px 32px 12px; }
+  .composer { margin: 8px 24px 20px; }
+  .sheet { inset-inline: auto; inset-inline-start: 50%; translate: 50% 0; width: 480px; bottom: auto; top: 50%; border-radius: 20px; transform: translateY(-40%) scale(.96); opacity: 0; pointer-events: none; transition: .3s var(--ease); }
+  .app[data-sheet='status'] .s-status, .app[data-sheet='new'] .s-new, .app[data-sheet='plus'] .s-plus { transform: translateY(-50%); opacity: 1; pointer-events: auto; }
+  .grab { display: none; }
+  .toast { inset-inline: auto; inset-inline-start: 260px; bottom: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .app * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="viewer">
+<div class="viewer-bar">
+  <b>א׳ · דפוס בטחון</b><span class="demo-tag">נתוני דמו בלבד</span><span class="sp"></span>
+  <div class="viewer-seg" role="group" aria-label="מכשיר"><button data-device="phone" aria-pressed="true">טלפון</button><button data-device="laptop" aria-pressed="false">לפטופ</button></div>
+  <span class="sp"></span>
+  <nav class="viewer-links"><a href="index.html">השוואה</a><a href="a-security-print.html" aria-current="page">א׳</a><a href="b-departures.html">ב׳</a><a href="c-line.html">ג׳</a></nav>
+</div>
+<div class="stage" data-device="phone"><div class="device"><div class="app" id="app" data-tab="today" data-state="ready"></div></div></div>
+
+<script src="demo.js?v=2"></script>
+<script>
+const app = document.getElementById('app')
+const S = { tab: 'today', state: 'ready', ink: 'green', waiting: DEMO.waiting.map((w) => ({ ...w })), front: 0, open: null, filter: 'all',
+  schedule: DEMO.schedule.map((s) => ({ ...s })), messages: DEMO.conversation.messages.map((m) => ({ ...m })), game: false, parsed: false }
+
+// The rosette: sine-modulated circles turned around one centre, the engraving on a banknote's watermark.
+function rosette(cls = 'mark') {
+  let d = ''
+  for (let i = 0; i < 22; i++) {
+    const phase = (i / 22) * Math.PI * 2
+    for (let t = 0; t <= 360; t += 4) {
+      const a = (t * Math.PI) / 180
+      const r = 30 + 9 * Math.sin(7 * a + phase) + 4 * Math.sin(3 * a - phase)
+      d += `${t ? 'L' : 'M'}${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`
+    }
+  }
+  return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><g><path pathLength="1" d="${d}"/></g></svg>`
+}
+// The note texture: interlaced sine bands, white lines on the note's ink. Each kind gets its own engraving,
+// so the kind reads from the pattern, the icon and the word, never from a different colour.
+;(function guilloche() {
+  const kinds = {
+    approval: (x, i) => 60 + 34 * Math.sin(x / 27 + i * 0.45) * Math.cos(x / 61 - i * 0.2),
+    message: (x, i) => 60 + 40 * Math.sin(x / 14 + i * 0.32) * Math.sin(x / 90 + i * 0.1),
+    reminder: (x, i) => 60 + (8 + i * 3.4) * Math.sin(x / 34 + i * 0.6),
+    task: (x, i) => 60 + 30 * Math.sin(x / 20 - i * 0.5) + 12 * Math.cos(x / 9 + i * 0.25),
+  }
+  for (const [kind, f] of Object.entries(kinds)) {
+    let p = ''
+    for (let i = 0; i < 14; i++) {
+      let d = ''
+      for (let x = 0; x <= 340; x += 4) d += `${x ? 'L' : 'M'}${x} ${f(x, i).toFixed(1)}`
+      p += `<path d='${d}'/>`
+    }
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='340' height='120' fill='none' stroke='white' stroke-width='.7'>${p}</svg>`
+    app.style.setProperty(`--g-${kind}`, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`)
+  }
+})()
+
+const microprint = 'בינה · '.repeat(160)
+const st = () => DEMO.status[S.game ? 'game' : S.state]
+
+function noteHTML(w, inThread) {
+  const k = KIND[w.kind]
+  return `<article class="note k-${w.kind}" data-id="${w.id}" aria-label="${k.word}: ${esc(w.title)}">
+    <div class="note-top">${icon(k.icon, 16)}${k.word}${w.to ? ` · ל${esc(w.to)}` : ''}<span class="sp"></span><time>${w.at}</time></div>
+    <h3>${esc(w.kind === 'message' ? w.detail : w.title)}</h3>
+    ${w.kind === 'message' ? `<p>${esc(w.repeat)} · נכתבה הבוקר</p>` : `<p>${esc(w.detail)}</p>`}
+    ${w.lines ? `<ul>${w.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+    <div class="note-acts"><button class="primary" data-act="primary">${esc(w.primary)}</button><button class="ghost" data-act="secondary">${esc(w.secondary)}</button></div>
+    ${w.left ? `<div class="note-foot">בלי תשובה הבקשה תבוטל בעוד ${w.left}</div>` : ''}
+    ${rosette('seal')}
+  </article>`
+}
+
+function waitingHTML() {
+  if (!S.waiting.length) return `<div class="empty">${rosette()}<span>אין כלום שמחכה לך.</span></div>`
+  const order = [S.waiting[S.front], ...S.waiting.filter((_, i) => i !== S.front)]
+  return `<div class="notes">${noteHTML(order[0])}${order.slice(1, 4).map((w) =>
+    `<button class="peek k-${w.kind}" data-front="${w.id}">${icon(KIND[w.kind].icon, 17)}<span>${esc(w.title)}</span><span class="sp"></span><time>${w.at}</time></button>`).join('')}</div>`
+}
+
+function rowHTML(s) {
+  const k = KIND[s.kind]
+  const meta = [k.word, s.to && `ל${s.to}`, s.repeat].filter(Boolean).join(' · ')
+  return `<button class="row k-${s.kind}" data-row="${s.id}" aria-expanded="${S.open === s.id}">
+    <time>${s.when}</time><span><b>${esc(s.title)}</b><small>${esc(meta)}</small></span><span class="kind">${icon(k.icon, 17)}</span>
+    <span class="more">${s.last ? `הפעם האחרונה: ${esc(s.last)}<br>` : ''}${s.allowed ? `מותר לה בלי לשאול: ${esc(s.allowed)}<br>` : ''}
+      <span class="acts"><span class="btn">עריכה</span>${s.kind === 'task' ? '<span class="btn">הרצה עכשיו</span>' : ''}<span class="btn">השהיה</span><span class="btn">ביטול</span></span></span>
+  </button>`
+}
+
+function render() {
+  const status = st()
+  const badge = S.waiting.length
+  app.dataset.tab = S.tab
+  app.dataset.ink = S.ink
+  app.dataset.state = S.game ? 'game' : S.state
+  const tab = (id, ic, label, n) => `<button class="tab t-${id}" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span>${n ? `<span class="badge">${n}</span>` : ''}</button>`
+  const who = `<button class="who" data-sheet="status" aria-label="מצב בינה: ${status.word}">${rosette()}<span><span class="name">בינה</span><br><span class="state"><b>${status.word}</b> · ${esc(status.line)}</span></span><span class="sp"></span></button>`
+  const later = S.schedule.filter((s) => s.day === 'היום')
+  const days = [...new Set(S.schedule.map((s) => s.day))]
+  const shown = S.schedule.filter((s) => S.filter === 'all' || (S.filter === 'reminder' ? ['reminder', 'alarm'].includes(s.kind) : s.kind === S.filter))
+  const filters = [['all', 'הכל'], ['reminder', 'תזכורות'], ['message', 'הודעות'], ['task', 'משימות']]
+
+  app.innerHTML = `
+  <header class="head">
+    <div class="sysbar"><span>${DEMO.now}</span><span>5G · 82%</span></div>
+    <div style="display:flex;align-items:center">${who}<button class="icon-btn" data-sheet="status" aria-label="הגדרות">${icon('settings', 22)}</button></div>
+    <div class="microprint" aria-hidden="true">${microprint}</div>
+  </header>
+
+  <main class="main">
+    <section class="view v-today" aria-label="היום">
+      <h2 class="sec">מחכה לך <span class="count">${badge || ''}</span></h2>
+      ${waitingHTML()}
+      <h2 class="sec">בהמשך היום<span class="sp"></span><a href="#" data-tab="plan">כל הלו״ז</a></h2>
+      <div class="rows">${later.map(rowHTML).join('')}</div>
+      <h2 class="sec">המחשב<span class="sp"></span><a href="#" data-tab="laptop">עוד</a></h2>
+      <div class="tiles">${DEMO.laptop.map((l) => `<button class="tile" data-laptop="${l.id}">${icon(l.icon, 24)}${l.title}</button>`).join('')}</div>
+      <button class="ask" data-tab="chat">${icon('chat', 20)}<span>לבקש מבינה…</span><span class="sp"></span>${icon('mic', 20)}</button>
+    </section>
+
+    <section class="view v-chat" aria-label="שיחה">
+      <div class="chat-head"><h2>${esc(DEMO.conversation.title)}</h2><button class="icon-btn" aria-label="שיחה חדשה">${icon('plus', 22)}</button><button class="icon-btn" aria-label="שיחות">${icon('list', 22)}</button></div>
+      <div class="thread" id="thread">${S.messages.map((m) => {
+        if (m.who === 'me') return `<div class="me">${esc(m.text)}</div>`
+        if (m.approval) { const w = S.waiting.find((x) => x.id === m.approval); return w ? noteHTML(w, true) : `<div class="bina"><span class="step">${icon('check', 15)}אישרת · צילום המסך נשלח</span></div>` }
+        const made = m.made && S.schedule.find((s) => s.id === m.made)
+        return `<div class="bina">${m.step ? `<span class="step">${icon(m.step.icon, 15)}${esc(m.step.text)}</span><br>` : ''}${esc(m.text)}
+          ${made ? `<div class="made">${icon('reminder', 18)}<b>${esc(made.title)}</b><span class="sp"></span><span>${made.day} · ${made.when}</span></div>` : ''}</div>`
+      }).join('')}</div>
+      <form class="composer" id="composer"><button type="button" class="icon-btn" data-sheet="plus" aria-label="המחשב, קבצים ומצלמה">${icon('plus', 22)}</button>
+        <textarea rows="1" placeholder="לבקש מבינה…" aria-label="הודעה לבינה"></textarea>
+        <button type="button" class="icon-btn" aria-label="הקלדה קולית">${icon('mic', 21)}</button><button class="send" aria-label="שליחה">${icon('send', 20)}</button></form>
+    </section>
+
+    <section class="view v-plan" aria-label="לו״ז">
+      <h2 class="sec" style="font-size:22px;margin-top:6px">לו״ז<span class="sp"></span><button class="btn solid" data-sheet="new">${icon('plus', 18)} חדש</button></h2>
+      <div class="seg" role="group" aria-label="סינון">${filters.map(([id, l]) => `<button data-filter="${id}" aria-pressed="${S.filter === id}">${l}</button>`).join('')}</div>
+      ${days.map((d) => { const items = shown.filter((s) => s.day === d); return items.length ? `<p class="day">${d}</p><div class="rows">${items.map(rowHTML).join('')}</div>` : '' }).join('')}
+    </section>
+
+    <section class="view v-laptop" aria-label="המחשב">
+      <h2 class="sec" style="font-size:22px;margin-top:6px">המחשב</h2>
+      <div class="tiles">${DEMO.laptop.map((l) => `<button class="tile" data-laptop="${l.id}">${icon(l.icon, 28)}${l.title}<small>${l.sub}</small></button>`).join('')}</div>
+      <h2 class="sec">קבצים אחרונים</h2>
+      <div class="rows">${DEMO.files.map((f) => `<button class="row"><span class="kind" style="--c:var(--ink)">${icon(f.icon, 17)}</span><span><b>${esc(f.title)}</b><small>${f.sub}</small></span><span></span></button>`).join('')}</div>
+      <h2 class="sec">מצב</h2>
+      <button class="switch" role="switch" aria-checked="${S.game}" data-game>${icon('game', 22)}<span><b>מצב משחק</b><br><small style="color:var(--ink-2)">המודל יורד מהכרטיס. תזכורות ממשיכות.</small></span><span class="sp"></span><i></i></button>
+      <dl class="facts">${DEMO.system.map((f) => `<dt>${icon(f.icon, 17)}${f.title}</dt><dd>${f.value}</dd>`).join('')}</dl>
+      <p class="hint">חדר הבקרה המלא (כלים, זיכרון, אבטחה, בדיקות) נפתח במחשב.</p>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="ניווט">
+    ${who.replace('class="who"', 'class="who" style="display:none"')}
+    ${tab('today', 'today', 'היום', badge)}${tab('chat', 'chat', 'שיחה')}${tab('plan', 'clock', 'לו״ז')}${tab('laptop', 'laptop', 'מחשב')}
+    <div class="convs"><p>שיחות</p>${DEMO.conversations.map((c, i) => `<button class="${i ? '' : 'on'}" data-tab="chat">${esc(c.title)}</button>`).join('')}</div>
+  </nav>
+
+  <div class="scrim" data-close></div>
+  <section class="sheet s-status" aria-label="מצב בינה"><div class="grab"></div>
+    <div class="big-mark">${rosette()}<span><b>${status.word}</b><span style="color:var(--ink-2)">${esc(status.line)}</span></span></div>
+    <dl class="facts">${DEMO.system.map((f) => `<dt>${icon(f.icon, 17)}${f.title}</dt><dd>${f.value}</dd>`).join('')}</dl>
+    <button class="switch" role="switch" aria-checked="${S.game}" data-game>${icon('game', 22)}<b>מצב משחק</b><span class="sp"></span><i></i></button>
+    <p class="hint">בדמו: איך נראה כל מצב</p>
+    <div class="seg" role="group" aria-label="מצב לדמו">${STATES.slice(0, 3).map((s) => `<button data-state="${s}" aria-pressed="${!S.game && S.state === s}">${DEMO.status[s].word}</button>`).join('')}</div>
+    <p class="hint">בדמו: הדיו של בינה</p>
+    <div class="seg" role="group" aria-label="צבע לדמו">${[['green', 'ירוק שטר'], ['blue', 'כחול'], ['graphite', 'גרפיט']].map(([id, l]) => `<button data-ink="${id}" aria-pressed="${S.ink === id}">${l}</button>`).join('')}</div>
+  </section>
+  <section class="sheet s-new" aria-label="חדש בלו״ז"><div class="grab"></div>
+    <h3>מה לקבוע?</h3>
+    ${S.parsed ? `<p class="hint" style="margin:0 0 10px">ככה בינה הבינה. אפשר לקבוע או לתקן.</p>
+      <article class="note k-message" data-parsed>
+        <div class="note-top">${icon('message', 16)}הודעה · ל${esc(DEMO.parsed.to)}<span class="sp"></span>${icon('repeat', 15)}</div>
+        <h3>${esc(DEMO.parsed.title)} · ${DEMO.parsed.when}</h3><p>${esc(DEMO.parsed.how)}</p>
+        <div class="note-acts"><button class="primary" data-act="primary">לקבוע</button><button class="ghost" data-act="secondary">לתקן</button></div>
+      </article>` : `
+    <textarea class="field" id="sentence" placeholder="למשל: כל יום ב-7:30 לשלוח לדנה בוקר טוב">כל יום ב-7:30 לשלוח לדנה בוקר טוב</textarea>
+    <div class="chips">${['מחר ב-9 להתקשר לבנק', 'כל ראשון לבדוק מחירי טיסות', 'בעוד שעה להוציא את העוף'].map((c) => `<button class="chip" data-chip>${c}</button>`).join('')}</div>
+    <button class="wide-btn" data-parse>המשך</button>`}
+  </section>
+  <section class="sheet s-plus" aria-label="המחשב וקבצים"><div class="grab"></div>
+    <h3>מהמחשב</h3>
+    <div class="tiles">${DEMO.laptop.map((l) => `<button class="tile" data-laptop="${l.id}">${icon(l.icon, 24)}${l.title}</button>`).join('')}</div>
+    <h3 style="margin-top:20px">מהטלפון</h3>
+    <div class="tiles" style="grid-template-columns:repeat(3,1fr)"><button class="tile">${icon('camera', 24)}מצלמה</button><button class="tile">${icon('screen', 24)}תמונה</button><button class="tile">${icon('file', 24)}קובץ</button></div>
+  </section>
+  <div class="toast" id="toast" role="status"></div>`
+  const t = document.getElementById('thread'); if (t) t.scrollTop = t.scrollHeight
+}
+
+function toast(text) {
+  const el = document.getElementById('toast'); el.textContent = text; el.classList.add('on')
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200)
+}
+
+function act(id, which) {
+  const w = S.waiting.find((x) => x.id === id)
+  if (!w) return
+  const done = { approval: ['אישרת. בינה מצלמת את המסך.', 'סירבת. היא לא תצלם.'], message: ['נפתח WhatsApp עם הטקסט.', 'סומנה כנשלחה.'],
+    reminder: ['סומנה כבוצעה.', 'תחזור בעוד 10 דקות.'], task: ['נפתח הסיכום.', 'סומן כנקרא.'] }[w.kind][which === 'primary' ? 0 : 1]
+  const els = app.querySelectorAll(`.note[data-id="${id}"]`)
+  els.forEach((el) => { if (w.kind === 'approval' && which === 'primary') el.classList.add('sealed'); el.classList.add('leaving') })
+  setTimeout(() => { S.waiting = S.waiting.filter((x) => x.id !== id); S.front = 0; render(); toast(done) }, w.kind === 'approval' && which === 'primary' ? 900 : 420)
+}
+
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('button, a, [data-close]')
+  if (!el) return
+  if (el.tagName === 'A') e.preventDefault()
+  const d = el.dataset
+  if (d.close !== undefined) { delete app.dataset.sheet; S.parsed = false; return }
+  if (d.sheet) { render(); app.dataset.sheet = d.sheet; return }
+  if (d.tab) { S.tab = d.tab; render(); return }
+  if (d.front) { S.front = S.waiting.findIndex((w) => w.id === d.front); render(); return }
+  if (d.act) {
+    const note = el.closest('.note')
+    if (note.hasAttribute('data-parsed')) {
+      if (d.act === 'primary') { S.schedule.splice(4, 0, { id: 'n' + Date.now(), kind: 'message', title: 'בוקר טוב לדנה', to: 'דנה', day: 'מחר', when: '07:30', repeat: 'כל יום' }); S.parsed = false; S.tab = 'plan'; render(); toast('נקבע · מחר 07:30') }
+      else { S.parsed = false; render(); app.dataset.sheet = 'new' }
+      return
+    }
+    act(note.dataset.id, d.act); return
+  }
+  if (d.row) { S.open = S.open === d.row ? null : d.row; render(); return }
+  if (d.filter) { S.filter = d.filter; render(); return }
+  if (d.game !== undefined) { S.game = !S.game; const sheet = app.dataset.sheet; render(); if (sheet) app.dataset.sheet = sheet; toast(S.game ? 'מצב משחק פעיל. המודל ירד מהכרטיס.' : 'בינה חוזרת. טוענת את smart.'); return }
+  if (d.state) { S.state = d.state; S.game = false; render(); app.dataset.sheet = 'status'; return }
+  if (d.ink) { S.ink = d.ink; render(); app.dataset.sheet = 'status'; return }
+  if (d.parse !== undefined) { S.parsed = true; render(); app.dataset.sheet = 'new'; return }
+  if (d.chip !== undefined) { document.getElementById('sentence').value = el.textContent; return }
+  if (d.laptop) { delete app.dataset.sheet; toast({ cam: 'השידור החי מבקש את הקוד שלך.', shot: 'בינה תבקש אישור לפני הצילום.', file: 'איזה קובץ? כתבו שם או תיקייה.', cmd: 'איזו פקודה להריץ?' }[d.laptop]) }
+})
+app.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const ta = e.target.querySelector('textarea'); const text = ta.value.trim(); if (!text) return
+  S.messages.push({ who: 'me', text }); S.state = 'thinking'; render()
+  setTimeout(() => { S.messages.push({ who: 'bina', text: DEMO.reply }); S.state = 'ready'; render() }, 1400)
+})
+app.addEventListener('keydown', (e) => { if (e.key === 'Escape') { delete app.dataset.sheet; S.parsed = false } })
+render()
+mountFrame()
+</script>
+</body>
+</html>

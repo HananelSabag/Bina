@@ -1,0 +1,67 @@
+/* The tool sheet (30.11): say what you need, see what runs, get the output. */
+
+.tool-sheet { display: flex; flex-direction: column; gap: 10px; }
+.tool-form { display: grid; gap: 10px; }
+.tool-input {
+  width: 100%; min-height: 52px; max-height: 40dvh; resize: vertical; border: 0; border-radius: 14px; padding: 13px 14px;
+  font: inherit; font-size: 17px; line-height: 1.5; color: var(--ink); background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule) inset; outline: none; unicode-bidi: plaintext;
+}
+.tool-input:focus { box-shadow: 0 0 0 2px var(--note) inset; }
+.tool-input::placeholder { color: var(--ink-3); }
+.tool-go, .tool-ghost { height: 48px; padding: 0 20px; border-radius: 12px; font-size: 16px; font-weight: 700; transition: transform .15s var(--ease-out), opacity .15s; }
+.tool-go { background: var(--note); color: var(--note-fg); }
+.tool-go.wide { width: 100%; }
+.tool-go:disabled { opacity: .45; cursor: default; }
+.tool-go:not(:disabled):active, .tool-ghost:active { transform: scale(.97); }
+.tool-ghost { color: var(--ink); box-shadow: 0 0 0 1px var(--rule) inset; }
+.tool-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-working { display: flex; align-items: center; gap: 10px; margin: 4px 0; color: var(--ink-2); font-weight: 600; }
+.tool-working .rosette { color: var(--note); }
+.tool-error { margin: 0; color: var(--error); font-weight: 600; }
+.tool-quiet { margin: 0; color: var(--ink-2); font-size: 14px; }
+.tool-link { justify-self: start; color: var(--note); font-weight: 700; font-size: 14px; min-height: 36px; }
+
+/* what will run: the tool's own card, rendered by the core from the real arguments */
+.tool-card { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 6px; padding: 16px 18px 14px; border-radius: 14px;
+  background: var(--note); color: var(--note-fg); }
+.tool-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--note-fg); opacity: .14;
+  -webkit-mask: var(--engrave-approval) 0 0 / 340px 120px repeat; mask: var(--engrave-approval) 0 0 / 340px 120px repeat; }
+.tool-card p { margin: 0; font-size: 15.5px; }
+.tool-card pre { margin: 4px 0 0; padding: 8px 10px; border-radius: 8px; background: #00000026; font: 13.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool-danger { display: flex; gap: 6px; align-items: flex-start; font-weight: 700; }
+.tool-pin { height: 46px; border: 0; border-radius: 10px; padding: 0 12px; font-size: 17px; letter-spacing: .3em; background: #ffffffeb; color: #10233d; }
+.tool-card .tool-go { background: var(--note-fg); color: var(--note); }
+.tool-card .tool-ghost { color: var(--note-fg); box-shadow: 0 0 0 1px color-mix(in oklab, var(--note-fg) 45%, transparent) inset; }
+
+/* the output */
+.tool-out { display: grid; gap: 8px; }
+.tool-out-line { margin: 0; font-size: 17px; font-weight: 700; }
+.tool-out-text {
+  margin: 0; max-height: 50dvh; overflow: auto; padding: 12px 14px; border-radius: 12px; background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule) inset; font: 15px/1.6 var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+}
+.tool-out-text.mono { font: 13px/1.55 ui-monospace, 'Cascadia Code', Consolas, monospace; text-align: left; }
+.tool-file { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule) inset; font-weight: 700; color: var(--note); }
+
+/* Claude: a short thread of its own */
+.claude-thread { display: grid; gap: 14px; max-height: 52dvh; overflow-y: auto; }
+.claude-turn { display: grid; gap: 6px; }
+.claude-q { justify-self: start; max-width: 88%; margin: 0; padding: 9px 13px; border-radius: 16px 16px 16px 4px; background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule) inset; white-space: pre-wrap; }
+.claude-a { font-size: 16.5px; line-height: 1.6; }
+
+/* shortcuts, recent runs, sending an output on (30.11) */
+.shortcut-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.shortcut { display: inline-flex; align-items: center; border-radius: 99px; background: var(--sheet); box-shadow: 0 0 0 1px var(--rule) inset; }
+.shortcut-run { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.shortcut-run svg { color: var(--note); }
+.shortcut-run span { max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shortcut-x { width: 34px; height: 40px; display: grid; place-items: center; margin-inline-start: -8px; color: var(--ink-3); }
+.tool-chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--tint); color: var(--note); font-size: 14px; font-weight: 700; }
+.tool-chip:active { transform: scale(.97); }
+.tool-send { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tool-send > span { font-size: 13.5px; color: var(--ink-2); font-weight: 600; margin-inline-end: 2px; }
+.row.recent { cursor: default; }
+.row.recent:active { background: none; }

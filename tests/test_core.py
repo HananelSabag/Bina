@@ -576,6 +576,28 @@ class AgendaApiTest(ServerBase):
         self.assertEqual((ev["reminder"]["id"], ev["reminder"]["state"]), (r["id"], "cancelled"))
         self.assertEqual(self.client.delete(f"/api/reminders/{r['id']}", headers=self.auth()).status_code, 404)  # once
 
+    def test_a_tool_runs_straight_from_the_app(self) -> None:
+        """30.11: list, prepare, run; no conversation, and the camera never runs without the personal code."""
+        names = [x["name"] for x in self.client.get("/api/tools", headers=self.auth()).json()]
+        self.assertIn("add_note", names)
+        self.assertIn("ask_claude", names)
+        prep = self.client.post("/api/tools/add_note/prepare", json={"text": "לקנות חלב"}, headers=self.auth()).json()
+        self.assertEqual(prep["args"]["text"], "לקנות חלב")
+        self.assertFalse(prep["confirm"])  # what he typed is exactly what runs
+        out = self.client.post("/api/tools/add_note/run", json={"args": prep["args"]}, headers=self.auth())
+        self.assertEqual(out.status_code, 200)
+        self.assertIn("לקנות חלב", [n["text"] for n in self.store.find_notes()])
+        self.assertEqual(self.client.post("/api/tools/no_such/run", json={}, headers=self.auth()).status_code, 422)
+        self.assertEqual(self.client.post("/api/tools/weather/run", json={"args": {}}, headers=self.auth()).status_code, 422)
+        # no personal code yet: the camera is off; with one, the card asks for it, and a wrong one never reaches it
+        self.assertEqual(self.client.post("/api/tools/camera_photo/prepare", json={}, headers=self.auth()).status_code, 422)
+        self.assertEqual(self.client.put("/api/settings/camera-code", json={"code": "2468"}, headers=self.auth()).status_code, 200)
+        cam = self.client.post("/api/tools/camera_photo/prepare", json={}, headers=self.auth()).json()
+        self.assertTrue(cam["confirm"] and cam["card"]["needs_code"])
+        self.assertEqual(self.client.post("/api/tools/camera_photo/run", json={"args": {}, "code": "0000"},
+                                          headers=self.auth()).status_code, 403)
+        self.assertEqual(self.client.get("/api/tools").status_code, 401)
+
     def test_notes_are_listed_and_deleted(self) -> None:
         n = self.store.add_note("הקוד של השער 4590", "שער")
         self.assertEqual([x["id"] for x in self.client.get("/api/notes", headers=self.auth()).json()], [n["id"]])

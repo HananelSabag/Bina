@@ -70,6 +70,7 @@ class Context:
     semantic: Any = None  # embed.Semantic: search by meaning, when its model is there (None or not ready: words only)
     # does something on the user's phone (phone.py): (command, what it is in Hebrew) -> "done", "pushed" or an error
     phone: Callable[[dict, str], Awaitable[str]] | None = None
+    direct: bool = False  # run straight from the app by the owner (direct.py): what he typed is his own words
 
 
 @dataclass(frozen=True)

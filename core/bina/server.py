@@ -38,11 +38,11 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from bina import agent, chat, config, control, embed, gpuwatch, inbox, memory_review, models, push, security
+from bina import agent, chat, config, control, direct, embed, gpuwatch, inbox, memory_review, models, push, security
 from bina.calllog import CallLog
 from bina.manager import CardBusy, GameModeOn, ModelFailed, ModelManager, ModelStatus
 from bina.store import Store, new_id
-from bina.tools import Context, Toolbox, ToolError, camera, computer, default_toolbox, pages
+from bina.tools import Context, Toolbox, ToolError, camera, claude, computer, default_toolbox, pages
 from bina.tools.files import allowed, public_file
 from bina.tools.reminders import (AddReminder, ReminderClock, ReminderPatch, ScheduleTask, align_first, edit_fields,
                                   parse_when, phone_number, repeat_rule)
@@ -84,6 +84,17 @@ class LiveStart(BaseModel):
 
 class Snooze(BaseModel):
     minutes: int = Field(default=10, ge=1, le=24 * 60)
+
+
+class ToolText(BaseModel):
+    """A tool run from the app (direct.py): what the owner typed, as-is."""
+    text: str = Field(default="", max_length=8000)
+
+
+class ToolRun(BaseModel):
+    args: dict[str, Any] = Field(default_factory=dict)
+    code: str = Field(default="", max_length=64)  # the camera's personal code
+    fresh: bool = False  # Claude: start a new conversation
 
 
 TASKS_ROOM = "הפעולות של בינה"  # the one conversation all scheduled tasks write in (21.11)
@@ -581,11 +592,11 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
                 sent = True
         return "pushed" if sent else "the notification to the phone failed"
 
-    def tool_context(conv_id: str) -> Context:
+    def tool_context(conv_id: str, direct: bool = False) -> Context:
         return Context(store=store, conversation_id=conv_id, file_roots=settings.file_roots,
                        blocked=(settings.data_dir.resolve(),), reminders_changed=reminders_changed,
                        secrets=lambda: config.load_secrets(settings.data_dir), inbox=settings.inbox, semantic=semantic,
-                       data_dir=settings.data_dir, phone=on_phone)
+                       data_dir=settings.data_dir, phone=on_phone, direct=direct)
 
     # Game mode is written down, so it survives a restart: the logon task restarts a crashed core,
     # and a core that forgot it would load a model onto the GPU in the middle of a game.
@@ -1383,6 +1394,69 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
         clock.wake_tasks()
         guard.event(f"task #{task_id} requested now by {dev['name']!r} (run #{run_id})")
         return {"started": task_id, "run_id": run_id}
+
+    # ---- tools run straight from the app, no conversation (direct.py, 30.11) ----
+
+    @app.get("/api/tools", dependencies=auth)
+    async def tools_list() -> list[dict]:
+        return direct.catalog(toolbox)
+
+    @app.post("/api/tools/{name}/prepare")
+    async def tools_prepare(name: str, body: ToolText, dev: dict = Depends(authorized)) -> dict:
+        """The arguments a run would use, and whether the owner should see the card first (a model filled them in,
+        the command is dangerous, or the camera needs his code)."""
+        try:
+            e, t = direct.entry_tool(toolbox, name)
+            if e.mode == "model":
+                if not body.text.strip():
+                    raise direct.DirectError("צריך לכתוב מה לעשות")
+                if manager.status.game_mode:
+                    raise direct.DirectError("מצב משחק: המודל ירד מהכרטיס, אז אין מי שימלא את הכלי. כלים בלי מילוי עובדים.")
+                try:
+                    m = await manager.ensure(manager.loaded or settings.default_profile)
+                    raw = await direct.fill(m.base_url, t, body.text, chat.stamp(time.time()))
+                except (CardBusy, GameModeOn, ModelFailed, httpx.HTTPError, ValueError, KeyError) as err:
+                    raise direct.DirectError(f"המודל לא זמין כרגע ({type(err).__name__})") from None
+            else:
+                raw = direct.text_args(e, body.text)
+            args = direct.checked(toolbox, t, raw)
+            # read_only() asks PowerShell's parser (~0.3s): off the event loop, like the agent does
+            ok = await asyncio.to_thread(direct.needs_ok, t, args)
+            card = direct.preview(t, args, tool_context((await task_conversation())["id"], direct=True)) if ok else None
+        except (direct.DirectError, ToolError) as err:
+            raise HTTPException(422, direct.hebrew(str(err))) from None
+        confirm = card is not None and (e.mode == "model" or card.danger is not None or card.needs_code)
+        return {"args": args.model_dump(), "card": direct.card(card), "confirm": confirm}
+
+    @app.post("/api/tools/{name}/run")
+    async def tools_run(name: str, body: ToolRun, dev: dict = Depends(authorized)) -> dict:
+        """Runs it. The owner's tap is the approval: the app showed him the exact arguments (what he typed, or the
+        tool's own card for anything a model filled in). The card is built again here: the block list lives in it."""
+        who = f"direct {name} by {dev['name']!r}"
+        try:
+            e, t = direct.entry_tool(toolbox, name)
+            args = direct.checked(toolbox, t, body.args)
+            ctx = tool_context((await task_conversation())["id"], direct=True)
+            ok = await asyncio.to_thread(direct.needs_ok, t, args)
+            card = direct.preview(t, args, ctx) if ok else None
+            if card is not None and card.needs_code:
+                # the live view's lock: three wrong codes close the camera for a while, whichever way they came in
+                why = await asyncio.to_thread(app.state.live_view.check, body.code.strip(),
+                                              config.load_secrets(settings.data_dir).get("camera_code", ""), time.time())
+                if why:
+                    guard.event(f"{who}: refused ({why})")
+                    raise HTTPException(403, why)
+            guard.event(f"{who}: {json.dumps(args.model_dump(), ensure_ascii=False)[:2100]}")
+            if name == "ask_claude":
+                result = await claude.ask_direct(args.question, ctx, body.fresh)
+            else:
+                result = await direct.run(t, args, ctx)
+        except (direct.DirectError, ToolError) as err:
+            guard.event(f"{who}: failed ({str(err)[:200]})")
+            raise HTTPException(422, direct.hebrew(str(err))) from None
+        guard.event(f"{who}: {result.display or 'done'}")
+        # outside content (a page, the news, mail) comes back marked: the app won't pass it on into notes or memory
+        return {"text": result.text, "display": result.display, "file": result.file, "untrusted": bool(result.untrusted)}
 
     @app.get("/api/control/gpu", dependencies=auth)
     async def control_gpu() -> dict:

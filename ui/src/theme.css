@@ -1,0 +1,116 @@
+/* Security print (28.11) under a sky (30.11): one engraving ink over a blue-to-white sky. The owner asked for fewer colours and more
+ * uniformity, so every kind of thing shares the one ink (a deep sky blue, 30.11; banknote green until then); a kind reads from its engraving
+ * pattern, its icon and its word, never from a hue. Red is only for errors.
+ *
+ * The old token names (--accent, --glass, --sun, --rose…) stay and point at the new roles, so every screen
+ * written against them picks the world up. Glass, glow and blur are gone: surfaces are solid paper.
+ *
+ * Light is the default: the app is glanced at outdoors, in daylight. The evening version turns the ink into
+ * the ground and the notes into paper. */
+
+:root {
+  color-scheme: light;
+  --font-ui: 'Assistant Variable', system-ui, sans-serif;
+  --font-voice: var(--font-ui);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --radius: 14px;
+
+  /* the world (30.11: "a sky background, half blue half white, blending into each other", and the ink to match) */
+  --shade: 10 23 41;              /* shadows and scrims, from the sky (not the old green) */
+  --sky-top: #a3cbef;             /* the status bar and the launch screen */
+  --ctl-h: 48px;                  /* every button */
+  --r-sm: 10px;                   /* badges, code */
+  --r: 14px;                      /* notes, tiles, cards, bubbles, inputs, buttons */
+  --r-lg: 22px;                   /* sheets, dialogs, the palette, the composer */
+  --sky-bg: linear-gradient(180deg, #a3cbef 0%, #c6dff5 24%, #e9f2fb 50%, #ffffff 74%);
+  --paper: #f2f6fb;
+  --sheet: #ffffff;
+  --bar-bg: #ffffffeb;
+  --ink: #10233d;
+  --ink-2: #3f5068;
+  --ink-3: #45546b;
+  --rule: #cad6e3;
+  --note: #1d4a86;                 /* the one ink: notes, the primary action, links, selection */
+  --note-fg: #ffffff;              /* text on a note */
+  --note-fg-2: #ffffffde;
+  --note-line: #ffffff;            /* the engraving on a note */
+  --note-deep: color-mix(in oklab, var(--note) 70%, black);
+  --tint: color-mix(in oklab, var(--paper) 90%, var(--note));
+  --error: #931d33;
+
+  /* the old roles, mapped onto the world */
+  --bg: var(--paper);
+  --surface: var(--sheet);
+  --surface-raised: #ffffff;
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --voice: var(--ink);
+  --glass: var(--sheet);
+  --glass-strong: var(--sheet);
+  --dialog-solid: var(--sheet);
+  --glass-2: var(--tint);
+  --bar: var(--paper);
+  --edge: var(--rule);
+  --edge-hi: transparent;
+  --hover: color-mix(in oklab, var(--note) 7%, transparent);
+  --sun: var(--note);
+  --rose: var(--note);
+  --sky: var(--note);
+  --grape: var(--note);
+  --mint: var(--note);
+  --accent: var(--note);
+  --accent-ink: var(--note-fg);
+  --accent-soft: color-mix(in oklab, var(--note) 12%, transparent);
+  --accent-edge: color-mix(in oklab, var(--note) 45%, transparent);
+  --violet: var(--note);
+  --violet-soft: var(--accent-soft);
+  --warm: var(--note);
+  --blue: var(--note);
+  --ok: var(--note);
+  --warn: #7d4f0f;
+  --bad: var(--error);
+  --code-bg: #e7eef6;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --glow-c: transparent;
+  --shadow: 0 10px 28px -16px rgb(var(--shade) / .35);
+  --blur: none;
+  --amber: var(--accent);
+  --amber-ink: var(--accent-ink);
+  --amber-soft: var(--accent-soft);
+  --amber-edge: var(--accent-edge);
+}
+
+/* evening: the ink is the ground, notes are paper engraved in ink */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sky-top: #1b3d6b;
+  --sky-bg: linear-gradient(180deg, #1b3d6b 0%, #12294b 30%, #0c1c33 60%, #0a1729 100%);
+  --paper: #0d1b2e;
+  --sheet: #13243c;
+  --bar-bg: #0a1729f2;
+  --ink: #e6eef8;
+  --ink-2: #b2c2d6;
+  --ink-3: #a3b3c8;
+  --rule: #253a55;
+  --note: #a6cdf2;
+  --note-fg: #0c1c33;
+  --note-fg-2: #0c1c33d9;
+  --note-line: #1d4a86;
+  --note-deep: color-mix(in oklab, var(--note) 78%, var(--paper));
+  --tint: #10213a;
+  --error: #ff8d8d;
+  --surface-raised: #182c47;
+  --hover: #ffffff0d;
+  --code-bg: #0a1424;
+  --warn: #ffc46b;
+  --shadow: 0 12px 30px -14px #00000099;
+}
+
+html { background: var(--bg); }
+::selection { background: color-mix(in oklab, var(--note) 26%, transparent); }
+:root { caret-color: var(--note); scrollbar-color: var(--rule) transparent; accent-color: var(--note); }
+a { color: var(--note); text-underline-offset: 3px; }
+
+.send:not(.stop), .btn.primary { background: var(--accent); color: var(--accent-ink); }

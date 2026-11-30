@@ -1,4 +1,4 @@
-<p align="center"><img src="ui/art/bina-emblem.png" width="120" alt="Bina"></p>
+<p align="center"><img src="ui/art/bina-icon.png" width="120" alt="Bina"></p>
 
 # Bina
 
@@ -11,13 +11,46 @@ LLMs, inference, agents and fine-tuning really work underneath.
 
 She speaks Hebrew, lives on a gaming laptop with a 6 GB GPU, and is reachable from my phone anywhere
 over Tailscale. The models run locally, and conversations, memory and logs stay on the machine. The one
-cloud step is an optional "ask Claude" tool, and it asks for approval every time.
+cloud step is Claude, on my own subscription: Bina may ask it with approval, and the app has a direct line to it
+for the hard things.
 
 **Stack:** Python 3.12 · FastAPI · llama.cpp (CUDA) · SQLite (FTS5 + vectors) · React 19 · TypeScript ·
 Vite · Capacitor 8 (Android, with native Java plugins) · Firebase Cloud Messaging · OpenCV ·
 sounddevice · PyTorch + PEFT (QLoRA)
 
+<p align="center">
+  <img src="docs/screenshots/phone.png" width="200" alt="Today: what waits for you as cards with their own buttons, then what's next">
+  <img src="docs/screenshots/phone-tools.png" width="200" alt="Tools: Claude on top, then every tool in groups">
+  <img src="docs/screenshots/phone-tool.png" width="200" alt="A tool sheet: the output, sent on to Claude, a note or memory, or saved as a shortcut">
+  <img src="docs/screenshots/phone-evening.png" width="200" alt="The evening version: a night sky">
+</p>
+<p align="center">
+  <img src="docs/screenshots/laptop.png" width="820" alt="The laptop: a rail with the conversations, the tools, and today in a side column">
+</p>
+<p align="center"><sub>Made-up demo data (<code>scripts/demo.py</code>, shots by <code>ui/scripts/shots.mjs</code>). See <a href="DESIGN.md">DESIGN.md</a> for the design system.</sub></p>
+
 ---
+
+## How it's used: tools first, chat last
+
+Small local models are weak at picking the right tool out of 33, especially in Hebrew. So the app doesn't make
+the model decide when it doesn't have to:
+
+- **היום (Today).** Everything that waits for me, in one place: an approval, a reminder that went off, a WhatsApp
+  message she wrote for me to send, a task's result. Each is a card with its own buttons; nothing covers the screen.
+  Then what's next today, and the laptop one tap away.
+- **כלים (Tools).** Every tool laid out. Pick one, say what you need, and the output comes back right there, with no
+  conversation. What I type is the argument, word for word (a command, a search, a city). Where a description needs
+  structure (a reminder, a scheduled message, a task), the model fills only that one tool with a forced call, and the
+  card shows exactly what will be saved before I tap.
+- **Shortcuts, repeats, send-on.** Any run can be saved as a one-tap shortcut; recent runs have "again"; any output
+  can be sent on to Claude, a note or memory, with no model in between (outside content only goes to Claude).
+- **Claude, directly.** A tile sends my own words to Claude through the Claude Code CLI and shows its answer as-is,
+  in a conversation of its own.
+- **לו״ז (Schedule)** for everything time-based, and **שיחה (Chat)** for the classic conversation.
+
+The look is "security print under a sky": one navy ink on a blue-to-white sky, banknote-like cards, a guilloche
+rosette as Bina's mark. Day by default, an evening version one tap away.
 
 ## What she does
 
@@ -39,7 +72,7 @@ deletes stops and asks first, with an approval card that shows exactly what will
 | Email | Searches and reads the inbox over IMAP and writes drafts. It never sends |
 | The computer | System status, screenshots, and terminal commands, each one approved first |
 | Pages | Builds small interactive pages (a game, a calculator, a checklist) in a sandboxed frame with a strict CSP |
-| Scheduled tasks | "Every Sunday morning, summarize my week": runs on its own, results land in the inbox |
+| Scheduled tasks | "Every Sunday morning, summarize my week": runs on its own, and the result waits on the Today screen |
 | Ask Claude | Hands a hard question to a much stronger model, with approval each time |
 | Camera | Photo, short video, and a live view of the laptop camera with sound both ways: hear the room, hold to talk back. Each use needs a personal code, wrong codes lock it, the laptop shows when it's on, and every use goes to the audit log |
 
@@ -65,6 +98,10 @@ the model so the GPU is free for games, and the core keeps running.
                                            127.0.0.1 only                         the repo
 ```
 
+- **Tools straight from the app.** `direct.py` + `/api/tools`: the app lists the tools, prepares a run (text as the
+  argument, or one forced tool call), and runs it on the owner's tap. The approval gate holds: previews are rendered
+  by code and rebuilt on every run (the block list lives there), the camera takes the personal code with the same
+  lockout as the live view, and every run and its result go to the audit log.
 - **One core, many clients.** The laptop window, the phone app and anything later (voice, chat channels)
   speak the same typed event protocol: `token`, `tool_call`, `approval_request`, `tool_result`, `error`.
 - **Approvals are part of the protocol** from day one, not a UI add-on.

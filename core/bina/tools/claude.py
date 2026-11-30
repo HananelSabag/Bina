@@ -57,18 +57,25 @@ def _room(ctx: Context) -> Path:
     return room
 
 
-def _ask(exe: Path, room: Path, question: str) -> tuple[str, str]:
+DIRECT_ROLE = ("You are Claude, talking directly with the user through his own app (Bina, a local assistant he built), "
+               "on his phone or laptop. He comes to you for the complex things: reasoning, code, plans, careful "
+               "explanations. Answer in Hebrew unless he writes otherwise, clearly and to the point; technical terms "
+               "and code stay in English. You have no tools in this conversation.")
+
+
+def _ask(exe: Path, room: Path, question: str, role: str = ROLE, state_name: str = "session.json") -> tuple[str, str]:
     """(answer, session id). The session file is written only after an answer, so a failed first try (not signed
     in) doesn't leave an id the CLI already holds."""
-    state = room / "session.json"
+    state = room / state_name
     try:
         session = json.loads(state.read_text(encoding="utf-8"))["id"]
         resume = ["--resume", session]
     except (OSError, ValueError, KeyError):
         session = str(uuid.uuid4())
         resume = ["--session-id", session]
-    args = [str(exe), "-p", question, "--output-format", "json", "--tools", "", "--strict-mcp-config",
-            "--setting-sources", "project", "--append-system-prompt", ROLE, *resume]
+    # a question that starts with "-" (a pasted list) must not be read as an option: a leading space keeps it text
+    args = [str(exe), "-p", (" " + question) if question.startswith("-") else question, "--output-format", "json", "--tools", "", "--strict-mcp-config",
+            "--setting-sources", "project", "--append-system-prompt", role, *resume]
     try:
         p = subprocess.run(args, cwd=room, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=TIMEOUT_S, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
@@ -94,6 +101,23 @@ async def ask_claude(a: AskClaude, ctx: Context) -> Result:
         raise ToolError("Claude's CLI isn't installed on this computer")
     answer, _ = await asyncio.to_thread(_ask, exe, _room(ctx), a.question.strip())
     return Result(f"Claude's answer:\n\n{answer}", "Claude ענה", untrusted="Claude's answer")
+
+
+DIRECT_STATE = "direct-session.json"
+
+
+async def ask_direct(question: str, ctx: Context, fresh: bool = False) -> Result:
+    """The owner and Claude, with no model in between (30.11, the app's Claude tool): his own words go to Claude, and
+    Claude's answer comes back to him as-is. Its own ongoing conversation, apart from the one Bina keeps with Claude;
+    `fresh` starts a new one."""
+    exe = find_cli()
+    if exe is None:
+        raise ToolError("Claude's CLI isn't installed on this computer")
+    room = _room(ctx)
+    if fresh:
+        (room / DIRECT_STATE).unlink(missing_ok=True)
+    answer, _ = await asyncio.to_thread(_ask, exe, room, question.strip(), DIRECT_ROLE, DIRECT_STATE)
+    return Result(answer, "Claude ענה")
 
 
 TOOLS = [

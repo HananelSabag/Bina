@@ -93,6 +93,21 @@ export const auth = {
 
 export class Unauthorized extends Error {}
 
+/** A tool the app runs directly, with no conversation (core/bina/direct.py, 30.11). */
+export interface ToolEntry {
+  name: string
+  title: string
+  group: string
+  mode: 'none' | 'text' | 'model'
+  field: string
+  hint: string
+  label: string
+  level: 'read' | 'write' | 'external'
+}
+export interface ToolCard { lines: string[]; code: string | null; danger: string | null; needs_code: boolean }
+export interface ToolPrep { args: Record<string, unknown>; card: ToolCard | null; confirm: boolean }
+export interface ToolOut { text: string; display: string; file: FileInfo | null; untrusted?: boolean }
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${auth.server}${path}`, {
     ...init,
@@ -187,6 +202,11 @@ export const api = {
   inbox: () => call<BinaInbox>('/api/bina'),
   setAllowed: (id: number, allowed: string[]) =>
     call<BinaInbox>(`/api/bina/planned/${id}/allowed`, { method: 'PUT', body: JSON.stringify({ allowed }) }),
+  tools: () => call<ToolEntry[]>('/api/tools'),
+  toolPrepare: (name: string, text: string) =>
+    call<ToolPrep>(`/api/tools/${encodeURIComponent(name)}/prepare`, { method: 'POST', body: JSON.stringify({ text }) }),
+  toolRun: (name: string, args: Record<string, unknown>, code = '', fresh = false) =>
+    call<ToolOut>(`/api/tools/${encodeURIComponent(name)}/run`, { method: 'POST', body: JSON.stringify({ args, code, fresh }) }),
   contacts: () => call<Contact[]>('/api/contacts'),
   addContact: (name: string, phone: string) =>
     call<Contact[]>('/api/contacts', { method: 'POST', body: JSON.stringify({ name, phone }) }),

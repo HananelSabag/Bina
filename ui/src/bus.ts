@@ -9,7 +9,7 @@ export function taskTarget(kind: TaskTarget['kind'], value: unknown): TaskTarget
 }
 
 type Events = {
-  'bina:compose': string; 'bina:task-chat': string; 'bina:files': File[]
+  'bina:compose': string; 'bina:task-chat': string; 'bina:files': File[]; 'bina:tool': string | { name: string; text?: string; auto?: boolean }
   'bina:inbox': null; 'bina:live': null; 'bina:tasks': TaskTarget | null; 'bina:calendar-updated': null; 'bina:notification-permission': null
 }
 

@@ -13,12 +13,13 @@ import { emit, listen } from './bus'
 import { useCompactView } from './compact'
 import { type SendResult, useBina } from './context'
 import type { Draft } from './state'
-import { isTaskChat, scheduledTaskTitle, type TaskBrief, taskDisplayText, taskPrompt, repeatName } from './taskChat'
+import { scheduledTaskTitle, type TaskBrief, taskDisplayText, taskPrompt, repeatName } from './taskChat'
 import { displayModel, textDir } from './text'
 import {
   IconAlert, IconBell, IconBrain, IconCalendar, IconCamera, IconCheck, IconChevron, IconCopy, IconDownload, IconFile, IconFolder, IconGame,
-  IconClip, IconGlobe, IconHeart, IconImage, IconSpeaker, IconMenu, IconMic, IconNote, IconPlay, IconSend, IconShield, IconSpark, IconStop, IconTerminal, IconX,
+  IconClip, IconGlobe, IconHeart, IconImage, IconSpeaker, IconList, IconMic, IconNote, IconPlay, IconSend, IconShield, IconSpark, IconStop, IconTerminal, IconX,
 } from './icons'
+import { Rosette } from './Rosette'
 import { dictate, voiceAvailable } from './voice'
 
 const spring = { type: 'spring', bounce: 0, duration: 0.35 } as const
@@ -75,14 +76,14 @@ function sentAt(ts: number): string {
 
 function modelLabel(m: ModelStatus | null) {
   if (!m) return { dot: '', text: '…', sub: '' }
-  if (m.game_mode) return { dot: 'game', text: 'game mode', sub: m.detail?.startsWith('game mode: ') ? m.detail.slice(11) : 'GPU free' }
+  if (m.game_mode) return { dot: 'game', text: 'מצב משחק', sub: m.detail?.startsWith('game mode: ') ? m.detail.slice(11) : 'הכרטיס פנוי' }
   // smart game mode (gpuwatch.py): another process holds the card, so Bina waits instead of loading on top
   if (m.state === 'off' && m.detail?.startsWith('הכרטיס תפוס')) return { dot: 'game', text: 'הכרטיס תפוס', sub: 'מחכה' }
   switch (m.state) {
-    case 'ready': return { dot: 'ready', text: displayModel(m.profile ?? ''), sub: 'ready' }
-    case 'loading': return { dot: 'loading', text: displayModel(m.profile ?? ''), sub: 'loading…' }
-    case 'error': return { dot: 'error', text: displayModel(m.profile ?? 'model'), sub: 'error' }
-    default: return { dot: '', text: 'no model', sub: 'off' }
+    case 'ready': return { dot: 'ready', text: displayModel(m.profile ?? ''), sub: 'מוכנה' }
+    case 'loading': return { dot: 'loading', text: displayModel(m.profile ?? ''), sub: 'נטענת…' }
+    case 'error': return { dot: 'error', text: displayModel(m.profile ?? 'model'), sub: 'תקלה' }
+    default: return { dot: '', text: 'בלי מודל', sub: 'לא טעונה' }
   }
 }
 
@@ -117,7 +118,7 @@ export function ModelChoices({ onPick }: { onPick?: () => void }) {
         <button className="menu-item" role={onPick ? 'menuitemcheckbox' : undefined} aria-checked={onPick ? !!m?.game_mode : undefined}
           aria-pressed={!onPick ? !!m?.game_mode : undefined} onClick={() => { void setGameMode(!m?.game_mode); onPick?.() }}>
           <IconGame width={18} height={18} />
-          <span>{m?.game_mode ? 'לצאת מ-game mode' : 'Game mode'}<span className="sub" style={{ direction: 'rtl' }}>
+          <span>{m?.game_mode ? 'לצאת ממצב משחק' : 'מצב משחק'}<span className="sub" style={{ direction: 'rtl' }}>
             {m?.game_mode ? 'בינה תטען את המודל מחדש' : 'משחרר את ה-GPU למשחקים'}</span></span>
         </button>
         {m?.state === 'error' && m.detail && <div className="menu-label" style={{ color: 'var(--bad)' }}>{m.detail}</div>}
@@ -135,7 +136,7 @@ function TopBar({ title, onMenu, onTasks, onClose }: { title: string; onMenu?: (
   return (
     <header className={`topbar glass${menu ? ' model-menu-open' : ''}`}>
       {onClose ? <button type="button" className="topbar-back" onClick={onClose}><IconChevron aria-hidden width={17} height={17} />למשימות</button>
-        : onMenu && <button type="button" className="icon-btn only-mobile topbar-menu" aria-label="תפריט ניווט" onClick={onMenu}><IconMenu /></button>}
+        : onMenu && <button type="button" className="icon-btn only-mobile topbar-menu" aria-label="שיחות" onClick={onMenu}><IconList /></button>}
       <h1 className="title" dir="auto" title={title}>{title}</h1>
       <div className="topbar-model">
         <button type="button" className={`pill ${label.dot === 'loading' ? 'busy' : ''}`} onClick={() => setMenu((v) => !v)}
@@ -162,7 +163,7 @@ function ModelMenu({ onClose }: { onClose: () => void }) {
 
 // ---------- messages ----------
 
-const BinaText = memo(function BinaText({ text }: { text: string }) {
+export const BinaText = memo(function BinaText({ text }: { text: string }) {
   return <Markdown remarkPlugins={[remarkGfm]} components={{
     a: (p) => <a {...p} target="_blank" rel="noreferrer" />,
     // an image in an answer would load from its address the moment it shows, with no tap: a way to
@@ -315,11 +316,10 @@ function ApprovalCard({ a }: { a: Approval }) {
 }
 
 /** Keep routine reminders and drafts on the Tasks page, leaving the conversation readable. */
-function Banners({ loading, hasDraft, taskMode, onTasks }: { loading: string | null; hasDraft: boolean; taskMode: boolean; onTasks?: () => void }) {
-  const { state, open } = useBina()
-  const elsewhere = taskMode ? [] : Object.values(state.approvals).filter((a) => a.conversation_id !== state.currentId)
-  const first = elsewhere[0]
-  const taskApproval = first && isTaskChat(state.conversations.find((item) => item.id === first.conversation_id)?.title ?? '')
+/** Connection and loading, said in the space above the thread. Approvals from other conversations wait in
+ *  "מחכה לך" on the home screen (28.11), never over the chat. */
+function Banners({ loading, hasDraft }: { loading: string | null; hasDraft: boolean }) {
+  const { state } = useBina()
   return (
     <div className="banners">
       {state.connection !== 'open' ? (
@@ -331,13 +331,6 @@ function Banners({ loading, hasDraft, taskMode, onTasks }: { loading: string | n
       ) : null}
       {state.navigation === 'opening' && <div className="offline glass" role="status"><span className="dot loading" /> פותחת שיחה…</div>}
       {state.navigation === 'failed' && <div className="offline glass" role="alert">השיחה לא נפתחה. אפשר לבחור בה שוב.</div>}
-      {first && <button className="approval-shortcut glass" onClick={() => {
-        if (taskApproval) onTasks?.()
-        else void open(first.conversation_id)
-      }}>
-        <IconShield width={16} height={16} />
-        {elsewhere.length === 1 ? 'אישור אחד מחכה לך' : `${elsewhere.length} אישורים מחכים לך`}
-      </button>}
     </div>
   )
 }
@@ -536,10 +529,10 @@ const MessageView = memo(function MessageView({ m, stopped }: { m: Message; stop
     <div className="msg-wrap">
       <Reasoning text={m.reasoning} seconds={m.meta.think_s} />
       {!m.content && m.meta.finish_reason === 'length' && !step
-        ? <div className="note">בינה הגיעה לגבול האורך לפני שכתבה תשובה. אפשר לשאול שוב, אולי בלי חשיבה.</div>
+        ? <div className="chat-notice">בינה הגיעה לגבול האורך לפני שכתבה תשובה. אפשר לשאול שוב, אולי בלי חשיבה.</div>
         : (m.content || !step) && <div className="msg-bina" dir={textDir(m.content)}><BinaText text={m.content || (stopped ? '…' : '')} /></div>}
       {m.meta.unverified_claim && (
-        <div className="note claim"><IconAlert width={14} height={14} />בינה כתבה שעשתה משהו, אבל שום כלי לא הופעל, כנראה שזה לא קרה. אפשר לבקש שוב.</div>
+        <div className="chat-notice claim"><IconAlert width={14} height={14} />בינה כתבה שעשתה משהו, אבל שום כלי לא הופעל, כנראה שזה לא קרה. אפשר לבקש שוב.</div>
       )}
       {!step && <Meta m={m} />}
     </div>
@@ -655,16 +648,10 @@ function Hello({ onPick }: { onPick: (s: string) => void }) {
   const [greet] = useState(() => greeting(new Date().getHours())) // decided once, not on every render
   return (
     <div className="hello hello-home">
-      <section className="home-board" aria-labelledby="home-title">
-        <div className="home-intro">
-          <div className="home-copy">
-            <p className="home-greeting">{greet}</p>
-            <h2 id="home-title">מה נעשה היום?</h2>
-          </div>
-          <div className="home-emblem" aria-hidden="true">
-            <img src="/bina-emblem.webp" alt="" width={512} height={512} fetchPriority="high" />
-          </div>
-        </div>
+      <section className="hello-start" aria-labelledby="home-title">
+        <Rosette size={76} />
+        <p className="home-greeting">{greet}</p>
+        <h2 id="home-title">מה צריך?</h2>
         <div className="suggestions" aria-label="פעולות מהירות">
           {QUICK_ACTIONS.map(({ label, text, live, Icon, tone }) => (
             <button type="button" className={`suggestion suggestion-${tone}`} key={label}
@@ -962,7 +949,7 @@ export function Chat({ onMenu, onTasks, onClose, initialText = '', initialConver
     <main className={`main${taskMode ? ' task-chat' : ''}`}>
       <TopBar title={title} onMenu={onMenu} onTasks={onTasks} onClose={onClose} />
       {taskMode && <TaskSummary brief={taskBrief} scheduledTitle={scheduledTaskTitle(sourceTitle)} awaitingApproval={!!approval} />}
-      <Banners loading={loading} hasDraft={!!draft} taskMode={taskMode} onTasks={onTasks} />
+      <Banners loading={loading} hasDraft={!!draft} />
       <div className="thread" ref={scroller} tabIndex={0} role="region" aria-label={taskMode ? 'התכתבות על משימה' : 'הודעות השיחה'}
         onWheel={markScrollInput} onTouchMove={markScrollInput} onPointerDown={markScrollInput}
         onKeyDown={(e) => { if (['ArrowUp', 'PageUp', 'Home', ' '].includes(e.key)) markScrollInput() }}

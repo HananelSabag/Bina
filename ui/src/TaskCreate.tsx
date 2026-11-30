@@ -3,6 +3,7 @@ import { api } from './api'
 import { phoneContactPickerAvailable, pickPhoneContact } from './contactsPicker'
 import type { Contact } from './protocol'
 import { repeatName, type TaskBrief } from './taskChat'
+import { IconBell, IconBrain, IconMessage } from './icons'
 
 const types = {
   reminder: { name: 'תזכורת', action: 'לשמור תזכורת' },
@@ -27,17 +28,17 @@ interface Routine {
 
 /** Ready-made routines (26.11): one tap fills the form; the user can still change anything before saving. */
 const ROUTINES: Routine[] = [
-  { icon: '💊', label: 'כדור / תרופה', kind: 'reminder', text: 'לקחת את הכדור', time: '09:00', repeat: 'daily', nag: true },
-  { icon: '💧', label: 'לשתות מים', kind: 'reminder', text: 'לשתות כוס מים', time: '09:00', repeat: 'hours', every: 2, between: '09:00-21:00' },
-  { icon: '🗑️', label: 'להוציא זבל', kind: 'reminder', text: 'להוציא את הזבל', time: '20:00', repeat: 'days', days: ['sun', 'wed'] },
-  { icon: '🧾', label: 'לשלם חשבונות', kind: 'reminder', text: 'לשלם חשבונות', time: '10:00', repeat: 'monthly', dayOfMonth: 10 },
-  { icon: '🏃', label: 'אימון', kind: 'reminder', text: 'אימון', time: '18:00', repeat: 'days', days: ['sun', 'tue', 'thu'] },
-  { icon: '📞', label: 'להתקשר להורים', kind: 'reminder', text: 'להתקשר להורים', time: '11:00', repeat: 'weekly' },
-  { icon: '☀️', label: 'סיכום בוקר', kind: 'task', title: 'סיכום בוקר', time: '07:30', repeat: 'daily',
+  { icon: '', label: 'כדור / תרופה', kind: 'reminder', text: 'לקחת את הכדור', time: '09:00', repeat: 'daily', nag: true },
+  { icon: '', label: 'לשתות מים', kind: 'reminder', text: 'לשתות כוס מים', time: '09:00', repeat: 'hours', every: 2, between: '09:00-21:00' },
+  { icon: '', label: 'להוציא זבל', kind: 'reminder', text: 'להוציא את הזבל', time: '20:00', repeat: 'days', days: ['sun', 'wed'] },
+  { icon: '', label: 'לשלם חשבונות', kind: 'reminder', text: 'לשלם חשבונות', time: '10:00', repeat: 'monthly', dayOfMonth: 10 },
+  { icon: '', label: 'אימון', kind: 'reminder', text: 'אימון', time: '18:00', repeat: 'days', days: ['sun', 'tue', 'thu'] },
+  { icon: '', label: 'להתקשר להורים', kind: 'reminder', text: 'להתקשר להורים', time: '11:00', repeat: 'weekly' },
+  { icon: '', label: 'סיכום בוקר', kind: 'task', title: 'סיכום בוקר', time: '07:30', repeat: 'daily',
     text: 'סכמי לי את היום: מה ביומן, תזכורות, מזג האוויר ומה ללבוש. קצר.', mayUse: ['weather'] },
-  { icon: '🌙', label: 'מה מחכה מחר', kind: 'task', title: 'מה מחר', time: '21:30', repeat: 'workdays',
+  { icon: '', label: 'מה מחכה מחר', kind: 'task', title: 'מה מחר', time: '21:30', repeat: 'workdays',
     text: 'תגידי לי בקצרה מה יש לי מחר ביומן ובתזכורות, ומה כדאי להכין מהערב.' },
-  { icon: '💌', label: 'בוקר טוב לאישה', kind: 'draft', text: 'בוקר טוב חם ואוהב, בנוסח אחר כל יום', time: '08:00', repeat: 'daily' },
+  { icon: '', label: 'בוקר טוב לאישה', kind: 'draft', text: 'בוקר טוב חם ואוהב, בנוסח אחר כל יום', time: '08:00', repeat: 'daily' },
 ]
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -166,7 +167,7 @@ export function TaskCreate({ onCancel, onAsk, onSaved, onBusy, online, pending }
       {ROUTINES.map((r) => (
         <button key={r.label} type="button" role="listitem" className={`routine-chip kind-${r.kind}`} disabled={pending}
           onClick={() => applyRoutine(r)}>
-          <span className="routine-icon" aria-hidden>{r.icon}</span>{r.label}
+          <span className="routine-icon" aria-hidden>{r.kind === 'task' ? <IconBrain width={16} height={16} /> : r.kind === 'draft' ? <IconMessage width={16} height={16} /> : <IconBell width={16} height={16} />}</span>{r.label}
         </button>
       ))}
     </div>

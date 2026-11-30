@@ -1,14 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/rubik'
-import '@fontsource/frank-ruhl-libre/400.css'
-import '@fontsource/frank-ruhl-libre/500.css'
-import '@fontsource/frank-ruhl-libre/700.css'
+import '@fontsource-variable/assistant'
 import './styles.css'
-import './bina-theme.css'
+import './theme.css'
 import { isNativeApp, takePairingFromUrl } from './api'
 import App from './App'
+import { installEngravings } from './engraving'
 
+installEngravings()
 takePairingFromUrl() // #pair=<token> in the address bar pairs this device once
 window.addEventListener("hashchange", () => { if (location.hash.startsWith("#code=")) location.reload() })
 

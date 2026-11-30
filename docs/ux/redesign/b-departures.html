@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>בינה · ב׳ לוח יציאות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wdth,wght@62.5..100,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frame.css?v=2">
+<style>
+/* Direction B: the departures board. Matte black flaps, white letters, one signal yellow for "waiting for you".
+   Chat is the screen; the board above it is everything time-based, and its cells flip when something changes. */
+.app {
+  --black: #0b0b0d;
+  --frame: #17191d;
+  --frame-2: #202329;
+  --rule: #2c3036;
+  --steel: #5b5f66;
+  --white: #f2f2f2;
+  --white-2: #b4b7bd;
+  --signal: #f3e04b;
+  --signal-ink: #191600;
+  --red: #ff6b6b;
+  --green: #6fdba5;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Noto Sans Hebrew', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'head' 'board' 'chat' 'composer';
+  position: relative;
+  overflow: hidden;
+}
+.app ::selection { background: #f3e04b55; color: #fff; }
+:where(.app) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+.app :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+.cond { font-stretch: 75%; letter-spacing: .04em; }
+
+/* flaps: one character per cell, a hairline through the middle */
+.flap { display: inline-flex; gap: 2px; direction: rtl; }
+.flap.ltr { direction: ltr; }
+.flap i {
+  font-style: normal; display: inline-grid; place-items: center; min-width: .78em; height: 1.45em; padding: 0 .06em;
+  background: linear-gradient(#1c1e22 0 50%, #141518 50%); border-radius: 3px; position: relative;
+  box-shadow: inset 0 1px 0 #ffffff12, 0 1px 0 #000;
+  font-stretch: 75%; font-weight: 700;
+}
+.flap i::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: 1px; background: #000c; }
+.flap i.sp { min-width: .4em; background: none; box-shadow: none; }
+.flap i.sp::after { display: none; }
+.flap i.flip { animation: flip .12s steps(2) 1; }
+@keyframes flip { 50% { transform: scaleY(.15); } }
+.flap.signal i { color: var(--signal); }
+.flap.done i { color: var(--green); }
+.flap.off i { color: var(--red); }
+
+/* header */
+.head { grid-area: head; padding: 10px 16px 8px; }
+.sysbar { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; padding: 4px 12px 8px; color: var(--white-2); }
+.head-row { display: flex; align-items: center; gap: 10px; }
+.head-row .name { font-size: 22px; font-weight: 800; font-stretch: 75%; letter-spacing: .06em; }
+.head-row .sp { flex: 1; }
+.status { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px; font-size: 15px; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--white-2); }
+.icon-btn:hover { background: #ffffff0d; color: var(--white); }
+
+/* the board */
+.board { grid-area: board; margin: 0 10px; background: var(--frame); border-radius: 14px; box-shadow: 0 0 0 1px var(--rule) inset; overflow: hidden; }
+.board-cols, .brow { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 0 12px; }
+.board-cols { height: 30px; font-size: 11.5px; font-weight: 700; color: var(--white-2); letter-spacing: .1em; font-stretch: 75%; border-bottom: 1px solid var(--rule); }
+.brow { width: 100%; min-height: 50px; border-bottom: 1px solid var(--rule); text-align: start; }
+.brow:last-of-type { border-bottom: 0; }
+.app > .board .brow.extra { display: none; }
+.brow .t { font-size: 16px; }
+.brow .what { min-width: 0; }
+.brow .what b { display: block; font-weight: 700; font-size: 16.5px; font-stretch: 80%; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.brow .what small { display: block; color: var(--white-2); font-size: 12.5px; font-stretch: 85%; letter-spacing: .04em; }
+.brow .st { font-size: 14px; }
+.brow.waiting .what b { color: var(--white); }
+.board-foot { display: flex; align-items: center; gap: 8px; width: 100%; height: 42px; padding: 0 14px; border-top: 1px solid var(--rule); color: var(--white-2); font-size: 13.5px; font-stretch: 85%; letter-spacing: .03em; text-align: start; }
+.board-foot b { color: var(--signal); font-weight: 700; }
+.board-foot .sp { flex: 1; }
+.board-foot:hover { color: var(--white); }
+
+/* the active row: the item opens in place, outlined in signal yellow */
+.active { margin: 6px 8px 8px; border-radius: 12px; box-shadow: 0 0 0 1.5px var(--signal) inset; padding: 12px 14px 14px; background: #121316; animation: open .35s var(--ease); }
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+.active .top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; color: var(--white-2); font-stretch: 75%; }
+.active .top .sp { flex: 1; }
+.active h3 { margin: 6px 0 4px; font-size: 18.5px; line-height: 1.3; font-weight: 700; }
+.active p { margin: 0; color: var(--white-2); font-size: 15px; }
+.active ul { margin: 8px 0 0; padding: 0; list-style: none; color: var(--white-2); font-size: 14.5px; }
+.active ul li { padding: 3px 0; border-top: 1px solid var(--rule); }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+.acts button { height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 800; font-size: 15px; font-stretch: 80%; letter-spacing: .06em; transition: transform .12s; }
+.acts button:active { transform: scale(.97); }
+.acts .go { background: var(--signal); color: var(--signal-ink); }
+.acts .no { box-shadow: 0 0 0 1px var(--steel) inset; color: var(--white); }
+.active .foot { margin-top: 10px; font-size: 12.5px; color: var(--white-2); }
+
+/* chat */
+.chat { grid-area: chat; overflow-y: auto; padding: 18px 18px 10px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.chat-title { display: flex; align-items: center; gap: 8px; color: var(--white-2); font-size: 13px; font-stretch: 80%; letter-spacing: .08em; font-weight: 700; }
+.chat-title::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.me { align-self: flex-start; max-width: 84%; background: var(--frame-2); padding: 10px 14px; border-radius: 14px 14px 14px 4px; font-size: 16px; }
+.bina { font-size: 17px; line-height: 1.6; }
+.step { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--white-2); font-stretch: 85%; letter-spacing: .03em; }
+.made { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--frame); box-shadow: 0 0 0 1px var(--rule) inset; }
+.made b { font-stretch: 80%; letter-spacing: .02em; }
+.chat .active { margin: 0; }
+.composer { grid-area: composer; display: flex; align-items: flex-end; gap: 6px; margin: 4px 10px 14px; padding: 6px; background: var(--frame); border-radius: 16px; box-shadow: 0 0 0 1px var(--rule) inset; }
+.composer textarea { flex: 1; border: 0; background: none; resize: none; font: inherit; font-size: 16px; color: var(--white); padding: 10px 6px; height: 44px; outline: none; }
+.composer textarea::placeholder { color: var(--white-2); }
+.send { width: 44px; height: 44px; border-radius: 12px; background: var(--white); color: var(--black); display: grid; place-items: center; }
+
+/* full board, status, the laptop: panels that slide down over the chat */
+.panel { position: absolute; inset: 0; z-index: 5; background: var(--black); display: flex; flex-direction: column; transform: translateY(-102%); transition: transform .42s var(--ease); }
+.app[data-panel='board'] .p-board, .app[data-panel='status'] .p-status, .app[data-panel='plus'] .p-plus, .app[data-panel='new'] .p-new { transform: none; }
+.panel-head { display: flex; align-items: center; gap: 8px; padding: 52px 12px 10px 16px; }
+.panel-head h2 { margin: 0; flex: 1; font-size: 22px; font-weight: 800; font-stretch: 75%; letter-spacing: .06em; }
+.panel-body { flex: 1; overflow-y: auto; padding: 0 10px 24px; }
+.tabs { display: flex; gap: 4px; padding: 4px; margin: 0 6px 10px; background: var(--frame); border-radius: 12px; }
+.tabs button { flex: 1; height: 38px; border-radius: 9px; font-weight: 700; font-size: 14px; font-stretch: 80%; letter-spacing: .05em; color: var(--white-2); }
+.tabs button[aria-pressed='true'] { background: var(--white); color: var(--black); }
+.day { height: 34px; display: flex; align-items: center; padding: 0 12px; font-size: 12.5px; font-weight: 800; letter-spacing: .12em; color: var(--signal); font-stretch: 75%; background: #101114; border-bottom: 1px solid var(--rule); }
+.btn { height: 40px; padding: 0 14px; border-radius: 10px; font-weight: 800; font-size: 14px; font-stretch: 80%; letter-spacing: .06em; box-shadow: 0 0 0 1px var(--steel) inset; }
+.btn.go { background: var(--signal); color: var(--signal-ink); box-shadow: none; }
+.facts .brow { grid-template-columns: 30px 1fr auto; }
+.switch i { width: 46px; height: 28px; border-radius: 99px; background: var(--steel); position: relative; display: inline-block; }
+.switch i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); transition: inset-inline-start .25s var(--ease); }
+.switch[aria-checked='true'] i { background: var(--signal); }
+.switch[aria-checked='true'] i::after { inset-inline-start: 21px; background: var(--black); }
+.field { width: 100%; height: 56px; border: 0; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 17px; background: var(--frame); color: var(--white); box-shadow: 0 0 0 1px var(--rule) inset; outline: none; font-stretch: 85%; }
+.field:focus { box-shadow: 0 0 0 2px var(--signal) inset; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+.chip { padding: 7px 12px; border-radius: 8px; background: var(--frame); box-shadow: 0 0 0 1px var(--rule) inset; font-size: 14px; color: var(--white-2); }
+.hint { color: var(--white-2); font-size: 13.5px; margin: 12px 6px; }
+.lap-actions { display: none; }
+.toast { position: absolute; z-index: 8; inset-inline: 14px; bottom: 84px; padding: 12px 16px; border-radius: 12px; background: var(--white); color: var(--black); font-weight: 700; transform: translateY(16px); opacity: 0; transition: .3s var(--ease); pointer-events: none; }
+.toast.on { transform: none; opacity: 1; }
+.convs { display: none; }
+
+/* the laptop: the board runs across the top like a station display; the chat sits under it */
+@container app (min-width: 900px) {
+  .app { grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: 'head head' 'board board' 'convs chat' 'convs composer'; }
+  .sysbar { display: none; }
+  .head { padding: 14px 22px 10px; }
+  .lap-actions { display: flex; gap: 6px; }
+  .lap-actions button { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 9px; box-shadow: 0 0 0 1px var(--rule) inset; font-size: 14px; font-weight: 700; font-stretch: 80%; letter-spacing: .04em; color: var(--white-2); }
+  .lap-actions button:hover { color: var(--white); background: #ffffff08; }
+  .board { margin: 0 16px; }
+  .app > .board .board-cols, .app > .board .brow { grid-template-columns: 80px minmax(0, 1.4fr) 140px 150px 150px; padding: 0 18px; }
+  .app > .board .c-to, .app > .board .c-rep, .app > .board .to, .app > .board .rep { display: block !important; }
+  .brow .to, .brow .rep { color: var(--white-2); font-size: 14.5px; font-stretch: 85%; }
+  .app > .board .what small { display: none; }
+  .app > .board .brow.extra { display: grid; }
+  .app > .board .board-foot b { display: none; }
+  .convs { display: block; grid-area: convs; padding: 18px 12px; border-inline-end: 1px solid var(--rule); }
+  .convs p { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--white-2); font-stretch: 75%; margin: 0 10px 8px; }
+  .convs button { display: block; width: 100%; text-align: start; padding: 8px 10px; border-radius: 8px; font-size: 14.5px; color: var(--white-2); }
+  .convs button.on { color: var(--white); background: var(--frame); }
+  .chat { padding: 22px 12% 10px; }
+  .composer { margin: 4px 12% 18px; }
+  .panel { inset: 0 auto 0 0; width: 520px; box-shadow: 1px 0 0 var(--rule); transform: translateX(-102%); }
+  .panel-head { padding-top: 18px; }
+  .toast { inset-inline: auto; inset-inline-end: 24px; bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .app * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="viewer">
+<div class="viewer-bar">
+  <b>ב׳ · לוח יציאות</b><span class="demo-tag">נתוני דמו בלבד</span><span class="sp"></span>
+  <div class="viewer-seg" role="group" aria-label="מכשיר"><button data-device="phone" aria-pressed="true">טלפון</button><button data-device="laptop" aria-pressed="false">לפטופ</button></div>
+  <span class="sp"></span>
+  <nav class="viewer-links"><a href="index.html">השוואה</a><a href="a-security-print.html">א׳</a><a href="b-departures.html" aria-current="page">ב׳</a><a href="c-line.html">ג׳</a></nav>
+</div>
+<div class="stage" data-device="phone"><div class="device"><div class="app" id="app"></div></div></div>
+
+<script src="demo.js?v=2"></script>
+<script>
+const app = document.getElementById('app')
+const AWAY = { s1: 'בעוד 35 דק׳', s2: 'בעוד 3 שע׳', s7: 'הערב' }
+const S = { waiting: DEMO.waiting.map((w) => ({ ...w })), schedule: DEMO.schedule.map((s) => ({ ...s })), messages: DEMO.conversation.messages.map((m) => ({ ...m })),
+  open: null, filter: 'all', state: 'ready', game: false, parsed: false, settled: {} }
+
+const flap = (text, cls = '') => `<span class="flap ${cls} ${/[א-ת]/.test(text) ? '' : 'ltr'}" aria-label="${esc(text)}">${[...text].map((c) => c === ' ' ? '<i class="sp"> </i>' : c === ':' || c === '.' ? `<i class="sp">${c}</i>` : `<i>${esc(c)}</i>`).join('')}</span>`
+const status = () => DEMO.status[S.game ? 'game' : S.state]
+const kindLine = (x) => [KIND[x.kind].word, x.to && `ל${x.to}`].filter(Boolean).join(' · ')
+
+function waitingRow(w) {
+  const settled = S.settled[w.id]
+  return `<button class="brow waiting" data-open="${w.id}" aria-expanded="${S.open === w.id}">
+    <span class="t">${flap(w.at)}</span><span class="what"><b>${esc(w.title)}</b><small>${kindLine(w)}</small></span>
+    <span class="to" hidden>${kindLine(w)}</span><span class="rep" hidden>${esc(w.repeat || '')}</span>
+    <span class="st" data-st="${w.id}">${settled ? flap(settled, 'done') : flap('מחכה לך', 'signal')}</span></button>
+    ${S.open === w.id ? activeHTML(w) : ''}`
+}
+function schedRow(s, withDay) {
+  const st = AWAY[s.id] || s.day
+  return `<div class="brow"><span class="t">${flap(s.when)}</span><span class="what"><b>${esc(s.title)}</b><small>${kindLine(s)}${s.repeat ? ' · ' + esc(s.repeat) : ''}</small></span>
+    <span class="to" hidden>${kindLine(s)}</span><span class="rep" hidden>${esc(s.repeat || 'פעם אחת')}</span><span class="st">${flap(st)}</span></div>`
+}
+function activeHTML(w) {
+  const k = KIND[w.kind]
+  return `<div class="active" role="group" aria-label="${k.word}: ${esc(w.title)}">
+    <div class="top">${icon(k.icon, 15)}${k.word.toUpperCase()}${w.to ? ` · ל${esc(w.to)}` : ''}<span class="sp"></span>${w.at}</div>
+    <h3>${esc(w.kind === 'message' ? w.detail : w.title)}</h3>
+    <p>${esc(w.kind === 'message' ? `${w.repeat} · נכתבה הבוקר` : w.detail)}</p>
+    ${w.lines ? `<ul>${w.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+    <div class="acts"><button class="go" data-act="primary" data-id="${w.id}">${esc(w.primary)}</button><button class="no" data-act="secondary" data-id="${w.id}">${esc(w.secondary)}</button></div>
+    ${w.left ? `<div class="foot">בלי תשובה תבוטל בעוד ${w.left}</div>` : ''}</div>`
+}
+
+function render() {
+  const st = status()
+  const waiting = S.waiting
+  const today = S.schedule.filter((s) => s.day === 'היום')
+  const compact = waiting.slice(0, 3)
+  const filters = [['all', 'הכל'], ['reminder', 'תזכורות'], ['message', 'הודעות'], ['task', 'משימות']]
+  const shown = S.schedule.filter((s) => S.filter === 'all' || (S.filter === 'reminder' ? ['reminder', 'alarm'].includes(s.kind) : s.kind === S.filter))
+  const days = [...new Set(shown.map((s) => s.day))]
+  const thread = S.messages.map((m) => {
+    if (m.who === 'me') return `<div class="me">${esc(m.text)}</div>`
+    if (m.approval) { const w = S.waiting.find((x) => x.id === m.approval); return w ? activeHTML(w) : `<div class="bina"><span class="step">${icon('check', 15)}אישרת · צילום המסך נשלח</span></div>` }
+    const made = m.made && S.schedule.find((s) => s.id === m.made)
+    return `<div class="bina">${m.step ? `<span class="step">${icon(m.step.icon, 15)}${esc(m.step.text)}</span><br>` : ''}${esc(m.text)}
+      ${made ? `<div class="made"><span>${flap(made.when)}</span><b>${esc(made.title)}</b><span class="step">נוסף ללוח</span></div>` : ''}</div>`
+  }).join('')
+
+  app.dataset.state = S.game ? 'game' : S.state
+  app.innerHTML = `
+  <header class="head">
+    <div class="sysbar"><span>${DEMO.now}</span><span>5G · 82%</span></div>
+    <div class="head-row">
+      <span class="name">בינה</span>
+      <button class="status" data-panel="status" aria-label="מצב בינה: ${st.word}">${flap(st.word, S.game ? 'off' : S.state === 'ready' ? '' : 'signal')}</button>
+      <span class="sp"></span>
+      <div class="lap-actions">${DEMO.laptop.map((l) => `<button data-laptop="${l.id}">${icon(l.icon, 17)}${l.title}</button>`).join('')}</div>
+      <button class="icon-btn" aria-label="הגדרות">${icon('settings', 22)}</button>
+    </div>
+  </header>
+
+  <section class="board" aria-label="הלוח">
+    <div class="board-cols"><span>שעה</span><span>מה</span><span class="c-to" hidden>סוג</span><span class="c-rep" hidden>חוזר</span><span>מצב</span></div>
+    ${compact.map(waitingRow).join('')}
+    ${[...waiting.slice(3).map((w) => waitingRow(w).replace('class="brow waiting"', 'class="brow waiting extra"')), ...today.map((s) => schedRow(s).replace('class="brow"', 'class="brow extra"'))]
+      .map((row, i) => i < 3 - compact.length ? row.replace(' extra"', '"') : row).slice(0, 6 - compact.length).join('')}
+    <button class="board-foot" data-panel="board">${waiting.length > 3 ? `<b>עוד ${waiting.length - 3} מחכה לך</b> · ` : ''}הבא: ${today[0] ? `${today[0].when} ${esc(today[0].title)}` : 'אין'}<span class="sp"></span>כל הלוח ${icon('down', 16)}</button>
+  </section>
+
+  <nav class="convs" aria-label="שיחות"><p>שיחות</p>${DEMO.conversations.map((c, i) => `<button class="${i ? '' : 'on'}">${esc(c.title)}</button>`).join('')}</nav>
+  <section class="chat" id="chat" aria-label="שיחה"><div class="chat-title">${esc(DEMO.conversation.title)}</div>${thread}</section>
+  <form class="composer" id="composer"><button type="button" class="icon-btn" data-panel="plus" aria-label="המחשב, קבצים ומצלמה">${icon('plus', 22)}</button>
+    <textarea rows="1" placeholder="לבקש מבינה…" aria-label="הודעה לבינה"></textarea>
+    <button type="button" class="icon-btn" aria-label="הקלדה קולית">${icon('mic', 21)}</button><button class="send" aria-label="שליחה">${icon('send', 20)}</button></form>
+
+  <section class="panel p-board" aria-label="כל הלוח">
+    <div class="panel-head"><h2>הלוח</h2><button class="btn go" data-panel="new">${icon('plus', 16)} חדש</button><button class="icon-btn" data-close aria-label="סגירה">${icon('x', 22)}</button></div>
+    <div class="panel-body">
+      <div class="tabs" role="group" aria-label="סינון">${filters.map(([id, l]) => `<button data-filter="${id}" aria-pressed="${S.filter === id}">${l}</button>`).join('')}</div>
+      <div class="board">${waiting.length ? `<div class="day">מחכה לך</div>${waiting.map(waitingRow).join('')}` : ''}
+        ${days.map((d) => `<div class="day">${d}</div>${shown.filter((s) => s.day === d).map((s) => schedRow(s)).join('')}`).join('')}</div>
+    </div>
+  </section>
+  <section class="panel p-new" aria-label="חדש בלוח">
+    <div class="panel-head"><h2>מה לקבוע?</h2><button class="icon-btn" data-panel="board" aria-label="חזרה">${icon('back', 22)}</button></div>
+    <div class="panel-body" style="padding:0 16px">
+      ${S.parsed ? `<p class="hint" style="margin:0 0 10px">ככה בינה הבינה:</p>
+        <div class="board"><div class="brow"><span class="t">${flap('07:30')}</span><span class="what"><b>${esc(DEMO.parsed.title)}</b><small>הודעה · ל${DEMO.parsed.to} · כל יום</small></span><span class="st">${flap('מחר', 'signal')}</span></div></div>
+        <p class="hint">${esc(DEMO.parsed.how)}</p>
+        <div class="acts"><button class="go" data-confirm>לקבוע</button><button class="no" data-unparse>לתקן</button></div>`
+      : `<input class="field" id="sentence" value="כל יום ב-7:30 לשלוח לדנה בוקר טוב" aria-label="מה ומתי">
+        <div class="chips">${['מחר ב-9 להתקשר לבנק', 'כל ראשון לבדוק מחירי טיסות', 'בעוד שעה להוציא את העוף'].map((c) => `<button class="chip" data-chip>${c}</button>`).join('')}</div>
+        <div class="acts"><button class="go" data-parse>המשך</button></div>`}
+    </div>
+  </section>
+  <section class="panel p-status" aria-label="מצב בינה">
+    <div class="panel-head"><h2>מערכת</h2><button class="icon-btn" data-close aria-label="סגירה">${icon('x', 22)}</button></div>
+    <div class="panel-body"><div class="board facts">
+      <div class="brow">${icon('pulse', 18)}<span class="what"><b>בינה</b><small>${esc(st.line)}</small></span><span class="st">${flap(st.word, S.game ? 'off' : '')}</span></div>
+      ${DEMO.system.map((f) => `<div class="brow">${icon(f.icon, 18)}<span class="what"><b>${f.title}</b></span><span class="st" style="color:var(--white-2);font-stretch:85%">${f.value}</span></div>`).join('')}
+      <button class="brow switch" role="switch" aria-checked="${S.game}" data-game>${icon('game', 18)}<span class="what"><b>מצב משחק</b><small>המודל יורד מהכרטיס. הלוח ממשיך.</small></span><i></i></button>
+    </div>
+    <p class="hint">בדמו: איך נראה כל מצב</p>
+    <div class="tabs">${STATES.slice(0, 3).map((s) => `<button data-state="${s}" aria-pressed="${!S.game && S.state === s}">${DEMO.status[s].word}</button>`).join('')}</div>
+    <p class="hint">חדר הבקרה המלא נפתח במחשב.</p></div>
+  </section>
+  <section class="panel p-plus" aria-label="המחשב וקבצים">
+    <div class="panel-head"><h2>המחשב</h2><button class="icon-btn" data-close aria-label="סגירה">${icon('x', 22)}</button></div>
+    <div class="panel-body"><div class="board facts">${DEMO.laptop.map((l) => `<button class="brow" data-laptop="${l.id}">${icon(l.icon, 20)}<span class="what"><b>${l.title}</b><small>${l.sub}</small></span>${icon('next', 18)}</button>`).join('')}</div>
+      <div class="day" style="margin-top:14px;border-radius:10px 10px 0 0">מהטלפון</div>
+      <div class="board facts" style="border-radius:0 0 14px 14px">${[['camera', 'מצלמה'], ['screen', 'תמונה מהגלריה'], ['file', 'קובץ']].map(([i, l]) => `<button class="brow">${icon(i, 20)}<span class="what"><b>${l}</b></span>${icon('next', 18)}</button>`).join('')}</div></div>
+  </section>
+  <div class="toast" id="toast" role="status"></div>`
+  const c = document.getElementById('chat'); c.scrollTop = c.scrollHeight
+}
+
+// The signature: a cell's letters run through the drum before landing, one after another.
+function flipTo(el, text, cls) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.innerHTML = flap(text, cls)
+  if (reduce) return
+  const pool = 'אבגדהוזחטיכלמנסעפצקרשת0123456789'
+  el.querySelectorAll('i:not(.sp)').forEach((cell, i) => {
+    const final = cell.textContent
+    let n = 0
+    const tick = () => {
+      cell.classList.remove('flip'); void cell.offsetWidth; cell.classList.add('flip')
+      cell.textContent = n++ < 4 ? pool[Math.floor(Math.random() * pool.length)] : final
+      if (n <= 4) setTimeout(tick, 55)
+    }
+    setTimeout(tick, i * 45)
+  })
+}
+function toast(text) {
+  const el = document.getElementById('toast'); el.textContent = text; el.classList.add('on')
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200)
+}
+
+function act(id, which) {
+  const w = S.waiting.find((x) => x.id === id); if (!w) return
+  const word = { approval: ['אושר', 'נדחה'], message: ['נפתח', 'נשלחה'], reminder: ['בוצע', 'עוד 10 דק׳'], task: ['נקרא', 'נקרא'] }[w.kind][which === 'primary' ? 0 : 1]
+  const say = { approval: ['אישרת. בינה מצלמת את המסך.', 'סירבת. היא לא תצלם.'], message: ['נפתח WhatsApp עם הטקסט.', 'סומנה כנשלחה.'],
+    reminder: ['סומנה כבוצעה.', 'תחזור בעוד 10 דקות.'], task: ['נפתח הסיכום.', 'סומן כנקרא.'] }[w.kind][which === 'primary' ? 0 : 1]
+  S.open = null; S.settled[id] = word; render()
+  document.querySelectorAll(`[data-st="${id}"]`).forEach((el) => flipTo(el, word, 'done'))
+  toast(say)
+  setTimeout(() => { S.waiting = S.waiting.filter((x) => x.id !== id); delete S.settled[id]; render() }, 1500)
+}
+
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('button'); if (!el) return
+  const d = el.dataset
+  if (d.close !== undefined) { delete app.dataset.panel; return }
+  if (d.panel) { app.dataset.panel = d.panel; return }
+  if (d.open) { S.open = S.open === d.open ? null : d.open; const p = app.dataset.panel; render(); if (p) app.dataset.panel = p; return }
+  if (d.act) { const p = app.dataset.panel; act(d.id, d.act); if (p) app.dataset.panel = p; return }
+  if (d.filter) { S.filter = d.filter; render(); app.dataset.panel = 'board'; return }
+  if (d.game !== undefined) { S.game = !S.game; render(); app.dataset.panel = 'status'; flipTo(app.querySelector('.status'), status().word, S.game ? 'off' : ''); toast(S.game ? 'מצב משחק פעיל. המודל ירד מהכרטיס.' : 'בינה חוזרת. טוענת את smart.'); return }
+  if (d.state) { S.state = d.state; S.game = false; render(); app.dataset.panel = 'status'; flipTo(app.querySelector('.status'), status().word, S.state === 'ready' ? '' : 'signal'); return }
+  if (d.parse !== undefined) { S.parsed = true; render(); app.dataset.panel = 'new'; return }
+  if (d.unparse !== undefined) { S.parsed = false; render(); app.dataset.panel = 'new'; return }
+  if (d.confirm !== undefined) { S.schedule.splice(4, 0, { id: 'n1', kind: 'message', title: 'בוקר טוב לדנה', to: 'דנה', day: 'מחר', when: '07:30', repeat: 'כל יום' }); S.parsed = false; render(); app.dataset.panel = 'board'; toast('נקבע · מחר 07:30'); return }
+  if (d.chip !== undefined) { document.getElementById('sentence').value = el.textContent; return }
+  if (d.laptop) { delete app.dataset.panel; toast({ cam: 'השידור החי מבקש את הקוד שלך.', shot: 'בינה תבקש אישור לפני הצילום.', file: 'איזה קובץ? כתבו שם או תיקייה.', cmd: 'איזו פקודה להריץ?' }[d.laptop]) }
+})
+app.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const text = e.target.querySelector('textarea').value.trim(); if (!text) return
+  S.messages.push({ who: 'me', text }); S.state = 'thinking'; render(); flipTo(app.querySelector('.status'), status().word, 'signal')
+  setTimeout(() => { S.messages.push({ who: 'bina', text: DEMO.reply }); S.state = 'ready'; render() }, 1400)
+})
+app.addEventListener('keydown', (e) => { if (e.key === 'Escape') delete app.dataset.panel })
+render()
+mountFrame()
+// the board settles in when the app opens
+setTimeout(() => app.querySelectorAll('.app > .board .st').forEach((el) => { const f = el.querySelector('.flap'); if (f) flipTo(el, f.getAttribute('aria-label'), f.className.replace('flap', '').trim()) }), 250)
+</script>
+</body>
+</html>

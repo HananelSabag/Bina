@@ -270,3 +270,20 @@
 .inbox-allow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; font-size: 13px; }
 .inbox-details { margin: 6px 0; }
 .inbox-details > summary { cursor: pointer; color: var(--text-2); font-size: 13px; padding-block: 5px; }
+
+/* ---------- 30.11 design pass: the control room under the same sky, one ink, the rosette ---------- */
+.control { background: var(--sky-bg); }
+.ctl-hero { --ctl-state: var(--note); min-height: 0; padding: 22px; border: 0; border-radius: var(--r); background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--rule) inset; }
+.ctl-hero.state-active, .ctl-hero.state-waiting, .ctl-hero.state-paused, .ctl-hero.state-offline { --ctl-state: var(--note); }
+.ctl-hero.state-error { --ctl-state: var(--error); }
+.ctl-hero-art { position: static; inset: auto; width: auto; height: auto; color: var(--note); margin-block-end: 8px; }
+.ctl-hero-art::after { display: none; }
+.ctl-hero-content { width: auto; }
+.ctl-hero h2, .ctl-brand h1, .ctl-section-title { font: 800 24px/1.2 var(--font-ui); color: var(--ink); letter-spacing: -.01em; }
+.ctl-hero p { color: var(--ink-2); }
+.ctl-hero-actions .btn { background: none; color: var(--ink); border-color: var(--rule); }
+.ctl-hero-actions .btn.primary { background: var(--note); color: var(--note-fg); border-color: transparent; }
+.ctl-brand .rosette { color: var(--note); }
+.ctl-overview-facts { border: 0; border-block: 1px solid var(--rule); border-radius: 0; background: none; }
+.ctl-card { border-radius: var(--r); }
+.ctl-hero-art .rosette, .ctl-brand .rosette { color: var(--note); }
