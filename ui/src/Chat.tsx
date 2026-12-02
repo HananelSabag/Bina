@@ -14,7 +14,7 @@ import { useCompactView } from './compact'
 import { type SendResult, useBina } from './context'
 import type { Draft } from './state'
 import { scheduledTaskTitle, type TaskBrief, taskDisplayText, taskPrompt, repeatName } from './taskChat'
-import { displayModel, textDir } from './text'
+import { copyText, displayModel, textDir } from './text'
 import {
   IconAlert, IconBell, IconBrain, IconCalendar, IconCamera, IconCheck, IconChevron, IconCopy, IconDownload, IconFile, IconFolder, IconGame,
   IconClip, IconGlobe, IconHeart, IconImage, IconSpeaker, IconList, IconMic, IconNote, IconPlay, IconSend, IconShield, IconSpark, IconStop, IconTerminal, IconX,
@@ -93,6 +93,7 @@ export function ModelChoices({ onPick }: { onPick?: () => void }) {
   const descr: Record<string, string> = {
     smart: 'Qwen3.6 35B MoE · smart, ~18 tok/s', fast: 'Qwen3.5 4B · fast, ~77 tok/s',
     gemma: 'Gemma 4 E4B · פנינה: עברית טובה, קלילה',
+    'gemma-26b': 'Gemma 4 26B MoE · ~18 tok/s', 'dicta-12b': 'DictaLM 3.0 12B · אומן לעברית, איטי: ~4 tok/s',
     'fast-tuned': 'fast + LoRA שלמד מ-smart · ניסוי',
   }
   return (
@@ -186,18 +187,6 @@ function Reasoning({ text, live, seconds, compact }: { text: string; live?: bool
 }
 
 /** Clipboard API needs a secure origin; the phone on the LAN is plain http, so fall back. */
-async function copyText(text: string): Promise<void> {
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text)
-  const t = document.createElement('textarea')
-  t.value = text
-  t.style.position = 'fixed'
-  t.style.opacity = '0'
-  document.body.appendChild(t)
-  t.select()
-  document.execCommand('copy')
-  t.remove()
-}
-
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false)
   return (
@@ -426,7 +415,7 @@ function Attachments({ files }: { files: FileInfo[] }) {
 }
 
 /** A file Bina offered from the computer (share_file): nothing moves until you tap it. */
-function DownloadCard({ f }: { f: FileInfo }) {
+export function DownloadCard({ f }: { f: FileInfo }) {
   const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle')
   const get = async () => {
     setState('busy')

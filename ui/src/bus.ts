@@ -8,8 +8,16 @@ export function taskTarget(kind: TaskTarget['kind'], value: unknown): TaskTarget
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? { kind, id } : null
 }
 
+/** Opening a tool: by name, or with words already in it (a shortcut, an output sent on). `auto` runs it; `push` puts it
+ *  over what's open, and back returns there. */
+export interface ToolOpen { name: string; text?: string; auto?: boolean; push?: boolean; note?: string }
+
 type Events = {
-  'bina:compose': string; 'bina:task-chat': string; 'bina:files': File[]; 'bina:tool': string | { name: string; text?: string; auto?: boolean }
+  'bina:compose': string; 'bina:task-chat': string; 'bina:files': File[]; 'bina:tool': string | ToolOpen
+  'bina:run': string | { id: string; push?: boolean } // open a run (push: over what's open, and back returns to it)
+  'bina:runs': null // everything that ran
+  'bina:settings': string // a page of Settings
+  'bina:plan-new': { kind: 'reminder' | 'task' | 'draft'; text: string } // the form of a new item in the schedule, filled in so far
   'bina:inbox': null; 'bina:live': null; 'bina:tasks': TaskTarget | null; 'bina:calendar-updated': null; 'bina:notification-permission': null
 }
 

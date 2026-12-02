@@ -1,17 +1,20 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { api } from './api'
+import { emit } from './bus'
 import { phoneContactPickerAvailable, pickPhoneContact } from './contactsPicker'
 import type { Contact } from './protocol'
-import { repeatName, type TaskBrief } from './taskChat'
+import { repeatName } from './taskChat'
 import { IconBell, IconBrain, IconMessage } from './icons'
+import { refusalOf } from './runs'
+import { MAY_USE } from './tools'
 
 const types = {
   reminder: { name: 'תזכורת', action: 'לשמור תזכורת' },
   task: { name: 'משימה שבינה תריץ', action: 'לשמור משימה' },
-  draft: { name: 'טיוטת WhatsApp', action: 'לפתוח שיחת משימה' },
+  draft: { name: 'הודעת WhatsApp', action: 'לקבוע את ההודעה' },
 } as const
 
-type Kind = keyof typeof types
+export type Kind = keyof typeof types
 type RepeatKind = '' | 'daily' | 'workdays' | 'weekly' | 'monthly' | 'yearly' | 'days' | 'hours' | 'every-days'
 
 const REPEAT_CHOICES: [RepeatKind, string][] = [
@@ -58,23 +61,23 @@ function nextAt(time: string, dom?: number): string {
 }
 
 interface TaskCreateProps {
+  initial?: { kind: Kind; text: string } // what he already wrote in a tool that had no model to fill it in
   onCancel: () => void
-  onAsk: (prompt: string, brief: TaskBrief) => void
   onSaved: (date: Date) => void
   onBusy: (saving: boolean) => void
   online: boolean
   pending: boolean
 }
 
-export function TaskCreate({ onCancel, onAsk, onSaved, onBusy, online, pending }: TaskCreateProps) {
-  const [kind, setKind] = useState<Kind>('reminder')
+export function TaskCreate({ initial, onCancel, onSaved, onBusy, online, pending }: TaskCreateProps) {
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? 'reminder')
   const [repeat, setRepeat] = useState<RepeatKind>('')
   const [days, setDays] = useState<string[]>(['sun'])
   const [every, setEvery] = useState(2)
   const [between, setBetween] = useState('08:00-22:00')
   const [nag, setNag] = useState(false)
   const [mayUse, setMayUse] = useState<string[]>([])
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initial?.text ?? '')
   const [title, setTitle] = useState('')
   const [when, setWhen] = useState(() => nextAt('08:00'))
   const [contactLoad, setContactLoad] = useState(0)
@@ -134,25 +137,25 @@ export function TaskCreate({ onCancel, onAsk, onSaved, onBusy, online, pending }
       return
     }
 
-    if (kind === 'draft') {
-      const time = `המועד הראשון: ${localStamp(due)}. חזרה: ${ruleWords()}.`
-      const brief: TaskBrief = { intent: 'create', kind: types.draft.name, title: words, at: due.getTime() / 1000, repeat: rule().repeat }
-      if (phoneContact) onAsk(`הכיני טיוטת WhatsApp למספר ${phoneContact.phone} שבחרתי בטלפון. ${time} תוכן הטיוטה: ${words}`,
-        { ...brief, recipient: phoneContact.name })
-      else if (chosen) onAsk(`הכיני טיוטת WhatsApp עבור איש הקשר ${JSON.stringify(chosen.name)}. ${time} תוכן הטיוטה: ${words}`,
-        { ...brief, recipient: chosen.name })
-      return
-    }
-
     locking.current = true
     setError('')
     onBusy(true)
     try {
+      if (kind === 'draft') {
+        // his own choices, straight to the tool: no conversation, no model (2.12). The number is his contact's, or the
+        // one he picked on the phone, which goes along in his words (the core takes a number from nowhere else).
+        const to = phoneContact?.phone ?? chosen?.phone ?? ''
+        const run = await api.startRun('schedule_message', { args: { to, idea: words, when: localStamp(due), ...rule() },
+          text: `הודעה ל${phoneContact ? `${phoneContact.name} ${phoneContact.phone}` : chosen?.name}: ${words}` })
+        onSaved(due)
+        emit('bina:run', run.id)
+        return
+      }
       if (kind === 'reminder') await api.addReminder({ text: words, when: localStamp(due), ...rule(), until_done: nag ? 15 : 0 })
       else await api.control.addTask({ title: title.trim(), instructions: words, when: localStamp(due), ...rule(), may_use: mayUse })
       onSaved(due)
     } catch (err) {
-      setError(err instanceof Error && err.message ? `לא נשמר: ${err.message}` : 'לא נשמר. אפשר לנסות שוב.')
+      setError(`לא נשמר. ${refusalOf(err).message}`)
     } finally {
       locking.current = false
       onBusy(false)
@@ -200,6 +203,8 @@ export function TaskCreate({ onCancel, onAsk, onSaved, onBusy, online, pending }
         }}>חיפוש באנשי הקשר בטלפון</button>
         {phoneContact && <p className="task-muted">נבחר: {phoneContact.name} <bdi>{phoneContact.phone}</bdi></p>}
       </div>}
+      {kind === 'draft' && contacts?.length === 0 && !phoneContact && <p className="task-muted">אין עוד אנשי קשר בבינה.{' '}
+        <button type="button" className="tool-link" onClick={() => emit('bina:settings', 'contacts')}>להוסיף בהגדרות</button></p>}
       {kind === 'draft' && contacts === null && <button className="task-button task-create-retry" type="button" onClick={() => {
         setContacts(undefined)
         setContactLoad((value) => value + 1)
@@ -249,6 +254,14 @@ export function TaskCreate({ onCancel, onAsk, onSaved, onBusy, online, pending }
         <input type="checkbox" checked={nag} disabled={pending} onChange={(e) => setNag(e.target.checked)} />
         <span><b>עד שאסמן ״בוצע״</b><span className="task-muted">תחזור כל 15 דקות (עד 6 פעמים) עד שתלחץ בוצע</span></span>
       </label>}
+      {kind === 'task' && <fieldset className="task-create-timing may-use">
+        <legend>מותר לה בלי לשאול</legend>
+        {MAY_USE.map(([name, label]) => <label key={name} className="nag-toggle">
+          <input type="checkbox" checked={mayUse.includes(name)} disabled={pending}
+            onChange={(e) => setMayUse((m) => e.target.checked ? [...m, name] : m.filter((x) => x !== name))} />
+          <span><b>{label}</b></span>
+        </label>)}
+      </fieldset>}
       {kind === 'draft' && <p className="task-muted">בינה תכין טיוטה במועד שבחרת. השליחה ב־WhatsApp נשארת בידיך.</p>}
       {!online && <p className="task-muted">צריך חיבור לבינה כדי להמשיך.</p>}
       {error && <p role="alert" className="task-error">{error}</p>}

@@ -67,7 +67,7 @@ def _clean(html: str) -> str:
     if m := FENCE.match(html):  # the code as a Markdown block, fences and all
         html = m.group(1)
     if "<" not in html or not re.search(r"<(html|body|div|canvas|svg|script|style|table|main|section|h\d|p|button|input)\b", html, re.IGNORECASE):
-        raise ToolError("that isn't an HTML page: send the whole document in html")
+        raise ToolError("that isn't an HTML page: send the whole document in html", "המודל לא כתב דף תקין. אפשר לנסות שוב, או לתאר אחרת.", "retry")
     return html.strip()
 
 
@@ -80,7 +80,7 @@ async def make_page(a: MakePage, ctx: Context) -> Result:
     from bina.tools.files import public_file
 
     if not ctx.inbox:
-        raise ToolError("there's no inbox folder to save the page in")
+        raise ToolError("there's no inbox folder to save the page in", "אין תיקייה לשמור בה (inbox ב-bina.toml).")
     html = seal(_clean(a.html))
     folder = ctx.inbox / datetime.now().strftime("%Y-%m")
     folder.mkdir(parents=True, exist_ok=True)

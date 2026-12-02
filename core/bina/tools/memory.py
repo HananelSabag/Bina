@@ -24,6 +24,11 @@ def _date(ts: float) -> str:
     return datetime.fromtimestamp(ts).strftime("%Y-%m-%d")
 
 
+def memory_item(m: dict) -> dict:
+    """A memory as the app shows it."""
+    return {"id": m["id"], "text": m["text"], "at": m["updated_at"]}
+
+
 class Remember(BaseModel):
     text: str = Field(min_length=2, max_length=1000,
                       description="One fact about the user, in their language, that makes sense on its own later "
@@ -32,7 +37,7 @@ class Remember(BaseModel):
 
 async def remember(a: Remember, ctx: Context) -> Result:
     m = ctx.store.add_memory(a.text.strip(), ctx.conversation_id)
-    return Result(f"Saved to memory as #{m['id']}.", f"נשמר בזיכרון #{m['id']}")
+    return Result(f"Saved to memory as #{m['id']}.", f"נשמר בזיכרון #{m['id']}", data={"kind": "memory", "item": memory_item(m)})
 
 
 class Recall(BaseModel):
@@ -53,9 +58,11 @@ async def recall(a: Recall, ctx: Context) -> Result:
             if int(ref) not in have and (m := ctx.store.get_memory(int(ref))):
                 found.append(m)
     if not found:
-        return Result("Nothing in memory about that." if a.query.strip() else "The memory bank is empty.", "לא נמצא בזיכרון")
+        return Result("Nothing in memory about that." if a.query.strip() else "The memory bank is empty.", "לא נמצא בזיכרון",
+                      data={"kind": "memories", "items": []})
     return Result("\n".join(f"#{m['id']} ({_date(m['updated_at'])}) {m['text']}" for m in found),
-                  f"נמצאו {len(found)} בזיכרון" if len(found) > 1 else "נמצא דבר אחד בזיכרון")
+                  f"נמצאו {len(found)} בזיכרון" if len(found) > 1 else "נמצא דבר אחד בזיכרון",
+                  data={"kind": "memories", "items": [memory_item(m) for m in found]})
 
 
 class Forget(BaseModel):

@@ -5,8 +5,10 @@ import { listen, type TaskTarget } from './bus'
 import { isDedicatedTaskChat, type TaskBrief, repeatName } from './taskChat'
 import { useBina } from './context'
 import { IconBell, IconBrain, IconCalendar, IconChevron, IconMessage, IconPlus, IconSpark } from './icons'
-import type { CalendarDay, ControlTask, Reminder } from './protocol'
-import { TaskCreate } from './TaskCreate'
+import type { BinaInbox, CalendarDay, ControlTask, Reminder } from './protocol'
+import { refusalOf } from './runs'
+import { type Kind, TaskCreate } from './TaskCreate'
+import { MAY_USE } from './tools'
 import './tasks.css'
 
 const timeFormat = new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -104,6 +106,9 @@ function EditTask({ reminder, close, saved }: { reminder: Reminder; close: () =>
   </form>
 }
 
+/** A new item, opened with what he already wrote (a tool with no model to fill it in). */
+export interface PlanNew { kind: Kind; text: string; key: number }
+
 interface TaskRowProps {
   reminder: Reminder
   task?: ControlTask
@@ -115,11 +120,14 @@ interface TaskRowProps {
   dismiss: () => void
   cancelled: (id: number) => void
   online: boolean
+  allowed?: string[] // a task's standing permissions (undefined: not a task, or not loaded)
+  onAllowed: (id: number, allowed: string[]) => void
+  onRun: (id: number) => void
   withDate?: boolean
   overdue?: boolean
 }
 
-function TaskRow({ reminder: r, task, editing, startEdit, stopEdit, saved, ask, dismiss, cancelled, online, withDate, overdue }: TaskRowProps) {
+function TaskRow({ reminder: r, task, editing, startEdit, stopEdit, saved, ask, dismiss, cancelled, online, allowed, onAllowed, onRun, withDate, overdue }: TaskRowProps) {
   const [cancelState, setCancelState] = useState<'hidden' | 'asking' | 'saving' | 'failed'>('hidden')
   const kind = kindOf(r)
   const { icon: Icon, label } = kinds[kind]
@@ -162,7 +170,14 @@ function TaskRow({ reminder: r, task, editing, startEdit, stopEdit, saved, ask, 
         {runNames[runStatus]}{task?.last_error ? ` · ${task.last_error}` : ''}
       </p>}
       {!!r.alarm && r.state === 'pending' && <p className="task-muted">אם השעון כבר נקבע בטלפון, אפשר לשנות אותו באפליקציית השעון.</p>}
+      {kind === 'automation' && r.state === 'pending' && !editing && allowed && <div className="task-allowed" role="group" aria-label="מותר לה בלי לשאול"><span className="task-muted">מותר לה בלי לשאול:</span>
+          {MAY_USE.map(([name, words]) => <button key={name} type="button" className="day-pick wide" aria-pressed={allowed.includes(name)} disabled={!online}
+            onClick={() => onAllowed(r.id, allowed.includes(name) ? allowed.filter((x) => x !== name) : [...allowed, name])}>{words}</button>)}
+        </div>}
       {editing ? <EditTask reminder={r} close={stopEdit} saved={saved} /> : <div className="task-row-actions">
+        {kind === 'automation' && r.state === 'pending' && <button className="task-button task-primary" type="button"
+          disabled={!online || runStatus === 'queued' || runStatus === 'running'} onClick={() => onRun(r.id)}>
+          {runStatus === 'running' ? 'רצה עכשיו' : runStatus === 'queued' ? 'מחכה להרצה' : 'להריץ עכשיו'}</button>}
         {editable && <>
           <button className="task-button" type="button" onClick={startEdit} aria-label={`עריכת ${r.text}`}>עריכה</button>
           <button className="task-button" type="button" onClick={() => ask(
@@ -198,6 +213,7 @@ function TaskRow({ reminder: r, task, editing, startEdit, stopEdit, saved, ask, 
 interface Schedule {
   reminders: Reminder[]
   runs: ControlTask[]
+  box: BinaInbox | null
 }
 
 function CalendarToday({ snapshot, day }: { snapshot?: CalendarDay | null; day: string }) {
@@ -239,8 +255,9 @@ const passes = (f: Filter, r: Reminder) => f === 'all' || (f === 'reminder' ? ![
 
 /** The schedule (לו״ז, 28.11): everything time-based in one list by day, filtered by kind. What already went off
  *  waits in "מחכה לך" on the home screen, so it isn't repeated here. */
-export function Tasks({ onClose, onAsk, target }: {
+export function Tasks({ onClose, onAsk, target, create }: {
   onClose: () => void; onAsk: (prompt: string, existingId?: string, brief?: TaskBrief) => void; target?: TaskTarget | null
+  create?: PlanNew | null
 }) {
   const { state, dismissReminder } = useBina()
   const [schedule, setSchedule] = useState<Schedule | null>(null)
@@ -249,7 +266,10 @@ export function Tasks({ onClose, onAsk, target }: {
   const [editId, setEditId] = useState<number | null>(null)
   const [notice, setNotice] = useState('')
   const [now, setNow] = useState(() => new Date())
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState(!!create)
+  const [asked, setAsked] = useState(create)
+  const [prefill, setPrefill] = useState(create ?? null) // what came from a tool, in the form that's open
+  if (create && create !== asked) { setAsked(create); setPrefill(create); setCreating(true) }
   const [savingNew, setSavingNew] = useState(false)
   // a target from a notification always lands on the full list (the filter belongs to the target it was set under)
   const [chosen, setChosen] = useState<{ target: typeof target; filter: Filter }>({ target, filter: 'all' })
@@ -277,9 +297,9 @@ export function Tasks({ onClose, onAsk, target }: {
       if (active() && id === request.current) setCalendar((current) => current?.day === day ? current : { day, snapshot: null })
     })
     try {
-      const [reminders, runs] = await Promise.all([api.reminders(), api.control.tasks().catch(() => [])])
+      const [reminders, runs, box] = await Promise.all([api.reminders(), api.control.tasks().catch(() => []), api.inbox().catch(() => null)])
       if (!active() || id !== request.current) return
-      setSchedule({ reminders, runs })
+      setSchedule({ reminders, runs, box })
       setError(false)
     } catch {
       if (active() && id === request.current) setError(true)
@@ -334,6 +354,17 @@ export function Tasks({ onClose, onAsk, target }: {
     void refresh()
   }
 
+  function setAllowed(id: number, allowed: string[]) {
+    api.setAllowed(id, allowed).then((box) => setSchedule((current) => current && { ...current, box }),
+      (e: unknown) => setNotice(refusalOf(e).message))
+  }
+
+  function runNow(id: number) {
+    if (state.model?.game_mode) { setNotice('מצב משחק: המודל ירד מהכרטיס, אז המשימה לא יכולה לרוץ עכשיו.'); return }
+    api.control.runTask(id).then(() => { setNotice('המשימה התחילה. התוצאה תופיע כאן וב״מחכה לך״.'); void refresh() },
+      (e: unknown) => setNotice(refusalOf(e).message))
+  }
+
   function saved(r: Reminder) {
     setEditId(null)
     setNotice('השינוי נשמר.')
@@ -373,6 +404,9 @@ export function Tasks({ onClose, onAsk, target }: {
   const active = showRuns ? runs.filter((r) => r.status === 'queued' || r.status === 'running') : []
   const completed = showRuns ? runs.filter((r) => (r.run_id != null || r.pending === false) && r.status && r.status !== 'queued' && r.status !== 'running')
     .sort((a, b) => (b.last_run ?? b.due_at) - (a.last_run ?? a.due_at)) : []
+  // what she sent and wrote this month, apart from what's listed above
+  const listed = new Set(completed.map((r) => `task-run-${r.run_id}`))
+  const past = (schedule?.box?.sent ?? []).filter((x) => !listed.has(x.key) && (x.kind === 'message' ? filter === 'all' || filter === 'draft' : showRuns))
   const todayTasks = groups.get(today) ?? []
   const upcoming = [...groups.entries()].filter(([date]) => date !== today)
   const nothing = !error && !waiting.length && !active.length && !todayTasks.length && !upcoming.length && !later.length
@@ -385,6 +419,7 @@ export function Tasks({ onClose, onAsk, target }: {
     task={byId.get(r.id)} editing={editId === r.id} startEdit={() => { setNotice(''); setEditId(r.id) }}
     stopEdit={() => setEditId(null)} saved={saved} ask={(text, brief) => onAsk(text, dedicatedThread(r.conversation_id), brief)}
     dismiss={() => dismissReminder(r.id)}
+    allowed={schedule?.box?.planned.find((p) => p.id === r.id && p.kind === 'task')?.allowed} onAllowed={setAllowed} onRun={runNow}
     cancelled={cancelled} online={online} withDate={withDate} overdue={overdue} />
   const runRow = (r: ControlTask) => {
     const runHead = <>
@@ -428,11 +463,12 @@ export function Tasks({ onClose, onAsk, target }: {
         </div>
         <button ref={createButton} className="task-button task-primary" type="button" onClick={() => {
           setNotice('')
+          setPrefill(null) // a plain new one
           setCreating(true)
         }}><IconPlus width={19} height={19} aria-hidden="true" /> חדש</button>
       </div>}
-      {creating ? <TaskCreate online={online} pending={savingNew} onBusy={setSavingNew} onCancel={closeCreate} onSaved={created}
-        onAsk={(prompt, brief) => { setCreating(false); onAsk(prompt, undefined, brief) }} /> : <>
+      {creating ? <TaskCreate key={prefill?.key ?? 0} initial={prefill ?? undefined} online={online} pending={savingNew} onBusy={setSavingNew}
+        onCancel={closeCreate} onSaved={created} /> : <>
       <nav className="task-view-nav" aria-label="סינון לפי סוג">
         {FILTERS.map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} aria-controls="tasks-view"
           onClick={() => setFilter(id)}>{label}</button>)}
@@ -478,6 +514,29 @@ export function Tasks({ onClose, onAsk, target }: {
           {!!completed.length && <details className="tasks-fold">
             <summary>תוצאות אחרונות<IconChevron width={18} height={18} aria-hidden="true" /></summary>
             <div className="task-list">{completed.filter((r, i) => i < 12 || (target?.kind === 'run' && r.run_id === target.id)).map(runRow)}</div>
+          </details>}
+          {!!past.length && <details className="tasks-fold">
+            <summary>מהחודש האחרון ({past.length})<IconChevron width={18} height={18} aria-hidden="true" /></summary>
+            <div className="task-list">{past.map((x) => {
+              const Icon = x.kind === 'message' ? IconMessage : IconBrain
+              return <details className="task-entry" key={x.key}>
+                <summary className="task-entry-head">
+                  <span className="task-entry-icon" aria-hidden="true"><Icon width={19} height={19} /></span>
+                  <span className="task-entry-main"><span className="task-title" dir="auto">{x.title}</span>
+                    <span className="task-entry-label" dir="auto">{x.body.slice(0, 60)}</span></span>
+                  <span className="task-entry-when"><span>{dateFormat.format(new Date(x.at * 1000))}</span><time>{timeFormat.format(new Date(x.at * 1000))}</time></span>
+                  <IconChevron className="task-entry-chevron" width={16} height={16} aria-hidden="true" />
+                </summary>
+                <div className="task-entry-detail">
+                  <p className="task-detail-text" dir="auto">{x.body}</p>
+                  <div className="task-row-actions">
+                    {x.wa && <button className="task-button" type="button" onClick={() => api.openOutside(x.wa!)}>לפתוח שוב ב-WhatsApp</button>}
+                    {x.kind === 'task' && dedicatedThread(x.conversation_id) && <button className="task-button" type="button"
+                      onClick={() => onAsk('', dedicatedThread(x.conversation_id))}>לפתוח שיחת משימה</button>}
+                  </div>
+                </div>
+              </details>
+            })}</div>
           </details>}
         </>}
       </div>

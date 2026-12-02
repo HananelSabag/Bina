@@ -155,17 +155,19 @@ def _search(a: SearchFiles, roots: tuple[Path, ...], ctx: Context,
 
 async def search_files(a: SearchFiles, ctx: Context) -> Result:
     if not ctx.file_roots:
-        raise ToolError("no folders are allowed for file search (bina.toml, [tools] file_roots)")
+        raise ToolError("no folders are allowed for file search (bina.toml, [tools] file_roots)",
+                        "אין תיקיות שמותר לחפש בהן. מגדירים אותן ב-bina.toml, תחת file_roots.")
     if not (a.query.strip() or a.contains.strip() or a.folder.strip() or a.kind != "any"):
-        raise ToolError("say what to look for: words in the name, a kind, a folder, or text inside")
+        raise ToolError("say what to look for: words in the name, a kind, a folder, or text inside", "צריך לכתוב מה לחפש.")
     roots = ctx.file_roots
     if a.folder.strip():
         try:
             real = Path(a.folder).expanduser().resolve(strict=True)
         except (OSError, RuntimeError):
-            raise ToolError(f"there is no folder {a.folder}") from None
+            raise ToolError(f"there is no folder {a.folder}", "התיקייה הזאת כבר לא קיימת.") from None
         if not real.is_dir() or (reason := allowed(real / "x", ctx)):
-            raise ToolError(f"can't search in {a.folder}: " + (reason or "it's not a folder"))
+            raise ToolError(f"can't search in {a.folder}: " + (reason or "it's not a folder"),
+                            "אי אפשר לחפש בתיקייה הזאת: היא מחוץ למה שהרשית.")
         roots = (real,)
     hits, total, partial = await asyncio.to_thread(_search, a, roots, ctx)
     some = ""
@@ -176,12 +178,16 @@ async def search_files(a: SearchFiles, ctx: Context) -> Result:
                                 f"containing {a.contains!r}" if a.contains.strip() else "") if x)
     note = " (the search stopped early: many files; add words, a kind or a folder)" if partial else ""
     if not hits:
-        return Result(f"Nothing matching {what}{note}. Searched: {', '.join(map(str, roots))}.", "לא נמצא")
+        return Result(f"Nothing matching {what}{note}. Searched: {', '.join(map(str, roots))}.", "לא נמצא",
+                      data={"kind": "files", "items": [], "total": 0, "partial": partial, "some": False})
     lines = [f"{p}{chr(92) if size < 0 else ''}  ({'folder' if size < 0 else human_size(size)}, "
              f"{datetime.fromtimestamp(m):%Y-%m-%d})" for _, m, p, size in hits]
     if total > len(hits):
         lines.append(f"(and {total - len(hits)} more{'+' if partial else ''}; narrow it down to see others)")
-    return Result(some + "\n".join(lines) + note, f"נמצאו {total}{'+' if partial else ''}" if total > 1 else "נמצא אחד")
+    items = [{"path": str(p), "name": p.name, "folder": str(p.parent), "is_dir": size < 0, "size": max(size, 0),
+              "at": m, "image": p.suffix.casefold() in IMAGES} for _, m, p, size in hits]
+    return Result(some + "\n".join(lines) + note, f"נמצאו {total}{'+' if partial else ''}" if total > 1 else "נמצא אחד",
+                  data={"kind": "files", "items": items, "total": total, "partial": partial, "some": bool(some)})
 
 
 class ReadFile(BaseModel):
@@ -201,15 +207,15 @@ def resolve_allowed(path: str, ctx: Context, verb: str = "read") -> Path:
     """The real path behind `path` (links resolved), if the model may touch it; else ToolError."""
     given = Path(path).expanduser()
     if not given.is_absolute():
-        raise ToolError("give the full path, as search_files returned it")
+        raise ToolError("give the full path, as search_files returned it", "צריך נתיב מלא של קובץ.")
     try:
         real = given.resolve(strict=True)
     except (OSError, RuntimeError):
-        raise ToolError(f"there is no file {path}") from None
+        raise ToolError(f"there is no file {path}", "הקובץ כבר לא נמצא שם. אולי הוא הועבר או נמחק.") from None
     if reason := allowed(real, ctx):
-        raise ToolError(f"can't {verb} {path}: {reason}")
+        raise ToolError(f"can't {verb} {path}: {reason}", "הקובץ הזה מחוץ למה שהרשית לבינה לראות.")
     if not real.is_file():
-        raise ToolError(f"{path} is a folder, not a file")
+        raise ToolError(f"{path} is a folder, not a file", "זו תיקייה, לא קובץ.")
     return real
 
 
@@ -223,7 +229,8 @@ def _pdf_text(path: Path) -> str:
     pages = [(p.extract_text() or "").strip() for p in reader.pages[:60]]
     text = "\n\n".join(f"[page {i}]\n{t}" for i, t in enumerate(pages, 1) if t)
     if not text:
-        raise ToolError(f"{path.name} has no text layer (probably a scan): there's no text to read in it")
+        raise ToolError(f"{path.name} has no text layer (probably a scan): there's no text to read in it",
+                        "ב-PDF הזה אין טקסט (כנראה סריקה). אפשר להוריד אותו ולפתוח.")
     return text
 
 
@@ -236,7 +243,7 @@ def _docx_text(path: Path) -> str:
         with zipfile.ZipFile(path) as z:
             xml = z.read("word/document.xml").decode("utf-8", errors="replace")
     except (zipfile.BadZipFile, KeyError):
-        raise ToolError(f"{path.name} isn't a readable Word file") from None
+        raise ToolError(f"{path.name} isn't a readable Word file", "קובץ ה-Word הזה לא נפתח.") from None
     xml = re.sub(r"</w:p>", "\n", xml)
     xml = re.sub(r"<w:tab/>", "\t", xml)
     return html.unescape(re.sub(r"<[^>]+>", "", xml)).strip()
@@ -254,12 +261,13 @@ def _read(path: str, ctx: Context) -> tuple[Path, str, int]:
             with real.open("rb") as f:
                 data = f.read(READ_LIMIT)
             if b"\x00" in data[:8192] and not data.startswith((b"\xff\xfe", b"\xfe\xff")):
-                raise ToolError(f"{real.name} isn't a text, PDF or Word file, so Bina can't read it")
+                raise ToolError(f"{real.name} isn't a text, PDF or Word file, so Bina can't read it",
+                                "זה לא קובץ טקסט, PDF או Word, אז אי אפשר לקרוא אותו כאן. אפשר להוריד אותו.")
             text = _decode(data)
     except ToolError:
         raise
     except Exception as e:  # a broken or encrypted PDF, etc.
-        raise ToolError(f"couldn't read {real.name} ({type(e).__name__})") from None
+        raise ToolError(f"couldn't read {real.name} ({type(e).__name__})", "הקובץ לא נפתח (אולי הוא פגום או מוצפן).") from None
     return real, text, len(text)
 
 
@@ -276,7 +284,8 @@ async def read_file(a: ReadFile, ctx: Context) -> Result:
     real, text, total = await asyncio.to_thread(_read, a.path, ctx)
     shown = text[:TEXT_LIMIT]
     more = f"\n(Showing the first {TEXT_LIMIT:,} of {total:,} characters.)" if total > TEXT_LIMIT else ""
-    return Result(shown + more, f"קראה את {real.name}", untrusted=f"file {real}")
+    return Result(shown + more, f"קראה את {real.name}", untrusted=f"file {real}",
+                  data={"kind": "text", "title": real.name, "path": str(real), "text": shown, "total": total})
 
 
 class ShareFile(BaseModel):

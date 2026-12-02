@@ -50,6 +50,29 @@ prompt = "lean"
 think = true
 sampling = { temperature = 0.3, top_p = 0.95, top_k = 64 }
 
+# Two stronger candidates to compare with smart (2.12). Options in the picker; smart stays the default.
+# Gemma 4 26B A4B: the same shape as smart (MoE, 128 experts, 8 active, 30 layers), all experts in RAM.
+# Estimated on the card with 30 layers of experts in RAM: 3.9GB (28 layers: 4.9GB, too much with other apps open).
+[models.gemma-26b]
+nickname = "Gemma 26B"
+file = "models/Gemma-4-26B-A4B/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf"
+port = 8086
+ctx = 32768
+gpu_layers = 99
+n_cpu_moe = 30
+extra_args = ["-np", "1"]
+sampling = { temperature = 0.3, top_p = 0.95, top_k = 64 }
+
+# DictaLM 3.0 Nemotron 12B: trained for Hebrew by Dicta. Dense and 7GB, so it doesn't fit the card whole:
+# llama.cpp puts as many layers as fit there, and leaves 1GB free.
+[models.dicta-12b]
+nickname = "Dicta 12B"
+file = "models/DictaLM-3.0-Nemotron-12B/DictaLM-3.0-Nemotron-12B-Instruct-Q4_K_M.gguf"
+port = 8087
+ctx = 32768
+extra_args = ["-np", "1", "--fit", "on", "--fit-target", "1024"]
+sampling = { temperature = 0.3, top_p = 0.95, top_k = 20 }
+
 # Stage 5 (21.11): fast with a LoRA trained on smart's work. It lost to plain fast on the evals
 # (tools 65/96 against 73/96: the data taught run_command 28 times and add_note never), so it's off.
 # Turn it back on to compare a better-balanced run (lab/05-distill/README.md):

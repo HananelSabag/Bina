@@ -71,15 +71,17 @@ def public_address(url: str) -> str:
     """The URL, if it points at the public internet; else ToolError."""
     u = urlparse(url)
     if u.scheme not in ("http", "https") or not u.hostname:
-        raise ToolError("only http and https addresses")
+        raise ToolError("only http and https addresses", "צריך כתובת של אתר, שמתחילה ב-https://")
     try:
         infos = socket.getaddrinfo(u.hostname, u.port or (443 if u.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
     except socket.gaierror:
-        raise ToolError(f"{u.hostname} doesn't exist (or there's no internet)") from None
+        raise ToolError(f"{u.hostname} doesn't exist (or there's no internet)",
+                        "הכתובת לא נמצאה (או שאין אינטרנט במחשב).") from None
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
         if not ip.is_global:
-            raise ToolError(f"{u.hostname} is inside the home network or this computer; Bina only reads public pages")
+            raise ToolError(f"{u.hostname} is inside the home network or this computer; Bina only reads public pages",
+                            "הכתובת הזאת בתוך הבית או במחשב עצמו. בינה קוראת רק דפים מהאינטרנט.")
     return url
 
 
@@ -140,7 +142,8 @@ async def web_search(a: WebSearch, ctx: Context) -> Result:
     news, wiki = await asyncio.gather(_news(query), _wikipedia(query))
     wiki = wiki[:3]
     if not news and not wiki:
-        return Result(f"No news and no Wikipedia article for {query!r}.", "לא נמצאו תוצאות", untrusted=f"web search {query!r}")
+        return Result(f"No news and no Wikipedia article for {query!r}.", "לא נמצאו תוצאות", untrusted=f"web search {query!r}",
+                      data={"kind": "search", "news": [], "wiki": []})
 
     def listed(rows: list[dict], first: int) -> str:
         return "\n\n".join(f"{i}. {r['title']}\n{r['url']}\n{r['snippet']}" for i, r in enumerate(rows, first))
@@ -154,7 +157,8 @@ async def web_search(a: WebSearch, ctx: Context) -> Result:
                   "automated searching). Use fetch_page to read a result. For the weather use the weather tool; for a "
                   "place's prices or opening hours, read its own site if you know the address.",
                   "נמצאו " + " ו-".join(x for x in (f"{len(news)} כתבות" if news else "", f"{len(wiki)} ערכים בוויקיפדיה"
-                                                   if wiki else "") if x), untrusted=f"web search {query!r}")
+                                                   if wiki else "") if x), untrusted=f"web search {query!r}",
+                  data={"kind": "search", "news": news, "wiki": wiki})
 
 
 class Weather(BaseModel):
@@ -181,13 +185,15 @@ async def weather(a: Weather, ctx: Context) -> Result:
             if found:
                 break
         if not found:
-            raise ToolError(f"didn't find a place called {place!r}; try the city's name")
+            raise ToolError(f"didn't find a place called {place!r}; try the city's name",
+                            f"לא מצאתי מקום בשם ״{place}״. אפשר לכתוב את שם העיר.")
         r = await client.get("https://api.open-meteo.com/v1/forecast", params={
             "latitude": found["latitude"], "longitude": found["longitude"], "timezone": "auto", "forecast_days": a.days,
             "current": "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m",
             "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code"})
     if r.status_code != 200:
-        raise ToolError(f"the forecast didn't answer (HTTP {r.status_code}); try again in a minute")
+        raise ToolError(f"the forecast didn't answer (HTTP {r.status_code}); try again in a minute",
+                        "שירות מזג האוויר לא ענה. אפשר לנסות שוב עוד דקה.", "retry")
     w = r.json()
     now, daily = w.get("current", {}), w.get("daily", {})
     name = ", ".join(x for x in (found.get("name"), found.get("admin1"), found.get("country")) if x)
@@ -195,12 +201,20 @@ async def weather(a: Weather, ctx: Context) -> Result:
              f"now ({now.get('time', '').replace('T', ' ')}): {now.get('temperature_2m')}°C, feels like "
              f"{now.get('apparent_temperature')}°C, {WMO.get(now.get('weather_code'), '')}, wind "
              f"{now.get('wind_speed_10m')} km/h, humidity {now.get('relative_humidity_2m')}%"]
+    days = []
     for i, day in enumerate(daily.get("time", [])):
         d = datetime.fromisoformat(day)
         rain = daily.get("precipitation_probability_max", [None] * 99)[i]
+        days.append({"date": day, "min": daily["temperature_2m_min"][i], "max": daily["temperature_2m_max"][i],
+                     "text": WMO.get(daily["weather_code"][i], ""), "rain": rain})
         lines.append(f"יום {DAYS_HE[d.weekday()]} {d:%d.%m}: {daily['temperature_2m_min'][i]}–{daily['temperature_2m_max'][i]}°C, "
                      f"{WMO.get(daily['weather_code'][i], '')}, chance of rain {rain if rain is not None else '?'}%")
-    return Result("\n".join(lines), f"מזג האוויר ב{clip(found.get('name') or place, 30)}", untrusted=f"weather {place!r}")
+    data = {"kind": "weather", "place": name, "days": days,
+            "now": {"temp": now.get("temperature_2m"), "feels": now.get("apparent_temperature"),
+                    "humidity": now.get("relative_humidity_2m"), "wind": now.get("wind_speed_10m"),
+                    "text": WMO.get(now.get("weather_code"), ""), "time": now.get("time", "")}}
+    return Result("\n".join(lines), f"מזג האוויר ב{clip(found.get('name') or place, 30)}", untrusted=f"weather {place!r}",
+                  data=data)
 
 
 class FetchPage(BaseModel):
@@ -218,15 +232,19 @@ async def fetch_page(a: FetchPage, ctx: Context) -> Result:
                 stream = r.extensions.get("network_stream")
                 peer = stream.get_extra_info("server_addr") if stream else None
                 if peer and not ipaddress.ip_address(peer[0]).is_global:
-                    raise ToolError("that address led inside the home network or this computer; Bina only reads public pages")
+                    raise ToolError("that address led inside the home network or this computer; Bina only reads public pages",
+                                    "הכתובת הובילה לתוך הבית או למחשב עצמו. בינה קוראת רק דפים מהאינטרנט.")
                 if r.is_redirect and "location" in r.headers:
                     url = urljoin(url, r.headers["location"])
                     continue
                 if r.status_code != 200:
-                    raise ToolError(f"the page answered HTTP {r.status_code}")
+                    raise ToolError(f"the page answered HTTP {r.status_code}",
+                                    "הדף לא קיים." if r.status_code == 404 else
+                                    f"האתר לא נתן לקרוא את הדף (קוד {r.status_code}). אפשר לפתוח אותו בדפדפן.")
                 kind = r.headers.get("content-type", "")
                 if not any(t in kind for t in ("text/", "html", "json", "xml")):
-                    raise ToolError(f"that address is a file ({kind.split(';')[0] or 'unknown type'}), not a page")
+                    raise ToolError(f"that address is a file ({kind.split(';')[0] or 'unknown type'}), not a page",
+                                    "הכתובת הזאת היא קובץ ולא דף. אפשר לפתוח אותה בדפדפן.")
                 raw, size = [], 0
                 async for chunk in r.aiter_bytes():
                     raw.append(chunk)
@@ -236,7 +254,7 @@ async def fetch_page(a: FetchPage, ctx: Context) -> Result:
                 body = decode_page(b"".join(raw), r.charset_encoding)
                 break
         else:
-            raise ToolError("too many redirects")
+            raise ToolError("too many redirects", "האתר מעביר מכתובת לכתובת בלי סוף. אפשר לפתוח אותו בדפדפן.")
     title, text = page_text(body) if "html" in kind else ("", body)
     how = ""
     if "html" in kind and len(text) < JS_ONLY and "<script" in body.lower():  # an app-like page: run its scripts
@@ -248,7 +266,8 @@ async def fetch_page(a: FetchPage, ctx: Context) -> Result:
     more = f"\n(Showing the first {PAGE_LIMIT:,} of {len(text):,} characters.)" if len(text) > PAGE_LIMIT else ""
     host = urlparse(url).hostname or url
     return Result(f"{title}\n{url}\n\n{text[:PAGE_LIMIT]}{more}{how}", f"קראה את {clip(title or host, 50)}",
-                  untrusted=f"page {url}")
+                  untrusted=f"page {url}", data={"kind": "page", "title": title or host, "url": url, "host": host,
+                                                 "text": text[:PAGE_LIMIT], "total": len(text)})
 
 
 TOOLS = [

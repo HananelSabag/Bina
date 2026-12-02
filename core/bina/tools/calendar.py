@@ -70,7 +70,7 @@ def event_line(e: dict) -> str:
 async def my_calendar(a: MyCalendar, ctx: Context) -> Result:
     cached = ctx.store.phone_calendar()
     if not cached:
-        raise ToolError(NOT_CONNECTED)
+        raise ToolError(NOT_CONNECTED, "היומן לא מחובר. מחברים אותו פעם אחת, באפליקציה בטלפון.", "settings/phone")
     try:
         first = date.fromisoformat(a.start.strip()[:10]) if a.start.strip() else ctx.now().date()
     except ValueError:
@@ -92,11 +92,15 @@ async def my_calendar(a: MyCalendar, ctx: Context) -> Result:
     name = cached["calendar"] or "phone"
     name = "Google" if "@" in name else name
     head = f"The user's calendar ({name}), {first:%Y-%m-%d} to {last - timedelta(days=1):%Y-%m-%d}, {when}:"
+    shown = [e for _, e in sorted(events, key=lambda x: x[0])[:80]]
+    data = {"kind": "calendar", "start": first.isoformat(), "days": a.days, "synced_at": cached["synced_at"],
+            "events": [{"title": e.get("title") or "", "start": e["start"], "end": e.get("end") or "",
+                        "all_day": bool(e.get("all_day")), "location": e.get("location") or ""} for e in shown]}
     if not events:
-        return Result(f"{head}\nNothing.", "היומן ריק בימים האלה", untrusted="the user's calendar")
-    lines = [event_line(e) for _, e in sorted(events, key=lambda x: x[0])[:80]]
+        return Result(f"{head}\nNothing.", "היומן ריק בימים האלה", untrusted="the user's calendar", data=data)
+    lines = [event_line(e) for e in shown]
     return Result(head + "\n" + "\n".join(lines), f"{len(events)} ביומן" if len(events) > 1 else "אירוע אחד ביומן",
-                  untrusted="the user's calendar")
+                  untrusted="the user's calendar", data=data)
 
 
 TOOLS = [

@@ -6,6 +6,7 @@
 uv run evals/run.py                                    # הכל: שלושת הסטים, על smart ועל fast, פעמיים כל מקרה
 uv run evals/run.py --models smart --suites tools --reps 1   # בדיקה מהירה אחרי שינוי
 uv run evals/run.py --models smart --only reminder,routine   # רק חלק מהמקרים (נשמר כ-*-subset)
+uv run evals/run.py --models smart --suites tools --think      # עם חשיבה (נשמר כ-*-think)
 uv run evals/tool_calls.py --only reminder --reps 3    # חלק מסט הכלים, על המודל שטעון עכשיו
 uv run evals/memory.py --reps 2                        # הצעות הזיכרון, על המודל שטעון עכשיו
 uv run evals/from_log.py --last 30                     # בקשות אמיתיות מהלוג → טיוטות של מקרים (רק למסך)

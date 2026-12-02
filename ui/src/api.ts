@@ -9,7 +9,7 @@ import { registerPlugin } from '@capacitor/core'
 import type {
   BinaInbox, CalendarDay, CalendarEvent, ClientEvent, Contact, ControlBrain, ControlCall, ControlEmbeddings, ControlEvals, ControlGpu, ControlSecurity, ControlStep, ControlTask, ControlTool, Conversation,
   ConversationSummary, Device, FileInfo, MadeFile, Memory, MemorySuggestion, Note, Pairing, Reminder, SearchResults,
-  ServerEvent, Status, SystemInfo,
+  ServerEvent, Status, SystemInfo, ToolRun,
 } from './protocol'
 
 /** The app's own plugin for opening other apps (OutsidePlugin.java). */
@@ -17,6 +17,8 @@ export const Outside = registerPlugin<{
   whatsapp(o: { url: string }): Promise<void>
   open(o: { url?: string; package?: string }): Promise<void>
   run(o: { action: Record<string, unknown> }): Promise<void>
+  /** Is the phone on a network, and is a VPN (Tailscale) up? (an APK from before 2.12 doesn't have it) */
+  network(): Promise<{ online: boolean; vpn: boolean; wifi: boolean }>
 }>('Outside')
 
 /** True inside the Android app (Capacitor), where the UI is bundled and the core is elsewhere. */
@@ -103,19 +105,52 @@ export interface ToolEntry {
   hint: string
   label: string
   level: 'read' | 'write' | 'external'
+  off?: boolean // switched off in the control room
+  max?: number // how long its text may be (0: no limit of its own)
+  setup?: { say: string; fix: string } | null // can't work yet (the mail isn't connected), and where to set it up
 }
-export interface ToolCard { lines: string[]; code: string | null; danger: string | null; needs_code: boolean }
-export interface ToolPrep { args: Record<string, unknown>; card: ToolCard | null; confirm: boolean }
-export interface ToolOut { text: string; display: string; file: FileInfo | null; untrusted?: boolean }
+
+/** The core said no, in words for the owner (`message`), with where to put it right. */
+export class Refusal extends Error {
+  fix: string
+  detail: string
+  status: number
+  constructor(message: string, fix = '', detail = '', status = 0) {
+    super(message)
+    this.fix = fix
+    this.detail = detail
+    this.status = status
+  }
+}
+/** The computer didn't answer at all. */
+export class Offline extends Error {}
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${auth.server}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token ?? ''}`, ...init.headers },
-  })
+  }).catch(() => { throw new Offline('אין חיבור למחשב') })
   if (res.status === 401) throw new Unauthorized()
-  if (!res.ok) throw new Error((await res.json().catch(() => null))?.detail ?? `HTTP ${res.status}`)
+  if (!res.ok) {
+    const detail = (await res.json().catch(() => null))?.detail as string | { message: string; detail: string; fix: string } | undefined
+    if (detail && typeof detail === 'object' && 'message' in detail) throw new Refusal(detail.message, detail.fix, detail.detail, res.status)
+    if (typeof detail === 'string') throw new Refusal(detail, '', '', res.status)
+    if (res.status >= 502 && res.status <= 504) throw new Offline('אין חיבור למחשב') // something between us answered for it
+    throw new Refusal('משהו השתבש במחשב. אפשר לנסות שוב.', 'retry', `HTTP ${res.status}`, res.status)
+  }
   return res.json() as Promise<T>
+}
+
+/** A core from before 2.12 (not restarted yet) has no /api/runs. */
+async function runCall(path: string, init?: RequestInit): Promise<ToolRun> {
+  try {
+    return await call<ToolRun>(path, init)
+  } catch (e) {
+    if (e instanceof Refusal && (e.status === 405 || (e.status === 404 && e.message === 'Not Found'))) {
+      throw new Refusal('בינה במחשב עוד בגרסה הקודמת. צריך להפעיל אותה מחדש.', '', '', e.status)
+    }
+    throw e
+  }
 }
 
 export const api = {
@@ -146,6 +181,8 @@ export const api = {
     call('/api/reminders/local', { method: 'PUT', body: JSON.stringify({ scheduled }) }),
   cancelReminder: (id: number) => call<Reminder>(`/api/reminders/${id}`, { method: 'DELETE' }),
   notes: () => call<Note[]>('/api/notes'),
+  editNote: (id: number, text: string, title: string) =>
+    call<Note>(`/api/notes/${id}`, { method: 'PATCH', body: JSON.stringify({ text, title }) }),
   deleteNote: (id: number) => call(`/api/notes/${id}`, { method: 'DELETE' }),
   profile: () => call<{ text: string; limit: number }>('/api/profile'),
   saveProfile: (text: string) => call<{ text: string; limit: number }>('/api/profile', { method: 'PUT', body: JSON.stringify({ text }) }),
@@ -202,11 +239,17 @@ export const api = {
   inbox: () => call<BinaInbox>('/api/bina'),
   setAllowed: (id: number, allowed: string[]) =>
     call<BinaInbox>(`/api/bina/planned/${id}/allowed`, { method: 'PUT', body: JSON.stringify({ allowed }) }),
-  tools: () => call<ToolEntry[]>('/api/tools'),
-  toolPrepare: (name: string, text: string) =>
-    call<ToolPrep>(`/api/tools/${encodeURIComponent(name)}/prepare`, { method: 'POST', body: JSON.stringify({ text }) }),
-  toolRun: (name: string, args: Record<string, unknown>, code = '', fresh = false) =>
-    call<ToolOut>(`/api/tools/${encodeURIComponent(name)}/run`, { method: 'POST', body: JSON.stringify({ args, code, fresh }) }),
+  tools: () => call<ToolEntry[]>('/api/tools?all=1'),
+  runs: (tool = '', limit = 40) => call<ToolRun[]>(`/api/runs?limit=${limit}${tool ? `&tool=${encodeURIComponent(tool)}` : ''}`),
+  run: (id: string) => runCall(`/api/runs/${id}`),
+  /** Start a tool: his own words, or the exact arguments he chose (a form, one result of another run). */
+  startRun: (tool: string, o: { text?: string; args?: Record<string, unknown>; fresh?: boolean; parent?: string }) =>
+    runCall('/api/runs', { method: 'POST', body: JSON.stringify({ tool, ...o }) }),
+  confirmRun: (id: string, code = '') => runCall(`/api/runs/${id}/confirm`, { method: 'POST', body: JSON.stringify({ code }) }),
+  cancelRun: (id: string) => runCall(`/api/runs/${id}/cancel`, { method: 'POST' }),
+  seenRun: (id: string) => runCall(`/api/runs/${id}/seen`, { method: 'POST' }),
+  deleteRun: (id: string) => call(`/api/runs/${id}`, { method: 'DELETE' }),
+  clearRuns: () => call('/api/runs', { method: 'DELETE' }),
   contacts: () => call<Contact[]>('/api/contacts'),
   addContact: (name: string, phone: string) =>
     call<Contact[]>('/api/contacts', { method: 'POST', body: JSON.stringify({ name, phone }) }),
@@ -332,6 +375,9 @@ export class Socket {
     this.ws.send(JSON.stringify(e))
     return true
   }
+
+  /** The owner asked: now, not after the back-off. */
+  retryNow(): void { if (!this.stopped) this.reconnect() }
 
   /** Is the connection really alive? Ping, and reconnect at once if nothing comes back soon. */
   private check(): void {

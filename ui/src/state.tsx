@@ -8,7 +8,7 @@ import { emit, listen } from './bus'
 import { startPush } from './push'
 import { speak } from './speak'
 import { type Bina, type SendResult, Ctx } from './context'
-import type { Approval, Conversation, ConversationSummary, Message, ModelStatus, Profile, Reminder, ServerEvent } from './protocol'
+import type { Approval, Conversation, ConversationSummary, Message, ModelStatus, Profile, Reminder, ServerEvent, ToolRun } from './protocol'
 import { isTaskChat } from './taskChat'
 
 export interface Draft {
@@ -35,6 +35,8 @@ export interface State {
   alerts: Reminder[] // reminders that went off and nobody has dismissed yet
   suggestions: number | null // memory suggestions waiting for the user (Settings → memory); null until 'ready'
   reminderTick: number // goes up on every reminder event: lists of reminders reload on it
+  runs: Record<string, ToolRun> // tools run from the app: what's open, and what this device has looked at
+  runsTick: number // goes up when a run ends or is deleted: the history reloads on it
 }
 
 type Action =
@@ -48,11 +50,28 @@ type Action =
   | { type: 'pendingNew'; ref: string }
   | { type: 'unconfirmedNew'; ref: string }
   | { type: 'clearError'; id: string }
+  | { type: 'run'; run: ToolRun }
+  | { type: 'runSeen'; id: string }
 
 const initial: State = {
   connection: 'connecting', model: null, profiles: [], defaultProfile: 'smart', conversations: [],
   currentId: null, navigation: 'idle', chatReceipts: false, messages: [], drafts: {}, errors: {}, pendingRef: null,
-  approvals: {}, alerts: [], suggestions: null, reminderTick: 0,
+  approvals: {}, alerts: [], suggestions: null, reminderTick: 0, runs: {}, runsTick: 0,
+}
+
+/** Keep the fuller, newer copy: a late event or a short list row never takes away what's on screen. */
+function putRun(runs: Record<string, ToolRun>, r: ToolRun): Record<string, ToolRun> {
+  const had = runs[r.id]
+  if (had && (had.updated_at > r.updated_at || (had.updated_at === r.updated_at && r.brief && !had.brief))) return runs
+  return { ...runs, [r.id]: r }
+}
+
+/** The core's list of what's open: anything here that it doesn't list any more has been read or dropped elsewhere. */
+function syncRuns(runs: Record<string, ToolRun>, open: ToolRun[]): Record<string, ToolRun> {
+  const listed = new Set(open.map((r) => r.id))
+  const kept = Object.fromEntries(Object.entries(runs)
+    .filter(([id, r]) => listed.has(id) || ((r.state === 'done' || r.state === 'failed') && r.seen && !r.brief)))
+  return open.reduce(putRun, kept)
 }
 
 const addMessage = (s: State, id: string, m: Message): Message[] =>
@@ -96,6 +115,8 @@ function reduce(s: State, a: Action): State {
       if (s.pendingRef !== a.ref) return s
       return { ...s, pendingRef: null, errors: { ...s.errors,
         '': 'החיבור נקטע לפני שהתקבל אישור לשליחה. אפשר לבדוק ברשימת השיחות אם הבקשה התקבלה.' } }
+    case 'run': return { ...s, runs: putRun(s.runs, a.run) }
+    case 'runSeen': return s.runs[a.id] ? { ...s, runs: { ...s.runs, [a.id]: { ...s.runs[a.id], seen: true } } } : s
     case 'clearError': { const errors = { ...s.errors }; delete errors[a.id]; return { ...s, errors } }
     case 'event': return onEvent(s, a.event)
   }
@@ -110,8 +131,13 @@ function onEvent(s: State, e: ServerEvent): State {
       for (const id of e.running) drafts[id] = s.drafts[id] ?? { content: '', reasoning: '' }
       const approvals = Object.fromEntries((e.approvals ?? []).map((x) => [x.id, x]))
       return { ...s, model: e.model, drafts, approvals, alerts: e.reminders ?? [], suggestions: e.memory_suggestions ?? 0,
-        chatReceipts: e.chat_receipts === true }
+        chatReceipts: e.chat_receipts === true, runs: syncRuns(s.runs, e.runs ?? []), runsTick: s.runsTick + 1 }
     }
+    case 'tool.run': {
+      const ended = e.run.finished_at !== null && s.runs[e.run.id]?.state !== e.run.state
+      return { ...s, runs: putRun(s.runs, e.run), runsTick: ended ? s.runsTick + 1 : s.runsTick }
+    }
+    case 'tool.runs': return { ...s, runs: syncRuns(s.runs, e.runs), runsTick: s.runsTick + 1 }
     case 'memory.suggestions': return { ...s, suggestions: e.pending }
     case 'model.status': {
       const { type: _, ...model } = e
@@ -414,6 +440,12 @@ export function BinaProvider({ children, onUnauthorized }: { children: ReactNode
     answerApproval(id, approved, code) {
       return socket.current?.send({ type: 'approval.response', id, approved, ...(code ? { code } : {}) }) ?? false
     },
+    putRun(run) { dispatch({ type: 'run', run }) },
+    seeRun(id) {
+      dispatch({ type: 'runSeen', id }) // right away here; the core tells the other devices
+      api.seenRun(id).catch(() => { /* it stays unread there, and says so on the next connect */ })
+    },
+    retryConnection() { socket.current?.retryNow() },
     dismissReminder(id) { socket.current?.send({ type: 'reminder.ack', id }) },
   }), [state, profile, think, open, onUnauthorized])
 

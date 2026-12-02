@@ -218,6 +218,67 @@ export interface Status {
   profiles: Profile[]
 }
 
+// ---------- tools run straight from the app (core/bina/runs.py, 2.12) ----------
+
+export interface ToolCard { lines: string[]; code: string | null; danger: string | null; needs_code: boolean }
+
+export interface FileHit { path: string; name: string; folder: string; is_dir: boolean; size: number; at: number; image: boolean }
+export interface SearchHit { title: string; url: string; snippet: string }
+export interface MailHit { id: string; from: string; date: string; subject: string; text: string; attachments: string[] }
+export interface NoteItem { id: number; title: string; text: string; at: number }
+export interface MemoryItem { id: number; text: string; at: number }
+
+/** A result as facts, for the app's own view of it. A kind this build doesn't know falls back to the text. */
+export type ToolData =
+  | { kind: 'note'; item: NoteItem }
+  | { kind: 'notes'; items: NoteItem[] }
+  | { kind: 'memory'; item: MemoryItem }
+  | { kind: 'memories'; items: MemoryItem[] }
+  | { kind: 'reminder'; id: number; what: 'reminder' | 'message' | 'task'; title: string; when: string; due_at: number; repeat: string; to?: string }
+  | { kind: 'calendar'; start: string; days: number; synced_at: number
+      events: { title: string; start: string; end: string; all_day: boolean; location: string }[] }
+  | { kind: 'files'; items: FileHit[]; total: number; partial: boolean; some: boolean }
+  | { kind: 'text'; title: string; path: string; text: string; total: number }
+  | { kind: 'search'; news: SearchHit[]; wiki: SearchHit[] }
+  | { kind: 'page'; title: string; url: string; host: string; text: string; total: number }
+  | { kind: 'weather'; place: string; now: { temp: number; feels: number; humidity: number; wind: number; text: string; time: string }
+      days: { date: string; min: number; max: number; text: string; rain: number | null }[] }
+  | { kind: 'mails'; items: MailHit[] }
+  | ({ kind: 'mail'; to: string; total: number } & MailHit)
+  | { kind: 'system'; os: string; boot: string; cpu: number | null; mem_total: number; mem_used: number; gpu: SystemInfo['gpu']
+      disks: { drive: string; free_gb: number; size_gb: number }[]; top: { name: string; mem_mb: number }[]
+      battery: { percent: number; charging: boolean } | null; at: number }
+  | { kind: 'command'; command: string; code: number; out: string; total: number }
+
+export type RunState = 'preparing' | 'confirm' | 'running' | 'done' | 'failed' | 'cancelled'
+
+/** One use of a tool. It lives on the computer: closing the sheet, the app or the screen loses nothing. */
+export interface ToolRun {
+  id: string
+  tool: string
+  title: string
+  text: string // what he typed
+  state: RunState
+  note: string // what is happening now, in words
+  card: ToolCard | null
+  error: string
+  detail: string // the technical words behind `error`
+  fix: string // where to put it right: settings/<page>, game, form, on, retry
+  parent: string // opened from another run's result (a file, an email)
+  fresh: boolean // Claude: began a new conversation
+  seen: boolean
+  created_at: number
+  updated_at: number
+  finished_at: number | null
+  display: string
+  file: FileInfo | null
+  untrusted: boolean // outside content: never becomes his own note or memory
+  brief: boolean // the list's short form: no args, out or data (GET /api/runs/{id} has them)
+  args?: Record<string, unknown> | null
+  out?: string
+  data?: ToolData | null
+}
+
 // client → server
 export type ClientEvent =
   | { type: 'hello'; token: string }
@@ -232,7 +293,7 @@ export type ClientEvent =
 // server → client
 export type ServerEvent =
   | { type: 'phone.action'; id: string; action: Record<string, unknown> } // do this on the phone (OutsidePlugin.run)
-  | { type: 'ready'; model: ModelStatus; running: string[]; device: { id: string; name: string }; approvals: Approval[]; reminders: Reminder[]; memory_suggestions?: number; chat_receipts?: boolean }
+  | { type: 'ready'; model: ModelStatus; running: string[]; device: { id: string; name: string }; approvals: Approval[]; reminders: Reminder[]; memory_suggestions?: number; chat_receipts?: boolean; runs?: ToolRun[] }
   | { type: 'chat.receipt'; request_id: string; accepted: true; replayed: boolean; conversation_id: string; message_id: string; title: string }
   | { type: 'chat.receipt'; request_id: string; accepted: false; message: string }
   | ({ type: 'model.status' } & ModelStatus)
@@ -248,6 +309,8 @@ export type ServerEvent =
   | { type: 'approval.resolved'; id: string; conversation_id: string; status: 'approved' | 'declined' | 'expired' | 'cancelled'; by: string }
   | { type: 'reminder'; reminder: Reminder } // created, went off (state 'fired'), seen or cancelled
   | { type: 'task.status'; run_id: number }
+  | { type: 'tool.run'; run: ToolRun } // a tool run from the app started, changed or finished
+  | { type: 'tool.runs'; runs: ToolRun[] } // the open ones, after some were deleted
   | { type: 'memory.suggestions'; pending: number } // new suggestions, or one was accepted/declined
   | { type: 'turn.end'; conversation_id: string; message: Message | null; stopped: boolean; request_id?: string } // null: stopped between steps
   | { type: 'error'; conversation_id?: string | null; message: string; client_ref?: string; request_id?: string }

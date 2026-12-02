@@ -1,0 +1,60 @@
+/* What a tool brought back (2.12): hairline rows on the sheet, one ink, the same small actions everywhere. */
+
+.outcome { display: grid; gap: 12px; min-width: 0; }
+.outcome > * { min-width: 0; }
+.out-done { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.out-done svg { flex: none; margin-top: 3px; color: var(--note); }
+.out-none { margin: 0; padding: 14px 16px; border: 1px dashed var(--rule); border-radius: var(--r); color: var(--ink-2); }
+.out-warn { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: var(--ink); font-size: 14.5px; font-weight: 600; }
+.out-warn svg { flex: none; margin-top: 3px; }
+.out-h { margin: 0 0 2px; font-size: 14.5px; font-weight: 700; color: var(--ink-2); }
+.out-title { display: grid; gap: 2px; }
+.out-title b { font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+.out-title small, .out-item small { color: var(--ink-2); font-size: 13.5px; overflow-wrap: anywhere; }
+
+.out-list { border-top: 1px solid var(--rule); }
+.out-item { display: grid; gap: 4px; width: 100%; padding: 12px 2px; border-bottom: 1px solid var(--rule); text-align: start; }
+.out-item.alone { border: 0; padding: 0; }
+.out-list:has(> .alone) { border: 0; }
+.out-item b { font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.out-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.out-item.alone p { padding: 12px 14px; border-radius: var(--r); background: var(--paper); box-shadow: 0 0 0 1px var(--rule) inset; }
+.out-item.gone p { color: var(--ink-2); text-decoration: line-through; }
+.out-item.tap:active { background: var(--hover); }
+.out-item .two-lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-2); font-size: 14.5px; }
+.out-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.out-acts span { font-size: 14.5px; font-weight: 600; }
+.out-acts small { margin-inline-start: auto; }
+.file-head { display: flex; gap: 10px; }
+.file-head > svg { flex: none; margin-top: 2px; color: var(--note); }
+.file-head > span { display: grid; gap: 1px; min-width: 0; }
+.out-set { display: grid; gap: 8px; }
+.out-set > b { font-size: 17px; overflow-wrap: anywhere; }
+.out-set .facts { margin: 0; }
+.outcome .facts dt { align-items: flex-start; padding-inline-end: 14px; }
+.outcome .facts dd { overflow-wrap: anywhere; }
+
+.out-text {
+  margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--paper); box-shadow: 0 0 0 1px var(--rule) inset;
+  font: 15px/1.65 var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+}
+.out-text.mono { font: 13px/1.55 ui-monospace, 'Cascadia Code', Consolas, monospace; text-align: left; white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.out-text.cut { max-height: 340px; overflow: hidden; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+
+.out-now { display: flex; align-items: center; gap: 16px; }
+.out-temp { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.out-now b { display: block; font-size: 18px; }
+.out-now small { color: var(--ink-2); font-size: 15px; }
+.out-days { border-top: 1px solid var(--rule); }
+.out-days > div { display: grid; grid-template-columns: minmax(92px, auto) minmax(0, 1fr) auto auto; gap: 2px 12px; align-items: baseline; padding: 10px 2px; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+.out-rain { color: var(--ink-2); font-size: 13.5px; }
+.out-range { font-weight: 700; font-variant-numeric: tabular-nums; }
+.out-agenda { border-top: 1px solid var(--rule); }
+.out-agenda > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+.out-agenda time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.out-agenda small { display: block; color: var(--ink-2); }
+@media (max-width: 420px) {
+  .out-days > div { grid-template-columns: minmax(80px, auto) minmax(0, 1fr) auto; }
+  .out-days .out-rain { grid-row: 2; grid-column: 2; }
+  .out-days .out-rain:empty { display: none; }
+}

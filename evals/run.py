@@ -26,13 +26,14 @@ from pathlib import Path
 import assistant
 import memory
 import tool_calls
-from bina import config, models
+from bina import chat, config, models
 from bina.server import issue_pairing_code
 from bina.store import Store
-from harness import run_cases, user_is_chatting
+from harness import Setup, run_cases, user_is_chatting
 
 SUITES = {"tools": (tool_calls.CASES, tool_calls.SYSTEM), "assistant": (assistant.CASES, assistant.SYSTEM),
           "memory": (memory.CASES, assistant.SYSTEM)}  # memory: its own runner (a review, not a chat step)
+LEAN = {"tools": chat.system_prompt(lean=True), "assistant": chat.system_prompt(assistant.PROFILE, lean=True)}
 HERE = Path(__file__).parent
 
 
@@ -110,7 +111,7 @@ def day_results(out: Path, tag: str = "") -> dict[tuple[str, str], list[dict]]:
     for suite in SUITES:  # every model that ran today, by file name (fast-tuned too, 21.11)
         for p in sorted(out.glob(f"*-{suite}{tag}.json")):
             model = p.name[: -len(f"-{suite}{tag}.json")]
-            if model and (tag or not model.endswith("-subset")):
+            if model and (tag or not model.endswith(("-subset", "-think"))):
                 found[(model, suite)] = json.loads(p.read_text(encoding="utf-8"))
     return dict(sorted(found.items(), key=lambda kv: (list(SUITES).index(kv[0][1]), kv[0][0] != "smart", kv[0][0])))
 
@@ -121,6 +122,7 @@ def main() -> None:
     ap.add_argument("--suites", default="tools,assistant,memory")
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--core", default="http://127.0.0.1:8420")
+    ap.add_argument("--think", action="store_true", help="with thinking on, as the app's switch does (its own result files)")
     ap.add_argument("--only", help="only the cases whose name starts with one of these (comma-separated)")
     args = ap.parse_args()
 
@@ -130,7 +132,7 @@ def main() -> None:
     tools = tool_calls.TOOLS
     out = HERE / "results" / f"{date.today():%Y-%m-%d}"
     out.mkdir(parents=True, exist_ok=True)
-    tag = "-subset" if args.only else ""  # a partial run never overwrites the day's full results
+    tag = ("-think" if args.think else "") + ("-subset" if args.only else "")  # a partial run never overwrites the day's full results
     results: dict[tuple[str, str], list[dict]] = {}
 
     try:
@@ -140,7 +142,9 @@ def main() -> None:
         return 2
     try:
         for profile in args.models.split(","):
-            base = registry.get(profile).root_url
+            m = registry.get(profile)
+            base = m.root_url
+            setup = Setup(think=args.think or m.think, sampling=m.sampling, ctx=m.ctx)
 
             def wait(profile: str = profile, base: str = base) -> None:
                 while user_is_chatting(base):
@@ -151,13 +155,15 @@ def main() -> None:
             core.load(profile)
             for suite in args.suites.split(","):
                 cases, system = SUITES[suite]
+                if m.prompt == "lean":
+                    system = LEAN.get(suite, system)
                 if args.only:
                     cases = [c for c in cases if c[0].startswith(tuple(args.only.split(",")))]
                 print(f"\n=== {suite} on {profile}: {len(cases)} cases x {args.reps}", flush=True)
                 if suite == "memory":
                     rows = memory.run_memory(base, cases, args.reps, wait, label=f"[{profile}] ")
                 else:
-                    rows = run_cases(base, cases, system, tools, args.reps, wait, label=f"[{profile}] ")
+                    rows = run_cases(base, cases, system, tools, args.reps, wait, label=f"[{profile}] ", setup=setup)
                 results[(profile, suite)] = rows
                 (out / f"{profile}-{suite}{tag}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
                                                                   encoding="utf-8")

@@ -6,6 +6,9 @@ Three ways a tool gets its arguments:
 - text   what he typed IS the argument, word for word (the command, the search, the question for Claude)
 - model  the loaded model fills in the arguments from his description, with only this one tool offered and a call
          required, which small models get right far more often than picking among 33 tools mid-chat
+- args   a tap on one thing in another tool's output (a file, an email): read level only, and not in the list
+
+runs.py runs them: a run is kept by the core, so it outlives the sheet it was started from.
 
 The approval gate holds. A write or external tool runs only after the owner sees exactly what will run: with "text",
 what he typed and tapped is that; with "model", the app shows the tool's own preview (rendered by code from the real
@@ -22,6 +25,8 @@ from typing import Any
 
 import httpx
 
+from pydantic import ValidationError
+
 from bina import chat
 from bina.tools import Context, Level, Preview, Result, Tool, ToolError, Toolbox
 
@@ -30,7 +35,7 @@ from bina.tools import Context, Level, Preview, Result, Tool, ToolError, Toolbox
 class Entry:
     name: str  # the tool
     group: str  # its section in the app
-    mode: str  # "none" | "text" | "model"
+    mode: str  # "none" | "text" | "model" | "args"
     field: str = ""  # mode "text": the argument the text fills
     hint: str = ""  # the input's placeholder
     label: str = ""  # the run button
@@ -57,24 +62,35 @@ CATALOG: tuple[Entry, ...] = (
     Entry("recall", "זיכרון", "text", "query", "מה לחפש בזיכרון (ריק: הכל)", "לחפש"),
     Entry("make_page", "יצירה", "model", hint="מחשבון משכנתא, רשימת קניות שאפשר לסמן…", label="להכין"),
 )
-BY_NAME = {e.name: e for e in CATALOG}
+# what a tap on a result opens (a file, an email). Read level, so no card in the chat either; never in the list
+FOLLOW_UPS: tuple[Entry, ...] = tuple(Entry(n, "", "args") for n in ("read_file", "share_file", "email_read"))
+BY_NAME = {e.name: e for e in (*CATALOG, *FOLLOW_UPS)}
+# what can be filled in by hand, in the app's own form, when there's no model to do it
+FORMS = frozenset({"add_reminder", "schedule_message", "schedule_task"})
 
 FILL_PROMPT = ("You turn the user's request into exactly one call of the one tool you are given. Fill every argument "
                "from the request; write text the user will read in Hebrew. Don't answer in words: only the tool call.")
 
 
 class DirectError(Exception):
-    """A request the app should show as-is (409/422), in Hebrew."""
+    """A request the app should show as-is (422), in Hebrew. `fix`: where to put it right (as in ToolError)."""
+
+    def __init__(self, message: str, fix: str = "", detail: str = "") -> None:
+        super().__init__(message)
+        self.fix, self.detail = fix, detail
 
 
-def catalog(toolbox: Toolbox) -> list[dict[str, Any]]:
-    """What the app lists: the catalog's tools that exist and aren't switched off in the control room."""
+def catalog(toolbox: Toolbox, off: bool = False) -> list[dict[str, Any]]:
+    """What the app lists: the catalog's tools that exist. The ones switched off in the control room only with `off`,
+    marked, so a tap can say why nothing runs."""
     out = []
     for e in CATALOG:
         t = toolbox.tools.get(e.name)
-        if t is None or e.name in toolbox.disabled:
+        if t is None or (e.name in toolbox.disabled and not off):
             continue
-        out.append({**asdict(e), "title": t.title, "level": str(t.level)})
+        field_info = t.args.model_json_schema()["properties"].get(e.field, {}) if e.field else {}
+        out.append({**asdict(e), "title": t.title, "level": str(t.level), "off": e.name in toolbox.disabled,
+                    "max": field_info.get("maxLength", 0)})
     return out
 
 
@@ -83,7 +99,7 @@ def entry_tool(toolbox: Toolbox, name: str) -> tuple[Entry, Tool]:
     if e is None or t is None:
         raise DirectError("אין כלי כזה באפליקציה")
     if name in toolbox.disabled:
-        raise DirectError("הכלי כבוי בחדר הבקרה")
+        raise DirectError("הכלי כבוי בחדר הבקרה", fix="on")
     return e, t
 
 
@@ -137,10 +153,17 @@ async def fill(base_url: str, t: Tool, text: str, now_stamp: str, post: Callable
 
 
 def checked(toolbox: Toolbox, t: Tool, args: dict[str, Any]) -> Any:
-    call = toolbox.check("direct", t.name, json.dumps(args, ensure_ascii=False))
-    if call.error:
-        raise DirectError(f"חסר או לא תקין: {call.error.removeprefix('invalid arguments: ')}")
-    return call.args
+    try:
+        return t.args.model_validate(args)
+    except ValidationError as e:
+        detail = "; ".join(f"{'.'.join(map(str, err['loc'])) or 'arguments'}: {err['msg']}" for err in e.errors())
+        first = e.errors()[0]
+        limit = (first.get("ctx") or {}).get("max_length")
+        if first["type"] == "string_too_long" and limit:
+            raise DirectError(f"הטקסט ארוך מדי: עד {limit:,} תווים.", detail=detail) from None
+        if first["type"] in ("missing", "string_too_short"):
+            raise DirectError("חסר טקסט, או שהוא קצר מדי.", detail=detail) from None
+        raise DirectError("משהו בפרטים לא תקין.", detail=detail) from None
 
 
 async def run(t: Tool, args: Any, ctx: Context) -> Result:
@@ -158,6 +181,19 @@ def card(p: Preview | None) -> dict[str, Any] | None:
     return None if p is None else {"lines": p.lines, "code": p.code, "danger": p.danger, "needs_code": p.needs_code}
 
 
-def hebrew(message: str) -> str:
-    """Errors written for the model (English) shown to the owner with a Hebrew lead; Hebrew ones as they are."""
-    return message if any("֐" <= ch <= "׿" for ch in message[:40]) else f"הכלי לא הצליח: {message}"
+def explain(err: Exception, t: Tool | None = None) -> tuple[str, str, str]:
+    """(what to tell the owner, in Hebrew; the technical words behind it; where the fix is)."""
+    message, fix = str(err), getattr(err, "fix", "")
+    if he := getattr(err, "he", ""):
+        return he, message, fix
+    if any("֐" <= ch <= "׿" for ch in message[:40]):
+        return message, getattr(err, "detail", ""), fix
+    # written for the model, and nobody has put it in Hebrew yet: say it didn't work, and keep the words behind it
+    what = t.title if t else "הכלי"
+    return f"{what}: לא הצליח.", message or type(err).__name__, fix or "retry"
+
+
+def hebrew(err: Exception) -> str:
+    """One line for the routes that answer with just a message."""
+    said, detail, _ = explain(err)
+    return f"הכלי לא הצליח: {detail}" if said.startswith("הכלי:") else said

@@ -38,7 +38,8 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from bina import agent, chat, config, control, direct, embed, gpuwatch, inbox, memory_review, models, push, security
+from bina import (agent, chat, config, control, direct, embed, gpuwatch, inbox, memory_review, models, push, runs,
+                  security)
 from bina.calllog import CallLog
 from bina.manager import CardBusy, GameModeOn, ModelFailed, ModelManager, ModelStatus
 from bina.store import Store, new_id
@@ -95,6 +96,26 @@ class ToolRun(BaseModel):
     args: dict[str, Any] = Field(default_factory=dict)
     code: str = Field(default="", max_length=64)  # the camera's personal code
     fresh: bool = False  # Claude: start a new conversation
+    # what he typed: a phone number is accepted only when it's in his contacts or in these words
+    text: str = Field(default="", max_length=8000)
+
+
+class RunStart(BaseModel):
+    """A run kept by the core (runs.py): the owner's words, or the exact arguments he chose (a form, one result)."""
+    tool: str = Field(max_length=60)
+    text: str = Field(default="", max_length=8000)
+    args: dict[str, Any] | None = None
+    fresh: bool = False  # Claude: start a new conversation
+    parent: str = Field(default="", max_length=32)
+
+
+class RunConfirm(BaseModel):
+    code: str = Field(default="", max_length=64)  # the camera's personal code
+
+
+class NoteEdit(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    title: str = Field(default="", max_length=120)
 
 
 TASKS_ROOM = "הפעולות של בינה"  # the one conversation all scheduled tasks write in (21.11)
@@ -246,6 +267,11 @@ class Hub:
 
     def of_device(self, device_id: str) -> list[Client]:
         return [c for c in self.clients if c.device_id == device_id]
+
+    def device_looking(self, device_id: str) -> bool:
+        """Is Bina on screen on this device? (its own screen: a tool's result belongs where it was started)"""
+        now = time.time()
+        return any(c.looking and now - c.heard < 60 for c in self.of_device(device_id))
 
 
 @dataclass
@@ -506,6 +532,27 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
 
     clock = ReminderClock(store, hub.broadcast, on_error=guard.event, compose=compose, run_task=run_task)
 
+    async def run_away(r: dict[str, Any]) -> None:
+        """A tool run that finished, or waits for an OK, while the device it was started on isn't looking."""
+        if r["state"] not in ("done", "failed", "confirm") or r["parent"] or hub.device_looking(r["device_id"]):
+            return
+        tokens = store.push_tokens()
+        if not tokens or not pusher.enabled:
+            return
+        result = r["result"] or {}
+        if r["state"] == "confirm":
+            title, body = "בינה מחכה לאישור", " · ".join([r["title"], *((r["card"] or {}).get("lines") or [])[:1]])
+        elif r["state"] == "failed":
+            title, body = f"{r['title']}: לא הצליח", r["error"]
+        elif r["tool"] == "ask_claude":
+            title, body = "Claude ענה", push.first_line(result.get("text", ""))
+        else:  # its line only: what a tool found (mail, files, the calendar) doesn't go through Google
+            title, body = f"{r['title']}: מוכן", result.get("display") or "אפשר לראות"
+        for t in tokens:
+            if await pusher.send(t["token"], title, body, channel="approvals-v1" if r["state"] == "confirm" else "answers-v1",
+                                 tag=f"tool-run-{r['id']}", data={"screen": "tool-run", "tool_run": r["id"]}) == "gone":
+                store.drop_push_token(t["device_id"])
+
     async def index_forever() -> None:
         """Start the embedding model if it's there, then index a batch at a time whenever Bina is idle
         (no answer running, not game mode): the chat model uses the CPU too."""
@@ -592,11 +639,25 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
                 sent = True
         return "pushed" if sent else "the notification to the phone failed"
 
-    def tool_context(conv_id: str, direct: bool = False) -> Context:
+    def tool_context(conv_id: str, typed: str = "") -> Context:
         return Context(store=store, conversation_id=conv_id, file_roots=settings.file_roots,
                        blocked=(settings.data_dir.resolve(),), reminders_changed=reminders_changed,
                        secrets=lambda: config.load_secrets(settings.data_dir), inbox=settings.inbox, semantic=semantic,
-                       data_dir=settings.data_dir, phone=on_phone, direct=direct)
+                       data_dir=settings.data_dir, phone=on_phone, typed=typed)
+
+    async def direct_context(typed: str) -> Context:
+        return tool_context((await task_conversation())["id"], typed)
+
+    async def camera_code(code: str) -> str | None:
+        """The live view's lock: three wrong codes close the camera for a while, whichever way they came in."""
+        return await asyncio.to_thread(app.state.live_view.check, code,
+                                       config.load_secrets(settings.data_dir).get("camera_code", ""), time.time())
+
+    tool_runs = runs.Runs(runs.Deps(
+        store=store, toolbox=toolbox, broadcast=hub.broadcast, log=guard.event, context=direct_context,
+        model=lambda: manager.ensure(manager.loaded or settings.default_profile),
+        model_state=lambda: "game" if manager.status.game_mode else manager.status.state, check_code=camera_code,
+        away=run_away, interrupt=lambda: reviewer.interrupt()))
 
     # Game mode is written down, so it survives a restart: the logon task restarts a crashed core,
     # and a core that forgot it would load a model onto the GPU in the middle of a game.
@@ -623,6 +684,7 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
         semantic.embedder.stop()
         await reviewer.stop()
         await clock.stop()
+        await tool_runs.shutdown()
         active = [t.task for t in turns.values()]
         for task in active:
             task.cancel()
@@ -644,6 +706,7 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
         reviewer.interrupt()
         for t in list(turns.values()):  # free the GPU now: running answers stop and are kept
             t.task.cancel()
+        await tool_runs.game_mode()
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         game_flag.write_text(flag, encoding="utf-8")
         await manager.set_game_mode(True, detail=detail)
@@ -680,7 +743,7 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
     app = FastAPI(title="Bina core", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.hub, app.state.store, app.state.manager, app.state.guard = hub, store, manager, guard
     app.state.prompt, app.state.approvals, app.state.clock = prompt, approvals, clock
-    app.state.reviewer, app.state.toolbox = reviewer, toolbox
+    app.state.reviewer, app.state.toolbox, app.state.tool_runs = reviewer, toolbox, tool_runs
 
     # The Android app (Capacitor) loads the UI from inside the APK, at http://localhost, and calls
     # the core across origins. Only that origin is allowed; the device token still guards every call.
@@ -1373,7 +1436,7 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
             rule = repeat_rule(body)
             due = align_first(parse_when(body.when, datetime.now()), rule)
         except ToolError as e:
-            raise HTTPException(400, str(e)) from None
+            raise HTTPException(400, direct.explain(e)[0]) from None
         title, instructions = body.title.strip(), body.instructions.strip()
         if not title or len(instructions) < 5:
             raise HTTPException(422, "a task needs a title and instructions of at least five characters")
@@ -1387,19 +1450,99 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
     async def control_run_task(task_id: int, dev: dict = Depends(authorized)) -> dict:
         """Run a task now, once; its schedule stays as it was."""
         if manager.status.game_mode:
-            raise HTTPException(409, "game mode is on: the GPU is the game's")
+            raise HTTPException(409, "מצב משחק: המודל ירד מהכרטיס, אז המשימה לא יכולה לרוץ עכשיו.")
         run_id = store.queue_manual_task_run(task_id)
         if run_id is None:
-            raise HTTPException(404, "no such pending task")
+            raise HTTPException(404, "המשימה כבר לא בלו״ז.")
         clock.wake_tasks()
         guard.event(f"task #{task_id} requested now by {dev['name']!r} (run #{run_id})")
         return {"started": task_id, "run_id": run_id}
 
     # ---- tools run straight from the app, no conversation (direct.py, 30.11) ----
 
+    def setup_missing() -> dict[str, dict[str, str]]:
+        """Tools that can't work yet, and where to set them up: said before he types, not after."""
+        secrets = config.load_secrets(settings.data_dir)
+        out: dict[str, dict[str, str]] = {}
+        if not secrets.get("camera_code"):
+            out["camera_photo"] = {"say": "המצלמה כבויה עד שקובעים קוד אישי בהגדרות.", "fix": "settings/advanced"}
+        if not (secrets.get("gmail_address") and secrets.get("gmail_app_password")):
+            out["email_search"] = {"say": "המייל עוד לא מחובר. מחברים פעם אחת בהגדרות.", "fix": "settings/connections"}
+        if not store.phone_calendar():
+            out["my_calendar"] = {"say": "היומן עוד לא מחובר. מחברים פעם אחת, באפליקציה בטלפון.", "fix": "settings/phone"}
+        if claude.find_cli() is None:
+            out["ask_claude"] = {"say": claude.NO_CLI, "fix": ""}
+        return out
+
     @app.get("/api/tools", dependencies=auth)
-    async def tools_list() -> list[dict]:
-        return direct.catalog(toolbox)
+    async def tools_list(all: bool = False) -> list[dict]:  # noqa: A002 (the query's name)
+        """`all`: also the ones switched off, marked (an app from before 2.12 doesn't know the mark)."""
+        missing = setup_missing()
+        return [{**row, "setup": missing.get(row["name"])} for row in direct.catalog(toolbox, off=all)]
+
+    @app.get("/api/runs", dependencies=auth)
+    async def runs_list(tool: str = Query("", max_length=60), limit: int = Query(40, ge=1, le=100)) -> list[dict]:
+        return tool_runs.listing(limit, tool)
+
+    @app.post("/api/runs")
+    async def runs_start(body: RunStart, dev: dict = Depends(authorized)) -> dict:
+        """Start a tool. The core runs it to the end, whatever happens to the sheet it was started from."""
+        try:
+            return runs.public(await tool_runs.start(body.tool, body.text, dev, args=body.args, fresh=body.fresh,
+                                                     parent=body.parent))
+        except (direct.DirectError, ToolError) as err:
+            raise HTTPException(422, refusal(err)) from None
+
+    def refusal(err: Exception) -> dict[str, str]:
+        message, detail, fix = direct.explain(err)
+        return {"message": message, "detail": detail, "fix": fix}
+
+    def run_or_404(run_id: str) -> dict:
+        if (r := tool_runs.get(run_id)) is None:
+            raise HTTPException(404, "ההרצה הזאת כבר לא שמורה")
+        return r
+
+    @app.get("/api/runs/{run_id}", dependencies=auth)
+    async def runs_get(run_id: str) -> dict:
+        tool_runs.expire()
+        return runs.public(run_or_404(run_id))
+
+    @app.post("/api/runs/{run_id}/confirm")
+    async def runs_confirm(run_id: str, body: RunConfirm, dev: dict = Depends(authorized)) -> dict:
+        """The owner's tap on the card. What runs is exactly the card's arguments, and the card is built again here."""
+        run_or_404(run_id)
+        try:
+            return runs.public(await tool_runs.confirm(run_id, body.code, dev))
+        except runs.Refused as err:
+            raise HTTPException(403, str(err)) from None
+        except (direct.DirectError, ToolError) as err:
+            raise HTTPException(422, refusal(err)) from None
+
+    @app.post("/api/runs/{run_id}/cancel", dependencies=auth)
+    async def runs_cancel(run_id: str) -> dict:
+        run_or_404(run_id)
+        try:
+            return runs.public(await tool_runs.cancel(run_id))
+        except direct.DirectError as err:
+            raise HTTPException(409, str(err)) from None
+
+    @app.post("/api/runs/{run_id}/seen", dependencies=auth)
+    async def runs_seen(run_id: str) -> dict:
+        run_or_404(run_id)
+        return runs.public(await tool_runs.seen(run_id))  # type: ignore[arg-type]
+
+    @app.delete("/api/runs", dependencies=auth)
+    async def runs_clear() -> dict:
+        n = store.delete_tool_runs()
+        await hub.broadcast({"type": "tool.runs", "runs": tool_runs.open()})
+        return {"deleted": n}
+
+    @app.delete("/api/runs/{run_id}", dependencies=auth)
+    async def runs_delete(run_id: str) -> dict:
+        if not store.delete_tool_runs(run_id):
+            raise HTTPException(409, "רק הרצה שהסתיימה אפשר למחוק")
+        await hub.broadcast({"type": "tool.runs", "runs": tool_runs.open()})
+        return {"deleted": 1}
 
     @app.post("/api/tools/{name}/prepare")
     async def tools_prepare(name: str, body: ToolText, dev: dict = Depends(authorized)) -> dict:
@@ -1422,9 +1565,9 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
             args = direct.checked(toolbox, t, raw)
             # read_only() asks PowerShell's parser (~0.3s): off the event loop, like the agent does
             ok = await asyncio.to_thread(direct.needs_ok, t, args)
-            card = direct.preview(t, args, tool_context((await task_conversation())["id"], direct=True)) if ok else None
+            card = direct.preview(t, args, tool_context((await task_conversation())["id"], body.text)) if ok else None
         except (direct.DirectError, ToolError) as err:
-            raise HTTPException(422, direct.hebrew(str(err))) from None
+            raise HTTPException(422, direct.hebrew(err)) from None
         confirm = card is not None and (e.mode == "model" or card.danger is not None or card.needs_code)
         return {"args": args.model_dump(), "card": direct.card(card), "confirm": confirm}
 
@@ -1436,24 +1579,23 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
         try:
             e, t = direct.entry_tool(toolbox, name)
             args = direct.checked(toolbox, t, body.args)
-            ctx = tool_context((await task_conversation())["id"], direct=True)
+            ctx = tool_context((await task_conversation())["id"], body.text)
             ok = await asyncio.to_thread(direct.needs_ok, t, args)
             card = direct.preview(t, args, ctx) if ok else None
             if card is not None and card.needs_code:
                 # the live view's lock: three wrong codes close the camera for a while, whichever way they came in
-                why = await asyncio.to_thread(app.state.live_view.check, body.code.strip(),
-                                              config.load_secrets(settings.data_dir).get("camera_code", ""), time.time())
-                if why:
+                if why := await camera_code(body.code.strip()):
                     guard.event(f"{who}: refused ({why})")
                     raise HTTPException(403, why)
             guard.event(f"{who}: {json.dumps(args.model_dump(), ensure_ascii=False)[:2100]}")
             if name == "ask_claude":
-                result = await claude.ask_direct(args.question, ctx, body.fresh)
+                async with tool_runs.claude_lock:
+                    result = await claude.ask_direct(args.question, ctx, body.fresh)
             else:
                 result = await direct.run(t, args, ctx)
         except (direct.DirectError, ToolError) as err:
             guard.event(f"{who}: failed ({str(err)[:200]})")
-            raise HTTPException(422, direct.hebrew(str(err))) from None
+            raise HTTPException(422, direct.hebrew(err)) from None
         guard.event(f"{who}: {result.display or 'done'}")
         # outside content (a page, the news, mail) comes back marked: the app won't pass it on into notes or memory
         return {"text": result.text, "display": result.display, "file": result.file, "untrusted": bool(result.untrusted)}
@@ -1571,6 +1713,16 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
     async def notes() -> list[dict]:
         return store.find_notes(limit=500)
 
+    @app.patch("/api/notes/{note_id}", dependencies=auth)
+    async def edit_note(note_id: int, body: NoteEdit) -> dict:
+        """The owner editing his own note in the app."""
+        if not body.text.strip():
+            raise HTTPException(422, "הערה לא יכולה להיות ריקה")
+        n = store.update_note(note_id, body.text.strip(), body.title.strip())
+        if n is None:
+            raise HTTPException(404, "no such note")
+        return n
+
     @app.delete("/api/notes/{note_id}", dependencies=auth)
     async def delete_note(note_id: int) -> dict:
         if not store.delete_note(note_id):
@@ -1584,7 +1736,7 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
             rule = repeat_rule(body)
             due = align_first(parse_when(body.when, datetime.now()), rule)
         except ToolError as e:
-            raise HTTPException(400, str(e)) from None
+            raise HTTPException(400, direct.explain(e)[0]) from None
         r = store.add_reminder(body.text.strip(), due.timestamp(), None, rule, alarm=body.alarm,
                                duration=body.duration_minutes, nag=0 if body.alarm else body.until_done)
         await reminders_changed(r)
@@ -1840,7 +1992,8 @@ def create_app(registry: models.Registry, settings: config.Settings, *, store: S
         client.push(json.dumps({"type": "ready", "model": manager.status.to_dict(), "running": list(turns),
                                 "device": {"id": dev["id"], "name": dev["name"]},
                                 "approvals": approvals.all(), "reminders": store.reminders("fired", "draft_failed"),
-                                "memory_suggestions": store.pending_suggestions(), "chat_receipts": True}, ensure_ascii=False))
+                                "memory_suggestions": store.pending_suggestions(), "chat_receipts": True,
+                                "runs": tool_runs.open()}, ensure_ascii=False))
         try:
             while True:
                 raw = await ws.receive_text()

@@ -181,15 +181,17 @@ def parse_when(when: str, now: datetime) -> datetime:
     try:
         dt = datetime.fromisoformat(when.strip())
     except ValueError:
-        raise ToolError(f"{when!r} isn't a date and time; write it as local ISO 8601, e.g. 2026-11-20T17:00") from None
+        raise ToolError(f"{when!r} isn't a date and time; write it as local ISO 8601, e.g. 2026-11-20T17:00",
+                        "לא הבנתי מתי. אפשר לנסח שוב עם יום ושעה, או למלא ביד.", "form") from None
     if dt.tzinfo is not None:
         dt = dt.astimezone().replace(tzinfo=None)  # to this computer's local time
     if now - NOW_GRACE < dt <= now:
         return now + timedelta(seconds=10)
     if dt <= now:
-        raise ToolError(f"{dt:%Y-%m-%d %H:%M} has already passed (it's now {now:%Y-%m-%d %H:%M})")
+        raise ToolError(f"{dt:%Y-%m-%d %H:%M} has already passed (it's now {now:%Y-%m-%d %H:%M})",
+                        f"{hebrew_when(dt, now)} כבר עבר. אפשר לכתוב מועד אחר.", "form")
     if dt > now + timedelta(days=5 * 365):
-        raise ToolError("that's more than five years away")
+        raise ToolError("that's more than five years away", "המועד רחוק מדי (יותר מחמש שנים).", "form")
     return dt
 
 
@@ -217,16 +219,17 @@ def repeat_rule(a: Repeating) -> str:
         return a.repeat if a.every == 1 else f"{a.repeat}/{a.every}"
     if a.repeat == "days":
         if not a.days:
-            raise ToolError('repeat="days" needs `days`, the weekdays it repeats on')
+            raise ToolError('repeat="days" needs `days`, the weekdays it repeats on', "חסר באילו ימים לחזור.", "form")
         chosen = {WEEKDAYS.index(d) for d in a.days}
         return "workdays" if chosen == WORKDAYS else "days:" + ",".join(WEEKDAYS[d] for d in sorted(chosen))
     if a.every > 12:
-        raise ToolError("repeat=hours goes up to every 12 hours; for more use daily")
+        raise ToolError("repeat=hours goes up to every 12 hours; for more use daily", "חזרה לפי שעות היא עד כל 12 שעות.", "form")
     rule = f"hours/{a.every}@{a.hours_between}"
     try:
         parse_rule(rule)
     except ValueError:
-        raise ToolError(f"hours_between {a.hours_between!r} isn't a part of the day like 08:00-22:00") from None
+        raise ToolError(f"hours_between {a.hours_between!r} isn't a part of the day like 08:00-22:00",
+                        "טווח השעות לא תקין.", "form") from None
     return rule
 
 
@@ -271,6 +274,12 @@ async def _saved(ctx: Context, r: dict) -> None:
         await ctx.reminders_changed(r)
 
 
+def _receipt(r: dict, dt: datetime, rule: str, ctx: Context) -> dict:
+    """What was set, as the app shows it (and leads to it, or cancels it)."""
+    return {"kind": "reminder", "id": r["id"], "what": "task" if r["task"] else "message" if r["send_to"] else "reminder",
+            "title": r["text"], "when": hebrew_when(dt, ctx.now()), "due_at": r["due_at"], "repeat": repeat_label(rule)}
+
+
 async def add_reminder(a: AddReminder, ctx: Context) -> Result:
     rule = repeat_rule(a)
     dt = _first(a.when, rule, ctx.now())
@@ -280,7 +289,8 @@ async def add_reminder(a: AddReminder, ctx: Context) -> Result:
     again = f", repeating {rule}" if rule else ""
     nag = f", and again every {r['nag']} minutes until the user marks it done" if r["nag"] else ""
     return Result(f"Reminder #{r['id']} set for {english_when(r['due_at'])}{again}{nag}.",
-                  f"תזכורת #{r['id']}: {hebrew_when(dt, ctx.now())}" + (f", {repeat_label(rule)}" if rule else ""))
+                  f"תזכורת #{r['id']}: {hebrew_when(dt, ctx.now())}" + (f", {repeat_label(rule)}" if rule else ""),
+                  data=_receipt(r, dt, rule, ctx))
 
 
 def add_reminder_preview(a: AddReminder, ctx: Context) -> Preview:
@@ -320,7 +330,8 @@ def _name_key(s: str) -> str:
 
 def _recipient(a: ScheduleMessage, ctx: Context) -> tuple[str, str]:
     """(who, digits). The number comes from the contacts list the user keeps in Settings, or from the user's own
-    words in this conversation: never from the model's memory, where a number can be wrong (21.11)."""
+    words, in this conversation or typed into the app's tool (ctx.typed): never from the model's memory, where a
+    number can be wrong (21.11)."""
     contacts = ctx.store.contacts()
     key = _name_key(a.to)
     for c in contacts:
@@ -332,28 +343,29 @@ def _recipient(a: ScheduleMessage, ctx: Context) -> tuple[str, str]:
         known = ", ".join(c["name"] for c in contacts)
         raise ToolError(f"there's no contact called {a.to!r}. The user's contacts are: {known or 'none yet'}. "
                         "If one of them is who the user meant, call again with that exact name; otherwise ask "
-                        "for the number, or to add the contact in Settings")
-    if ctx.direct:  # typed by the owner himself in the app's tool (direct.py): his own words, and the card shows the number
-        return next((c["name"] for c in contacts if c["phone"] == to), "+" + to), to
+                        "for the number, or to add the contact in Settings",
+                        f"אין איש קשר בשם ״{a.to}״. אפשר להוסיף אותו בהגדרות, או לכתוב כאן את המספר.", "settings/contacts")
     for c in contacts:
         if c["phone"] == to:
             return c["name"], to
-    said = " ".join(m["content"] for m in ctx.store.messages(ctx.conversation_id) if m["role"] == "user")
+    said = " ".join([*(m["content"] for m in ctx.store.messages(ctx.conversation_id) if m["role"] == "user"), ctx.typed])
     if to not in {phone_number(x) for x in re.findall(r"\+?[\d][\d\- ]{7,}\d", said)}:
         raise ToolError("that number isn't in the user's contacts, and the user didn't write it here: ask them for it "
-                        "or to add the contact in Settings. Never use a number from memory")
+                        "or to add the contact in Settings. Never use a number from memory",
+                        "המספר הזה לא באנשי הקשר, ולא כתבת אותו כאן. אפשר לכתוב אותו, או להוסיף איש קשר בהגדרות.", "settings/contacts")
     return "+" + to, to
 
 
 async def schedule_message(a: ScheduleMessage, ctx: Context) -> Result:
     rule = repeat_rule(a)
     dt = _first(a.when, rule, ctx.now())
-    _, to = _recipient(a, ctx)
+    who, to = _recipient(a, ctx)
     r = ctx.store.add_reminder(clip(a.idea, 80), dt.timestamp(), ctx.conversation_id, rule, to, a.idea.strip())
     await _saved(ctx, r)
     return Result(f"Scheduled #{r['id']} for {english_when(r['due_at'])}" + (f", repeating {rule}" if rule else "")
                   + ": each time you'll write the message and the user sends it from WhatsApp.",
-                  f"הודעה מתוזמנת #{r['id']}: {hebrew_when(dt, ctx.now())}" + (f", {repeat_label(rule)}" if rule else ""))
+                  f"הודעה מתוזמנת #{r['id']}: {hebrew_when(dt, ctx.now())}" + (f", {repeat_label(rule)}" if rule else ""),
+                  data={**_receipt(r, dt, rule, ctx), "to": who})
 
 
 def schedule_message_preview(a: ScheduleMessage, ctx: Context) -> Preview:
@@ -380,7 +392,8 @@ class ScheduleTask(Repeating):
 async def schedule_task(a: ScheduleTask, ctx: Context) -> Result:
     rule = repeat_rule(a)
     if rule.startswith("hours/"):
-        raise ToolError("a scheduled task repeats at most daily; for something during the day use add_reminder")
+        raise ToolError("a scheduled task repeats at most daily; for something during the day use add_reminder",
+                        "משימה קבועה רצה לכל היותר פעם ביום. למשהו כמה פעמים ביום מתאימה תזכורת.", "form")
     dt = _first(a.when, rule, ctx.now())
     r = ctx.store.add_reminder(a.title.strip(), dt.timestamp(), ctx.conversation_id, rule, task=a.instructions.strip(),
                                allowed=",".join(dict.fromkeys(a.may_use)))
@@ -388,7 +401,8 @@ async def schedule_task(a: ScheduleTask, ctx: Context) -> Result:
     again = f", repeating {rule}" if rule else ""
     return Result(f"Scheduled task #{r['id']} first runs {english_when(r['due_at'])}{again}. Each time you'll do it "
                   "on your own in a conversation of its own, and the result reaches the user's phone.",
-                  f"משימה קבועה #{r['id']}: {hebrew_when(dt, ctx.now())}" + (f", {repeat_label(rule)}" if rule else ""))
+                  f"משימה קבועה #{r['id']}: {hebrew_when(dt, ctx.now())}" + (f", {repeat_label(rule)}" if rule else ""),
+                  data=_receipt(r, dt, rule, ctx))
 
 
 def schedule_task_preview(a: ScheduleTask, ctx: Context) -> Preview:

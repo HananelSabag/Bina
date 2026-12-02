@@ -65,7 +65,7 @@ Server → client (every event goes to every connected client):
 
 | type | fields | meaning |
 |---|---|---|
-| `ready` | `model`, `running` | handshake done: model state and conversations being answered right now |
+| `ready` | `model`, `running`, `runs` | handshake done: model state, conversations being answered right now, and the tool runs that are open (running, waiting for an OK, or finished and unread) |
 | `model.status` | `profile?`, `state` (`off` `loading` `ready` `error`), `detail?`, `game_mode` | on every change; a swap says `loading` (new profile) from its first moment |
 | `conversation` | `id`, `title` | a conversation was created or renamed |
 | `conversation.deleted` | `id` | a conversation was deleted |
@@ -78,6 +78,8 @@ Server → client (every event goes to every connected client):
 | `approval.request` | `approval` (`id`, `conversation_id`, `tool`, `title`, `lines`, `warning`, `expires_at`) | bulldog: a tool that changes something waits for the user |
 | `approval.resolved` | `id`, `conversation_id`, `status` (`approved` `declined` `expired` `cancelled`), `by` | the card closes on every device |
 | `reminder` | `reminder` (`id`, `text`, `due_at`, `state`) | created, went off (`fired`), seen or cancelled |
+| `tool.run` | `run` | a tool run from the app (below): started, changed, finished, or was read. The whole run |
+| `tool.runs` | `runs` | the open runs again, after some were deleted |
 | `turn.end` | `conversation_id`, `message` (with `meta` stats, incl. `think_s`) or `null` (stopped between steps), `stopped` | the answer is stored |
 | `error` | `conversation_id?`, `message` | something failed; the connection stays open |
 
@@ -96,6 +98,28 @@ REST (all with `Authorization: Bearer <token>` except `/api/health` and `/api/pa
 the `draft` written so far), `POST /api/pairing` → a new one-time code, `GET /api/devices`,
 `DELETE /api/devices/{id}`. `ui/src/protocol.ts` declares the same types,
 and `tests/test_core.py` fails if the core uses an event type the UI doesn't know.
+
+## Tools run from the app (`direct.py`, `runs.py`)
+
+A tool the owner picks in the app is a **run**, kept by the core (table `tool_runs`), not by the sheet it was started
+from: closing the sheet, locking the phone or losing the connection loses nothing.
+
+    preparing → (confirm →) running → done | failed        cancelled: by the owner, before anything ran
+
+| Decision | Why |
+|---|---|
+| The core drives the run and broadcasts every change; the app only looks at it | Until 2.12 the app called prepare and then run, and the result lived in the open sheet: a three-minute answer was lost to a locked screen |
+| A finished run nobody has opened waits in "מחכה לך" on every device, and a phone that isn't looking gets a push (the line, never the result's body) | He can send and walk away |
+| The card is rebuilt from the real arguments when he confirms; if it no longer says the same, he's asked again. What the model filled in always shows a card; what he typed himself shows one only when it's dangerous or needs the camera's code | The approval gate, unchanged: he sees exactly what will run |
+| `Result.data` carries the facts (`{"kind": "weather", ...}`), never sent to the model; the app has a view for each kind (`Outcome.tsx`) and falls back to the text | The tools' text is English, written for a model |
+| `ToolError(message, he, fix)`: the Hebrew words for the owner, and where to put it right (`settings/<page>`, `game`, `form`, `on`, `retry`) | An error leads somewhere |
+| A core that starts marks what was in flight as failed (and says when an action may have happened anyway); a card that waits stays up to a day | Nothing runs twice by itself |
+| Kept: the last 100 runs, 30 days. He can delete one or all | His own words and files are in them |
+
+REST: `GET /api/tools?all=1` (with `off`, `max`, `setup`), `GET /api/runs?limit=&tool=`, `POST /api/runs {tool, text |
+args, fresh?, parent?}`, `GET /api/runs/{id}`, `POST /api/runs/{id}/confirm {code}`, `/cancel`, `/seen`, `DELETE
+/api/runs[/{id}]`, `PATCH /api/notes/{id}`. Errors: 422 with `{message, detail, fix}`. The older
+`/api/tools/{name}/prepare|run` still work, for an app that hasn't been updated.
 
 ## The agent (phase 2)
 

@@ -47,6 +47,7 @@
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
         <!-- apps Bina may open on the phone (OutsidePlugin, core/bina/tools/phone.py) -->
+        <package android:name="com.tailscale.ipn" />
         <package android:name="com.waze" />
         <package android:name="com.google.android.apps.maps" />
         <package android:name="com.spotify.music" />
@@ -67,6 +68,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- saying why there's no connection: is the phone on a network, is Tailscale up (OutsidePlugin.network) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- hold-to-talk in the live view: the phone's microphone, out of the laptop's speakers (LiveCam.tsx) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

@@ -58,13 +58,17 @@ $app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell
 """
 
 
+NOT_OPEN = "the camera didn't open (another app may be using it, or it's off)"
+NOT_OPEN_HE = "המצלמה לא נפתחה. ייתכן שתוכנה אחרת משתמשת בה, או שהיא כבויה."
+
+
 def _capture(path: Path) -> str:
     import cv2  # only loaded when a photo is taken
 
     cam = cv2.VideoCapture(0, cv2.CAP_DSHOW if os.name == "nt" else cv2.CAP_ANY)
     try:
         if not cam.isOpened():
-            raise ToolError("the camera didn't open (another app may be using it, or it's off)")
+            raise ToolError(NOT_OPEN, NOT_OPEN_HE)
         frame = None
         deadline = time.time() + 3  # the first frames are dark while exposure settles
         while time.time() < deadline:
@@ -72,7 +76,7 @@ def _capture(path: Path) -> str:
             if not ok:
                 frame = None
         if frame is None:
-            raise ToolError("the camera opened but gave no picture")
+            raise ToolError("the camera opened but gave no picture", "המצלמה נפתחה אבל לא נתנה תמונה. אפשר לנסות שוב.", "retry")
         cv2.imwrite(str(path), frame, [cv2.IMWRITE_JPEG_QUALITY, 88])
         h, w = frame.shape[:2]
     finally:
@@ -108,7 +112,7 @@ def _record(path: Path, seconds: int) -> str:
     writer = None
     try:
         if not cam.isOpened():
-            raise ToolError("the camera didn't open (another app may be using it, or it's off)")
+            raise ToolError(NOT_OPEN, NOT_OPEN_HE)
         # whoever is in front of the laptop is told as it starts, not after (review 20.11); beside
         # the recording, since the notice takes a second or two to show
         notice = threading.Thread(target=_tell_quietly, daemon=True,
@@ -121,7 +125,7 @@ def _record(path: Path, seconds: int) -> str:
             if not ok:
                 frame = None
         if frame is None:
-            raise ToolError("the camera opened but gave no picture")
+            raise ToolError("the camera opened but gave no picture", "המצלמה נפתחה אבל לא נתנה תמונה. אפשר לנסות שוב.", "retry")
         h, w = frame.shape[:2]
         writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"VP80"), VIDEO_FPS, (w, h))
         if not writer.isOpened():
@@ -152,7 +156,8 @@ class CameraVideo(BaseModel):
 
 def camera_preview(a: CameraPhoto, ctx: Context) -> Preview:
     if not (ctx.secrets and ctx.secrets().get("camera_code")):
-        raise ToolError("the camera is off: the user has to set a personal code in Settings first")
+        raise ToolError("the camera is off: the user has to set a personal code in Settings first",
+                        "המצלמה כבויה עד שקובעים קוד אישי בהגדרות.", "settings/advanced")
     return Preview(["תמונה אחת ממצלמת הלפטופ, עכשיו",
                     ("נורית המצלמה תידלק ועל מסך המחשב תופיע הודעה. התמונה תגיע לכאן, וגם בינה תראה אותה "
                      "(הכל נשאר במחשב)")],
@@ -161,7 +166,7 @@ def camera_preview(a: CameraPhoto, ctx: Context) -> Preview:
 
 def _new_path(ctx: Context, ext: str) -> Path:
     if not ctx.inbox:
-        raise ToolError("there's no inbox folder to save it in")
+        raise ToolError("there's no inbox folder to save it in", "אין תיקייה לשמור בה (inbox ב-bina.toml).")
     folder = ctx.inbox / datetime.now().strftime("%Y-%m")
     folder.mkdir(parents=True, exist_ok=True)
     return folder / f"camera-{datetime.now():%Y-%m-%d-%H%M%S}.{ext}"
@@ -324,7 +329,7 @@ class LiveView:
         cam = cv2.VideoCapture(0, cv2.CAP_DSHOW if os.name == "nt" else cv2.CAP_ANY)
         if not cam.isOpened():
             cam.release()
-            raise ToolError("the camera didn't open (another app may be using it, or it's off)")
+            raise ToolError(NOT_OPEN, NOT_OPEN_HE)
         cam.set(cv2.CAP_PROP_FRAME_WIDTH, self.WIDTH)
         return cam
 

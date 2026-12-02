@@ -18,7 +18,7 @@ import { SETUP_KEY } from './settingsStorage'
 import './preferences.css'
 
 const sheet = { type: 'spring', bounce: 0, duration: 0.35 } as const
-const VERSION = '1.5.1'
+const VERSION = '1.9.0'
 
 function useSettingsResource<T>(read: () => Promise<T>) {
   const [value, setValue] = useState<T | null>(null)
@@ -691,7 +691,7 @@ const PREFERENCES = {
   notes: { title: 'הערות', hint: 'דברים שביקשת לרשום', icon: IconNote },
   advanced: { title: 'מתקדם', hint: 'מצלמת המחשב ופרטי האפליקציה', icon: IconShield },
 } as const
-type Preference = keyof typeof PREFERENCES
+export type Preference = keyof typeof PREFERENCES
 const NAV_SECTIONS: readonly { key: string; label: string; items: readonly Preference[]; theme?: true }[] = [
   { key: 'devices', label: 'מכשירים וחיבורים', items: ['phone', 'contacts', 'connections'] },
   { key: 'personal', label: 'המידע שלך', items: ['about', 'memory', 'notes'] },
@@ -701,7 +701,7 @@ const NAV_SECTIONS: readonly { key: string; label: string; items: readonly Prefe
 export function SettingsDialog({ onClose, welcome, focus, onDevices, theme, onTheme }: {
   onClose: () => void
   welcome?: boolean
-  focus?: 'memory'
+  focus?: Preference // opened straight on one page (from search, or from a tool that needs it): back leaves
   onDevices?: () => void
   theme?: 'dark' | 'light'
   onTheme?: () => void
@@ -715,7 +715,7 @@ export function SettingsDialog({ onClose, welcome, focus, onDevices, theme, onTh
     onClose()
   }
   const parentPage = () => {
-    if (page === 'home' || welcome) close()
+    if (page === 'home' || welcome || page === focus) close()
     else setPage('home')
   }
   const { ref, present } = useModalFocus(parentPage)

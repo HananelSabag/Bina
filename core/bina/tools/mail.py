@@ -40,7 +40,8 @@ def _account(ctx: Context) -> tuple[str, str]:
     s = ctx.secrets() if ctx.secrets else {}
     addr, pw = s.get("gmail_address", ""), s.get("gmail_app_password", "")
     if not addr or not pw:
-        raise ToolError("Gmail isn't connected yet: the user adds the address and an app password in Settings (מייל)")
+        raise ToolError("Gmail isn't connected yet: the user adds the address and an app password in Settings (מייל)",
+                        "המייל עוד לא מחובר. מחברים פעם אחת בהגדרות, עם סיסמת אפליקציה של Gmail.", "settings/connections")
     return addr, pw
 
 
@@ -48,13 +49,15 @@ def _login(addr: str, pw: str) -> imaplib.IMAP4_SSL:
     try:
         m = imaplib.IMAP4_SSL(HOST, 993, ssl_context=ssl.create_default_context(), timeout=25)
     except ssl.SSLCertVerificationError:
-        raise ToolError("couldn't verify Gmail's TLS certificate; the app password was not sent") from None
+        raise ToolError("couldn't verify Gmail's TLS certificate; the app password was not sent",
+                        "החיבור ל-Gmail לא היה מאובטח, אז הסיסמה לא נשלחה.") from None
     except OSError:
-        raise ToolError("couldn't reach Gmail (no internet?)") from None
+        raise ToolError("couldn't reach Gmail (no internet?)", "Gmail לא ענה. ייתכן שאין אינטרנט במחשב.", "retry") from None
     try:
         m.login(addr, pw.replace(" ", ""))
     except imaplib.IMAP4.error:
-        raise ToolError("Gmail refused the login: the app password in Settings (מייל) may be wrong or revoked") from None
+        raise ToolError("Gmail refused the login: the app password in Settings (מייל) may be wrong or revoked",
+                        "Gmail דחה את ההתחברות. סיסמת האפליקציה בהגדרות שגויה או בוטלה.", "settings/connections") from None
     return m
 
 
@@ -65,7 +68,8 @@ def _folder(m: imaplib.IMAP4_SSL, flag: str) -> str:
         line = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
         if flag in line and (name := re.search(r'\) "[^"]*" (.+)$', line)):
             return name.group(1)
-    raise ToolError(f"Gmail has no {flag} folder (is IMAP on in Gmail's settings?)")
+    raise ToolError(f"Gmail has no {flag} folder (is IMAP on in Gmail's settings?)",
+                    "לא מצאתי את תיקיית המיילים ב-Gmail. כדאי לבדוק ש-IMAP מופעל בהגדרות Gmail.")
 
 
 def _text(msg: email.message.Message) -> str:
@@ -130,11 +134,14 @@ async def email_search(a: EmailSearch, ctx: Context) -> Result:
     addr, pw = _account(ctx)
     found = await asyncio.to_thread(_search, addr, pw, a.query.strip(), a.limit)
     if not found:
-        return Result(f"No email matches {a.query!r}.", "לא נמצאו מיילים", untrusted=f"email search {a.query!r}")
+        return Result(f"No email matches {a.query!r}.", "לא נמצאו מיילים", untrusted=f"email search {a.query!r}",
+                      data={"kind": "mails", "items": []})
     lines = [f"#{x['id']} · {x['date']} · from {x['from']}\nSubject: {x['subject']}\n{x['text'][:300]}"
              + (f"\nAttachments: {', '.join(x['attachments'])}" if x["attachments"] else "") for x in found]
     return Result("Emails (newest first). email_read with the id gives the whole one:\n\n" + "\n\n".join(lines),
-                  f"נמצאו {len(found)} מיילים", untrusted=f"email search {a.query!r}")
+                  f"נמצאו {len(found)} מיילים" if len(found) > 1 else "נמצא מייל אחד", untrusted=f"email search {a.query!r}",
+                  data={"kind": "mails", "items": [{**{k: x[k] for k in ("id", "from", "date", "subject", "attachments")},
+                                                    "text": x["text"][:220]} for x in found]})
 
 
 class EmailRead(BaseModel):
@@ -158,12 +165,14 @@ async def email_read(a: EmailRead, ctx: Context) -> Result:
     addr, pw = _account(ctx)
     x = await asyncio.to_thread(_read, addr, pw, a.id)
     if x is None:
-        raise ToolError(f"no email #{a.id} (search again: ids come from email_search)")
+        raise ToolError(f"no email #{a.id} (search again: ids come from email_search)", "המייל כבר לא שם. אפשר לחפש שוב.")
     more = f"\n(Showing the first {READ_LIMIT:,} characters.)" if len(x["text"]) > READ_LIMIT else ""
     return Result(f"From: {x['from']}\nTo: {x['to']}\nDate: {x['date']}\nSubject: {x['subject']}\n"
                   + (f"Attachments: {', '.join(x['attachments'])}\n" if x["attachments"] else "")
                   + f"\n{x['text'][:READ_LIMIT]}{more}", f"קראה מייל: {clip(x['subject'] or x['from'], 50)}",
-                  untrusted=f"email #{a.id}")
+                  untrusted=f"email #{a.id}",
+                  data={"kind": "mail", **{k: x[k] for k in ("id", "from", "to", "date", "subject", "attachments")},
+                        "text": x["text"][:READ_LIMIT], "total": len(x["text"])})
 
 
 class EmailDraft(BaseModel):

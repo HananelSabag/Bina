@@ -16,6 +16,11 @@ def note_line(n: dict) -> str:
     return f"#{n['id']} ({when}) {head}{n['text']}"
 
 
+def note_item(n: dict) -> dict:
+    """A note as the app shows it."""
+    return {"id": n["id"], "title": n["title"], "text": n["text"], "at": n["updated_at"]}
+
+
 class AddNote(BaseModel):
     text: str = Field(min_length=1, max_length=4000, description="The note, in the user's own words and language")
     title: str = Field(default="", max_length=120, description="Optional short title")
@@ -23,7 +28,7 @@ class AddNote(BaseModel):
 
 async def add_note(a: AddNote, ctx: Context) -> Result:
     n = ctx.store.add_note(a.text.strip(), a.title.strip())
-    return Result(f"Saved as note #{n['id']}.", f"נשמרה הערה #{n['id']}")
+    return Result(f"Saved as note #{n['id']}.", f"נשמרה הערה #{n['id']}", data={"kind": "note", "item": note_item(n)})
 
 
 def add_note_preview(a: AddNote, ctx: Context) -> Preview:
@@ -40,8 +45,9 @@ async def find_notes(a: FindNotes, ctx: Context) -> Result:
     found = ctx.store.find_notes(a.query.strip(), a.limit)
     if not found:
         what = f" matching {a.query!r}" if a.query.strip() else ""
-        return Result(f"No notes{what}.", "לא נמצאו הערות")
-    return Result("\n".join(note_line(n) for n in found), f"נמצאו {len(found)} הערות" if len(found) > 1 else "נמצאה הערה אחת")
+        return Result(f"No notes{what}.", "לא נמצאו הערות", data={"kind": "notes", "items": []})
+    return Result("\n".join(note_line(n) for n in found), f"נמצאו {len(found)} הערות" if len(found) > 1 else "נמצאה הערה אחת",
+                  data={"kind": "notes", "items": [note_item(n) for n in found]})
 
 
 class DeleteNote(BaseModel):

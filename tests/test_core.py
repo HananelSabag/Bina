@@ -596,6 +596,16 @@ class AgendaApiTest(ServerBase):
         self.assertTrue(cam["confirm"] and cam["card"]["needs_code"])
         self.assertEqual(self.client.post("/api/tools/camera_photo/run", json={"args": {}, "code": "0000"},
                                           headers=self.auth()).status_code, 403)
+        # 2.12: a number the model made up is refused at run; the one he typed goes through (the rule of 21.11)
+        soon = time.strftime("%Y-%m-%dT08:00", time.localtime(time.time() + 3 * 86400))
+        msg = {"to": "0501234567", "idea": "בוקר טוב", "when": soon}
+        refused = self.client.post("/api/tools/schedule_message/run", json={"args": msg, "text": "תשלחי לדנה בוקר טוב"},
+                                   headers=self.auth())
+        self.assertEqual(refused.status_code, 422)
+        self.assertIn("המספר", refused.json()["detail"])  # refused for the number, not for something else
+        typed = self.client.post("/api/tools/schedule_message/run", json={"args": msg, "text": "בוקר טוב ל-050-1234567"},
+                                 headers=self.auth())
+        self.assertEqual(typed.status_code, 200, typed.text)
         self.assertEqual(self.client.get("/api/tools").status_code, 401)
 
     def test_notes_are_listed_and_deleted(self) -> None:

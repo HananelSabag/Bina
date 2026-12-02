@@ -7,11 +7,13 @@
 // header (the full control room stays on the computer).
 
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { isNativeApp } from './api'
 import { useBack } from './back'
 import { listen, type TaskTarget } from './bus'
 import { Chat, ModelChoices } from './Chat'
+import { CauseCtx, useCause } from './connection'
+import { ConnectionNote } from './ConnectionNote'
 import { useBina } from './context'
 import { Home } from './Home'
 import { IconChat, IconClock, IconGear, IconLaptop, IconMoon, IconPhone, IconPlus, IconSearch, IconSpark, IconSun, IconToday, IconTrash, IconX } from './icons'
@@ -19,10 +21,9 @@ import type { ConversationSummary } from './protocol'
 import { Rosette } from './Rosette'
 import { statusOf } from './status'
 import { isTaskChat, type TaskBrief } from './taskChat'
-import { Tasks } from './Tasks'
-import { ToolSheet } from './ToolSheet'
+import { type PlanNew, Tasks } from './Tasks'
+import { ToolSheets } from './ToolSheet'
 import { ToolsView } from './ToolsView'
-import { type ToolOpen, useTools } from './tools'
 import { useWaiting } from './waiting'
 import './shell.css'
 
@@ -101,6 +102,7 @@ interface Props {
   tab: Tab
   setTab: (t: Tab) => void
   planTarget: TaskTarget | null
+  planNew: PlanNew | null
   onAsk: (prompt: string, conversationId?: string, brief?: TaskBrief) => void
   theme: 'dark' | 'light'
   onTheme: () => void
@@ -110,26 +112,14 @@ interface Props {
   onControl: () => void
 }
 
-export function Shell({ tab, setTab, planTarget, onAsk, theme, onTheme, onSettings, onDevices, onSearch, onControl }: Props) {
+export function Shell({ tab, setTab, planTarget, planNew, onAsk, theme, onTheme, onSettings, onDevices, onSearch, onControl }: Props) {
   const { state } = useBina()
   const waiting = useWaiting()
-  const st = statusOf(state)
+  const cause = useCause()
+  const st = statusOf(state, cause)
   const [sheet, setSheet] = useState<null | 'status' | 'convs'>(null)
-  const close = () => setSheet(null)
+  const close = useCallback(() => setSheet(null), [])
   useEffect(() => listen('bina:compose', () => setTab('chat')), [setTab])
-  const tools = useTools()
-  const [toolOpen, setToolOpen] = useState<ToolOpen & { key: number } | null>(null)
-  useEffect(() => listen('bina:tool', (d) => {
-    setSheet(null)
-    setToolOpen({ ...(typeof d === 'string' ? { name: d } : d), key: Date.now() })
-  }), [])
-  const tool = toolOpen ? tools?.find((t) => t.name === toolOpen.name) ?? null : null
-  // a shortcut runs by itself only right after the tap: if the tool list arrives later, the sheet just opens
-  useEffect(() => {
-    if (!toolOpen?.auto) return
-    const t = setTimeout(() => setToolOpen((o) => o && { ...o, auto: false }), 3000)
-    return () => clearTimeout(t)
-  }, [toolOpen])
   const count = waiting.items.length
   const control = isNativeApp ? undefined : onControl
 
@@ -141,7 +131,7 @@ export function Shell({ tab, setTab, planTarget, onAsk, theme, onTheme, onSettin
     </button>
   )
 
-  return (
+  return (<CauseCtx value={cause}>
     <div className="shell" data-tab={tab}>
       <header className="shell-head">
         {who('head-who')}
@@ -172,18 +162,15 @@ export function Shell({ tab, setTab, planTarget, onAsk, theme, onTheme, onSettin
         <section className="shell-view v-today" aria-label="היום"><Home waiting={waiting} onTab={setTab} /></section>
         <section className="shell-view v-chat" aria-label="שיחה"><Chat onMenu={() => setSheet('convs')} /></section>
         {tab === 'plan' && <section className="shell-view v-plan" aria-label="לו״ז">
-          <Tasks target={planTarget} onClose={() => setTab('today')} onAsk={onAsk} /></section>}
+          <Tasks target={planTarget} create={planNew} onClose={() => setTab('today')} onAsk={onAsk} /></section>}
         {tab === 'tools' && <section className="shell-view v-tools" aria-label="כלים"><ToolsView onControl={control} /></section>}
       </main>
 
-      <AnimatePresence>
-        {tool && toolOpen && <ToolSheet key={toolOpen.key} entry={tool} initialText={toolOpen.text}
-          auto={!!toolOpen.auto}
-          onClose={() => setToolOpen(null)} />}
-      </AnimatePresence>
+      <ToolSheets onOpen={close} />
       <AnimatePresence>
         {sheet === 'status' && <Sheet key="status" label="בינה" onClose={close}>
           <div className="status-big"><Rosette state={st.rosette} size={64} /><span><b>{st.word}</b><span>{st.line}</span></span></div>
+          <ConnectionNote />
           <div className="menu-plain"><ModelChoices onPick={undefined} /></div>
           <div className="sheet-links">
             <button type="button" onClick={() => { close(); onTheme() }}>{theme === 'dark' ? <IconSun width={18} height={18} /> : <IconMoon width={18} height={18} />}{theme === 'dark' ? 'מצב יום' : 'מצב ערב'}</button>
@@ -197,5 +184,5 @@ export function Shell({ tab, setTab, planTarget, onAsk, theme, onTheme, onSettin
         </Sheet>}
       </AnimatePresence>
     </div>
-  )
+  </CauseCtx>)
 }

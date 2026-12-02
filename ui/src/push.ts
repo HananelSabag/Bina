@@ -45,7 +45,9 @@ async function initPush(): Promise<void> {
   await PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
     const data = a.notification.data as {
       conversation_id?: string; wa?: string; screen?: string; section?: string; reminder_id?: string; run_id?: string; id?: string
+      tool_run?: string
     } | undefined
+    if (data?.screen === 'tool-run' && data.tool_run) { emit('bina:run', data.tool_run); return }
     if (data?.section === 'tasks' || data?.screen === 'tasks') {
       emit('bina:tasks', taskTarget('run', data.run_id) ?? taskTarget('reminder', data.reminder_id ?? data.id))
       return

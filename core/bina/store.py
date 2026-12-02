@@ -171,6 +171,31 @@ CREATE TABLE IF NOT EXISTS memory_reviews (
     reviewed_upto   REAL NOT NULL
 );
 
+-- Tools run straight from the app (runs.py, 2.12): the run lives here and not in the open sheet, so closing the
+-- sheet, the app or the phone's screen loses nothing. Kept for a month, a hundred at most.
+CREATE TABLE IF NOT EXISTS tool_runs (
+    id          TEXT PRIMARY KEY,
+    tool        TEXT NOT NULL,
+    title       TEXT NOT NULL,
+    text        TEXT NOT NULL DEFAULT '',   -- what the owner typed
+    args        TEXT NOT NULL DEFAULT '',   -- JSON, once they are known
+    state       TEXT NOT NULL,              -- preparing | confirm | running | done | failed | cancelled
+    note        TEXT NOT NULL DEFAULT '',   -- what is happening now, in Hebrew
+    card        TEXT NOT NULL DEFAULT '',   -- JSON: what he is asked to confirm
+    result      TEXT NOT NULL DEFAULT '',   -- JSON: display, text, data, file, untrusted
+    error       TEXT NOT NULL DEFAULT '',
+    detail      TEXT NOT NULL DEFAULT '',   -- the technical error behind `error`
+    fix         TEXT NOT NULL DEFAULT '',
+    device_id   TEXT NOT NULL DEFAULT '',   -- who started it
+    parent      TEXT NOT NULL DEFAULT '',   -- the run this one opened something from (a file, an email)
+    fresh       INTEGER NOT NULL DEFAULT 0, -- Claude: this one began a new conversation
+    seen        INTEGER NOT NULL DEFAULT 0,
+    created_at  REAL NOT NULL,
+    updated_at  REAL NOT NULL,
+    finished_at REAL
+);
+CREATE INDEX IF NOT EXISTS tool_runs_by_time ON tool_runs(created_at DESC);
+
 CREATE TABLE IF NOT EXISTS files (
     id         TEXT PRIMARY KEY,
     name       TEXT NOT NULL,
@@ -483,6 +508,12 @@ class Store:
                 rows = self._db.execute("SELECT * FROM notes ORDER BY updated_at DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
 
+    def update_note(self, note_id: int, text: str, title: str) -> dict[str, Any] | None:
+        with self._lock, self._db:
+            self._db.execute("UPDATE notes SET text = ?, title = ?, updated_at = ? WHERE id = ?",
+                             (text, title, time.time(), note_id))
+        return self.get_note(note_id)
+
     def delete_note(self, note_id: int) -> bool:
         with self._lock, self._db:
             cur = self._db.execute("DELETE FROM notes WHERE id = ?", (note_id,))
@@ -699,6 +730,70 @@ class Store:
         return dict(row) if row else None
 
     # reminders
+
+    # tools run straight from the app (runs.py)
+
+    _RUN_JSON = ("args", "card", "result")
+    _RUN_COLUMNS = frozenset({"args", "state", "note", "card", "result", "error", "detail", "fix", "seen", "finished_at"})
+
+    def _run_row(self, row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        r = dict(row)
+        for k in self._RUN_JSON:
+            r[k] = json.loads(r[k]) if r[k] else None
+        return {**r, "fresh": bool(r["fresh"]), "seen": bool(r["seen"])}
+
+    def add_tool_run(self, run_id: str, tool: str, title: str, text: str, device_id: str, parent: str = "",
+                     fresh: bool = False) -> dict[str, Any]:
+        now = time.time()
+        with self._lock, self._db:
+            self._db.execute("INSERT INTO tool_runs (id, tool, title, text, state, device_id, parent, fresh, created_at, "
+                             "updated_at) VALUES (?, ?, ?, ?, 'preparing', ?, ?, ?, ?, ?)",
+                             (run_id, tool, title, text, device_id, parent, int(fresh), now, now))
+        return self.get_tool_run(run_id)  # type: ignore[return-value]
+
+    def get_tool_run(self, run_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            return self._run_row(self._db.execute("SELECT * FROM tool_runs WHERE id = ?", (run_id,)).fetchone())
+
+    def set_tool_run(self, run_id: str, *, only_from: tuple[str, ...] = (), **fields: Any) -> dict[str, Any] | None:
+        """Change a run. With `only_from`, only when it's in one of those states (two taps, two devices: the first
+        one wins); None when it wasn't."""
+        if bad := set(fields) - self._RUN_COLUMNS:
+            raise ValueError(f"not a tool run's column: {bad}")
+        values = {k: (json.dumps(v, ensure_ascii=False) if v is not None else "") if k in self._RUN_JSON else v
+                  for k, v in fields.items()}
+        where = f" AND state IN ({','.join('?' * len(only_from))})" if only_from else ""
+        with self._lock, self._db:
+            n = self._db.execute(f"UPDATE tool_runs SET {', '.join(f'{k} = ?' for k in values)}, updated_at = ? "
+                                 f"WHERE id = ?{where}", (*values.values(), time.time(), run_id, *only_from)).rowcount
+        return self.get_tool_run(run_id) if n else None
+
+    def tool_runs(self, limit: int = 40, tool: str = "") -> list[dict[str, Any]]:
+        """Newest first."""
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM tool_runs" + (" WHERE tool = ?" if tool else "")
+                                    + " ORDER BY created_at DESC, rowid DESC LIMIT ?", (*((tool,) if tool else ()), limit)).fetchall()
+        return [self._run_row(r) for r in rows]  # type: ignore[misc]
+
+    def open_tool_runs(self) -> list[dict[str, Any]]:
+        """What the owner can still act on or hasn't read: running, waiting for his OK, or finished unseen."""
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM tool_runs WHERE state IN ('preparing', 'running', 'confirm') OR "
+                                    "(state IN ('done', 'failed') AND seen = 0) ORDER BY created_at DESC, rowid DESC LIMIT 60").fetchall()
+        return [self._run_row(r) for r in rows]  # type: ignore[misc]
+
+    def delete_tool_runs(self, run_id: str = "") -> int:
+        """One finished run, or all of them."""
+        with self._lock, self._db:
+            return self._db.execute("DELETE FROM tool_runs WHERE state IN ('done', 'failed', 'cancelled')"
+                                    + (" AND id = ?" if run_id else ""), (run_id,) if run_id else ()).rowcount
+
+    def prune_tool_runs(self, before: float, keep: int) -> None:
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM tool_runs WHERE state IN ('done', 'failed', 'cancelled') AND (created_at < ? OR id "
+                             "NOT IN (SELECT id FROM tool_runs ORDER BY created_at DESC, rowid DESC LIMIT ?))", (before, keep))
 
     def add_reminder(self, text: str, due_at: float, conversation_id: str | None = None, repeat: str = "",
                      send_to: str = "", compose: str = "", alarm: bool = False, series: int = 0,

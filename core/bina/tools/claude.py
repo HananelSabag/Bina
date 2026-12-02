@@ -80,17 +80,20 @@ def _ask(exe: Path, room: Path, question: str, role: str = ROLE, state_name: str
         p = subprocess.run(args, cwd=room, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=TIMEOUT_S, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
     except subprocess.TimeoutExpired:
-        raise ToolError(f"Claude didn't answer within {TIMEOUT_S} seconds") from None
+        raise ToolError(f"Claude didn't answer within {TIMEOUT_S} seconds",
+                        f"Claude לא ענה תוך {TIMEOUT_S // 60} דקות. אפשר לנסות שוב, או לשאול בקצרה.", "retry") from None
     try:
         out = json.loads(p.stdout)
     except ValueError:
-        raise ToolError(f"Claude's CLI gave no answer: {(p.stderr or p.stdout).strip()[:200]}") from None
+        raise ToolError(f"Claude's CLI gave no answer: {(p.stderr or p.stdout).strip()[:200]}",
+                        "Claude לא החזיר תשובה. אפשר לנסות שוב.", "retry") from None
     text = str(out.get("result") or "")
     if out.get("is_error"):
         if "authenticat" in text.lower() or "401" in text or "login" in text.lower():
             raise ToolError("Claude's CLI on this computer isn't signed in. Tell the user: open a terminal, run "
-                            "`claude`, and sign in (/login) once")
-        raise ToolError(f"Claude didn't answer: {text[:200]}")
+                            "`claude`, and sign in (/login) once",
+                            "Claude במחשב לא מחובר לחשבון. פותחים במחשב terminal, מריצים claude, ומתחברים פעם אחת עם /login.")
+        raise ToolError(f"Claude didn't answer: {text[:200]}", "Claude לא ענה. ייתכן שנגמרה המכסה, או שאין אינטרנט במחשב.", "retry")
     state.write_text(json.dumps({"id": out.get("session_id") or session}), encoding="utf-8")
     return text, out.get("session_id") or session
 
@@ -104,15 +107,16 @@ async def ask_claude(a: AskClaude, ctx: Context) -> Result:
 
 
 DIRECT_STATE = "direct-session.json"
+NO_CLI = "Claude Code לא מותקן במחשב (או שבינה לא מוצאת אותו)."
 
 
 async def ask_direct(question: str, ctx: Context, fresh: bool = False) -> Result:
     """The owner and Claude, with no model in between (30.11, the app's Claude tool): his own words go to Claude, and
     Claude's answer comes back to him as-is. Its own ongoing conversation, apart from the one Bina keeps with Claude;
-    `fresh` starts a new one."""
+    `fresh` starts a new one. One at a time (runs.py holds the lock): two would resume the same session."""
     exe = find_cli()
     if exe is None:
-        raise ToolError("Claude's CLI isn't installed on this computer")
+        raise ToolError("Claude's CLI isn't installed on this computer", NO_CLI)
     room = _room(ctx)
     if fresh:
         (room / DIRECT_STATE).unlink(missing_ok=True)

@@ -1,12 +1,14 @@
 // "מחכה לך" (28.11): everything that waits for the owner, in one list. It replaces the banner over every screen,
 // the "לטיפול" section and the results inbox: approvals (any conversation), reminders that went off, WhatsApp
-// messages she wrote, and task results he hasn't read. Same item, same words, wherever it shows.
+// messages she wrote, task results he hasn't read, and (2.12) tools he ran: a card that waits for his OK, and a result
+// he hasn't seen. Same item, same words, wherever it shows.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api'
 import { useBina } from './context'
 import type { NoteKind } from './engraving'
-import type { Approval, BinaInbox, Contact, Reminder } from './protocol'
+import type { Approval, BinaInbox, Contact, Reminder, ToolRun } from './protocol'
+import { isViewed, runTitle } from './runs'
 
 export interface WaitingItem {
   key: string
@@ -18,6 +20,7 @@ export interface WaitingItem {
   approval?: Approval
   reminder?: Reminder
   result?: BinaInbox['sent'][number]
+  run?: ToolRun
   failed?: boolean
 }
 
@@ -85,8 +88,15 @@ export function useWaiting() {
       if (x.kind !== 'task' || seen.has(x.key) || now - x.at > RESULT_WINDOW_S) continue
       list.push({ key: `t:${x.key}`, kind: 'task', label: 'משימה', title: x.title, detail: x.body, at: x.at, result: x })
     }
+    for (const r of Object.values(state.runs)) {
+      if (r.parent || isViewed(r.id)) continue
+      const at = r.finished_at ?? r.updated_at
+      if (r.state === 'confirm' && r.card) list.push({ key: `u:${r.id}:confirm`, kind: 'approval', label: 'מחכה לאישור', title: r.title, detail: r.text, at, run: r })
+      else if (r.state === 'done' && !r.seen) list.push({ key: `u:${r.id}`, kind: 'task', label: r.text ? `${r.title} · התוצאה מוכנה` : 'התוצאה מוכנה', title: runTitle(r), detail: r.display, at, run: r })
+      else if (r.state === 'failed' && !r.seen) list.push({ key: `u:${r.id}`, kind: 'task', label: r.text ? `${r.title} · לא הצליח` : 'לא הצליח', title: runTitle(r), detail: r.error, at, failed: true, run: r })
+    }
     return list.filter((x) => !gone.has(x.key)).sort((a, b) => b.at - a.at)
-  }, [state.approvals, state.alerts, results, contacts, seen, gone, now])
+  }, [state.approvals, state.alerts, state.runs, results, contacts, seen, gone, now])
 
   // something new buzzes once while the app is in front (the phone's own sound belongs to the notification)
   const buzzed = useRef<Set<string>>(new Set())

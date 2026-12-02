@@ -73,9 +73,10 @@ def powershell(script: str, timeout: float, wrap: bool = True) -> tuple[int, str
                             "-EncodedCommand", encoded], capture_output=True, timeout=timeout, cwd=Path.home(),
                            stdin=subprocess.DEVNULL, creationflags=NO_WINDOW, env=_env())
     except subprocess.TimeoutExpired:
-        raise ToolError(f"the command ran longer than {timeout:.0f}s and was stopped") from None
+        raise ToolError(f"the command ran longer than {timeout:.0f}s and was stopped",
+                        f"לקח יותר מ-{timeout:.0f} שניות, ונעצר.") from None
     except FileNotFoundError:
-        raise ToolError("PowerShell isn't available on this computer") from None
+        raise ToolError("PowerShell isn't available on this computer", "PowerShell לא זמין במחשב.") from None
     out = (p.stdout + p.stderr).decode("utf-8", errors="replace").strip()
     return p.returncode, out
 
@@ -92,29 +93,34 @@ def gpu_reading() -> dict | None:
         return None
 
 
-def _gpu() -> str:
-    g = gpu_reading()
+def _gpu(g: dict | None) -> str:
     if not g:
         return "GPU: no reading (nvidia-smi didn't answer)"
     return f"GPU: {g['name']}, VRAM {g['used_mib']}/{g['total_mib']} MiB, {g['temp_c']}°C, {g['busy']}% busy"
 
 
-def _status() -> str:
+def _status() -> tuple[str, dict]:
+    """(for the model, for the app)"""
     code, out = powershell(STATUS_PS, 30)
     try:
         s = json.loads(out[out.index("{"):])
     except ValueError:
-        raise ToolError(f"couldn't read the system state: {out[:300]}") from None
+        raise ToolError(f"couldn't read the system state: {out[:300]}", "לא הצלחתי לקרוא את מצב המחשב. אפשר לנסות שוב.", "retry") from None
+    gpu = gpu_reading()
     lines = [f"{s['os']}, running since {s['boot']}",
              f"CPU: {s['cpu']}% busy",
              f"RAM: {s['mem_total_gb'] - s['mem_free_gb']:.1f} of {s['mem_total_gb']} GB used",
-             _gpu()]
+             _gpu(gpu)]
     if b := s.get("battery"):
         lines.append(f"Battery: {b['percent']}%, {'on AC power' if b['status'] == 2 else 'on battery'}")
     lines.append("Disks: " + ", ".join(f"{d['drive']} {d['free_gb']} GB free of {d['size_gb']}" for d in s["disks"]))
     lines.append("Using the most memory: " + ", ".join(f"{p['name']} {p['mem_mb']} MB" for p in s["top"]))
     lines.append(f"(checked at {datetime.now():%H:%M})")
-    return "\n".join(lines)
+    b = s.get("battery")
+    data = {"kind": "system", "os": s["os"], "boot": s["boot"], "cpu": s["cpu"], "mem_total": s["mem_total_gb"],
+            "mem_used": round(s["mem_total_gb"] - s["mem_free_gb"], 1), "gpu": gpu, "disks": s["disks"], "top": s["top"],
+            "battery": {"percent": b["percent"], "charging": b["status"] == 2} if b else None, "at": datetime.now().timestamp()}
+    return "\n".join(lines), data
 
 
 class SystemStatus(BaseModel):
@@ -122,7 +128,8 @@ class SystemStatus(BaseModel):
 
 
 async def system_status(a: SystemStatus, ctx: Context) -> Result:
-    return Result(await asyncio.to_thread(_status), "מצב המחשב")
+    text, data = await asyncio.to_thread(_status)
+    return Result(text, "מצב המחשב", data=data)
 
 
 SCREENSHOT_PS = r"""
@@ -145,13 +152,14 @@ class TakeScreenshot(BaseModel):
 
 def _screenshot(ctx: Context) -> tuple[Path, str]:
     if not ctx.inbox:
-        raise ToolError("there's no inbox folder to save it in (bina.toml, [tools] inbox)")
+        raise ToolError("there's no inbox folder to save it in (bina.toml, [tools] inbox)", "אין תיקייה לשמור בה (inbox ב-bina.toml).")
     folder = ctx.inbox / datetime.now().strftime("%Y-%m")
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"screen-{datetime.now():%Y-%m-%d-%H%M%S}.png"
     code, out = powershell(SCREENSHOT_PS.replace("__PATH__", str(path).replace("'", "''")), 30)
     if not path.exists():
-        raise ToolError("the screen couldn't be captured (it may be locked or asleep)" + (f": {out[:200]}" if out else ""))
+        raise ToolError("the screen couldn't be captured (it may be locked or asleep)" + (f": {out[:200]}" if out else ""),
+                        "לא הצלחתי לצלם את המסך. ייתכן שהמחשב נעול או ישן.", "retry")
     return path, out.strip().splitlines()[-1] if out.strip() else ""
 
 
@@ -303,7 +311,8 @@ class RunCommand(BaseModel):
 def run_command_preview(a: RunCommand, ctx: Context) -> Preview:
     if m := BLOCKED.search(a.command):
         raise ToolError(f"{m.group(2)!r} is never run from the chat (disks, boot, security settings, user accounts); "
-                        "tell the user to do it themselves if they really need it")
+                        "tell the user to do it themselves if they really need it",
+                        f"הפקודה חסומה: ״{m.group(2).strip()}״ לא רצה מהאפליקציה (דיסקים, אתחול, אבטחה, משתמשים). אם צריך, מריצים אותה ידנית במחשב.")
     why = [f"לפי בינה: {clip(a.why, 200)}"] if a.why.strip() else []
     return Preview(why + ["תרוץ ב-PowerShell, בתיקיית המשתמש, בלי הרשאות מנהל"], code=a.command,
                    danger=DANGER_TEXT if DANGER.search(a.command) else None)
@@ -312,10 +321,12 @@ def run_command_preview(a: RunCommand, ctx: Context) -> Preview:
 async def run_command(a: RunCommand, ctx: Context) -> Result:
     run_command_preview(a, ctx)  # the block list holds even if a preview was skipped somehow
     code, out = await asyncio.to_thread(powershell, a.command, 90)
-    if len(out) > OUTPUT_LIMIT:
-        out = out[:OUTPUT_LIMIT] + f"\n(cut: {len(out):,} characters in all)"
+    total = len(out)
+    if total > OUTPUT_LIMIT:
+        out = out[:OUTPUT_LIMIT] + f"\n(cut: {total:,} characters in all)"
     # the command heads the result: in the chat it shows what ran (a read-only one has no card)
-    return Result(f"PS> {a.command}\nexit code {code}\n{out or '(no output)'}", "בוצע" if code == 0 else f"הסתיים עם קוד {code}")
+    return Result(f"PS> {a.command}\nexit code {code}\n{out or '(no output)'}", "בוצע" if code == 0 else f"הסתיים עם קוד {code}",
+                  data={"kind": "command", "command": a.command, "code": code, "out": out[:OUTPUT_LIMIT], "total": total})
 
 
 TOOLS = [

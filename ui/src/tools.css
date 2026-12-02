@@ -65,3 +65,61 @@
 .tool-send > span { font-size: 13.5px; color: var(--ink-2); font-weight: 600; margin-inline-end: 2px; }
 .row.recent { cursor: default; }
 .row.recent:active { background: none; }
+
+/* ---------- 2.12: a tool from the tap to the result ---------- */
+.sheet.tool-sheet { padding-top: 0; }
+.tool-sheet:focus { outline: none; }
+.tool-page { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tool-page > * { min-width: 0; }
+.tool-page .sheet-head { position: sticky; top: 0; z-index: 2; gap: 4px; margin: 0 -16px -4px; padding: 10px 16px 6px; background: var(--sheet); }
+.tool-page .sheet-head h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-back { margin-inline-start: -10px; }
+.sheet-back svg { rotate: -90deg; }
+.tool-words { position: relative; display: grid; gap: 6px; }
+.tool-words:has(.tool-mic) .tool-input { padding-left: 54px; } /* physical: the text's own direction follows its words */
+.tool-mic { position: absolute; inset-inline-end: 4px; top: 4px; background: transparent; border-color: transparent; color: var(--note); }
+.tool-mic[aria-pressed='true'] { color: var(--note-fg); background: var(--note); }
+.run-q { margin: 0; padding: 10px 14px; border-radius: var(--r); background: var(--paper); box-shadow: 0 0 0 1px var(--rule) inset; color: var(--ink-2);
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 132px; overflow-y: auto; }
+.tool-working b { display: block; font-size: 16px; color: var(--ink); }
+.tool-working small { font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.run-failed { display: grid; gap: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--paper); box-shadow: 0 0 0 1px var(--rule) inset; }
+.run-failed > p { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.run-failed > p svg { flex: none; margin-top: 2px; color: var(--error); }
+.run-failed details summary { min-height: 32px; color: var(--ink-2); font-size: 13.5px; cursor: pointer; }
+.run-failed details pre { margin: 6px 0 0; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+.tool-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.tool-chip.quiet { background: transparent; box-shadow: 0 0 0 1px var(--rule) inset; color: var(--ink); }
+.tool-chip:disabled { opacity: .55; cursor: default; }
+.tool-link { text-align: start; align-self: flex-start; }
+.claude-thread { max-height: none; overflow: visible; }
+.claude-a { overflow-wrap: anywhere; overflow-x: auto; }
+.claude-a table { border-collapse: collapse; }
+.claude-a :is(th, td) { padding: 6px 12px; border-bottom: 1px solid var(--rule); text-align: start; }
+.claude-a pre { overflow-x: auto; padding: 10px 12px; border-radius: var(--r-sm); background: var(--code-bg); direction: ltr; text-align: left; }
+.icon-btn.quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
+button.row-main { text-align: start; min-height: 44px; }
+.row.recent .row-main b, .row.running .row-main b { text-align: right; } /* an English command sits with the rest of the list */
+.row-main small.bad { color: var(--error); }
+.row.recent { padding: 6px 2px; }
+.row.recent.unread .row-main b::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-inline-start: 7px; border-radius: 50%; background: var(--note); vertical-align: middle; }
+.row .row-time { min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.row .row-go { rotate: 90deg; color: var(--ink-2); }
+.row.running .rosette { color: var(--note); }
+.row.suggest { margin-top: 12px; border-top: 1px solid var(--rule); }
+.offline-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; margin: 12px 0 2px; padding: 14px 16px; border-radius: var(--r);
+  background: var(--sheet); box-shadow: 0 0 0 1px var(--rule) inset; }
+.sheet .offline-note { margin: 0; background: var(--paper); }
+.offline-note > svg { margin-top: 2px; color: var(--error); }
+.offline-note b { display: block; font-size: 16px; }
+.offline-note small { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.45; }
+.offline-note .tool-chip { grid-column: 2; justify-self: start; margin-top: 6px; }
+.tile.off { background: transparent; color: var(--ink-2); }
+.tile.off svg { color: var(--ink-3); }
+.scrim:has(+ .dialog-wrap) { z-index: 59; } /* Settings opened from a sheet goes over it */
+.task-allowed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.task-allowed { margin: 2px 0 12px; }
+.day-pick.wide { width: auto; padding-inline: 14px; border-radius: 99px; }
+@media (min-width: 900px) {
+  .sheet.tool-sheet { width: 560px; max-height: 80vh; }
+}

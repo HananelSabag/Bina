@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.provider.AlarmClock;
 import android.provider.MediaStore;
@@ -155,6 +158,26 @@ public class OutsidePlugin extends Plugin {
         String url = call.getString("url", "");
         if (openWhatsApp(getContext(), url)) call.resolve();
         else call.reject("not a WhatsApp link, or WhatsApp isn't installed");
+    }
+
+    /** Is the phone on a network, and is a VPN (Tailscale) up: for saying why the computer can't be reached. */
+    @PluginMethod
+    @SuppressWarnings("deprecation") // getAllNetworks: the one-off question this is; a callback would be for watching
+    public void network(PluginCall call) {
+        boolean online = false, vpn = false, wifi = false;
+        ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm != null) {
+            for (Network n : cm.getAllNetworks()) {
+                NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                if (c == null) continue;
+                if (c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) vpn = true;
+                else if (c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                    online = true;
+                    if (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) wifi = true;
+                }
+            }
+        }
+        call.resolve(new JSObject().put("online", online).put("vpn", vpn).put("wifi", wifi));
     }
 
     /** Another app by its package (Waze, Spotify...), or a web/intent link when there's no package. */

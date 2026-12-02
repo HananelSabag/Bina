@@ -55,5 +55,8 @@ Reduced motion turns all of it off.
 ## Tools (30.11)
 
 - **ToolsView** (`ToolsView.tsx`): the Claude tile in the ink on top, then the tools in groups (המחשב · לזמן · מידע · זיכרון · יצירה) as tiles.
-- **ToolSheet** (`ToolSheet.tsx`, `tools.css`): input → (the tool's own card, in the ink with the approval engraving, when a model filled it in or it needs the camera code) → output. Output: the Hebrew line, the data where it is the payload, images/pages as cards. Claude keeps a short thread of its own.
+- **ToolSheets** (`ToolSheet.tsx`, `tools.css`): one sheet, a stack of pages. The tool (its input, or why it can't run and the button that fixes that) → the run (rosette turning, what is happening, how long; "אפשר לסגור") → the tool's own card, in the ink with the approval engraving, when he has to see what will run → the result. A page opened from a result goes on top of it, and back (the chevron, the phone's gesture, Escape) returns. Claude is a thread, kept on the computer.
+- **Outcome** (`Outcome.tsx`, `outcome.css`): a view per kind of result, on hairline rows; the actions are `.tool-chip`s under what they act on. A saved thing can be edited or deleted there, a scheduled one leads to the schedule, a file opens or downloads from its row. Units and paths inside Hebrew go in `<bdi>`.
+- **What went wrong** (`Trouble`): the words, the one button that puts it right filled in ink, technical words folded away. Red is only the icon.
+- **At a glance**: Home has "רצים עכשיו" (a turning rosette per run) above "מחכה לך" (cards to approve, results unread); the header says עובדת. **ConnectionNote** names the cause of being offline (Tailscale off, no internet, network blocked, the computer asleep, Bina not running) and what to do.
 - The icon (`ui/scripts/make_icons.py`): a white rosette on a sky square, deep blue at the top.

@@ -94,7 +94,7 @@ the model so the GPU is free for games, and the core keeps running.
                                               └───────┬──────────────────────────────┬─────────────────┘
                                                       │ OpenAI-compatible, streaming │
                                                       ▼                              ▼
-                                           llama-server (fast | smart | Pearl)   data folder outside
+                                           llama-server (one of five models)     data folder outside
                                            127.0.0.1 only                         the repo
 ```
 
@@ -122,6 +122,8 @@ The hardware drove most of the design: an RTX 3060 Laptop (6 GB VRAM), 32 GB of 
 | **fast** | Qwen3.5-4B, Q4_K_M | Fully on the GPU, ~4 GB with a 32K context | Quick answers in about a second |
 | **smart** | Qwen3.6-35B-A3B (MoE), IQ4_XS, + vision | Attention on the GPU, all 256 experts in system RAM, ~3.4 GB VRAM | The default: best Hebrew and tool use |
 | **Pearl** | Gemma 4 E4B, Q4_0 | llama.cpp fits it to the free VRAM | Good Hebrew for its size, with a lean prompt |
+| **Gemma 26B** | Gemma 4 26B A4B (MoE), UD-Q4_K_M | Attention on the GPU, all experts in system RAM | Optional, ~18 tok/s; being compared with smart |
+| **Dicta 12B** | DictaLM 3.0 Nemotron 12B, Q4_K_M | llama.cpp fits what it can to the free VRAM | Optional, trained for Hebrew, slow (~4 tok/s) |
 
 What the measurements in [lab/01-inference](lab/01-inference/README.md) showed:
 
@@ -170,6 +172,8 @@ D:/AI/llama.cpp/b12359/          llama.cpp, Windows CUDA build
 D:/AI/models/Qwen3.5-4B/         fast
 D:/AI/models/Qwen3.6-35B-A3B/    smart (+ mmproj for vision)
 D:/AI/models/Gemma-4-E4B/        Pearl (optional)
+D:/AI/models/Gemma-4-26B-A4B/    Gemma 26B (optional)
+D:/AI/models/DictaLM-3.0-Nemotron-12B/   Dicta 12B (optional)
 ```
 
 Python is managed with [uv](https://docs.astral.sh/uv/), the UI needs Node 20+:

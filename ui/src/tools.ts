@@ -1,54 +1,61 @@
 // The tools the app runs directly (core/bina/direct.py, 30.11): shared by the Tools tab, the home screen's
-// shortcuts and the tool sheet. Reloaded every time the connection opens (a tool switched off in the control room
-// drops out), with a few retries when the core doesn't answer.
+// shortcuts and the tool sheet. Reloaded every time the connection opens, with a few retries when the core doesn't
+// answer. A tool switched off in the control room stays in the list, marked (2.12).
 
 import { useEffect, useState } from 'react'
 import { api, type ToolEntry } from './api'
 import { useBina } from './context'
 
-let cache: ToolEntry[] | null = null
+interface Tools { list: ToolEntry[] | null; failed: boolean }
+
+let now: Tools = { list: null, failed: false }
 let loading = false
-const listeners = new Set<(list: ToolEntry[]) => void>()
+const listeners = new Set<(t: Tools) => void>()
+const set = (t: Tools) => { now = t; listeners.forEach((fn) => fn(t)) }
 
 function load(tries = 3): void {
   if (loading) return
   loading = true
-  api.tools().then((rows) => {
-    cache = rows
-    listeners.forEach((fn) => fn(rows))
-  }, () => {
+  api.tools().then((list) => set({ list, failed: false }), () => {
     if (tries > 1) setTimeout(() => load(tries - 1), 4000)
+    else set({ ...now, failed: true })
   }).finally(() => { loading = false })
 }
 
-export function useTools(): ToolEntry[] | null {
+/** After something about a tool changed (it was switched on, the mail was connected). */
+export const reloadTools = () => load(1)
+
+export function useTools(): Tools {
   const { state } = useBina()
-  const [list, setList] = useState<ToolEntry[] | null>(cache)
+  const [tools, setTools] = useState<Tools>(now)
   const online = state.connection === 'open'
   useEffect(() => {
-    listeners.add(setList)
+    listeners.add(setTools)
     if (online) load()
-    return () => { listeners.delete(setList) }
+    return () => { listeners.delete(setTools) }
   }, [online])
-  return list
+  return tools
 }
-
-/** Tools whose output text was written for the model (an English receipt): the app shows their Hebrew line only. */
-export const RECEIPT_ONLY = new Set(['add_note', 'remember', 'add_reminder', 'schedule_message', 'schedule_task',
-  'take_screenshot', 'camera_photo', 'make_page'])
 
 /** What may run with nothing typed (the rest need words). */
 export const EMPTY_OK = new Set(['find_notes', 'recall'])
 
-/** Opening a tool: by name, or with words already in it (a shortcut, a repeat, an output sent on). `auto` runs it. */
-export interface ToolOpen { name: string; text?: string; auto?: boolean }
+/** Running one again with the same words asks for the same thing anew (a note would be saved twice). */
+export const REPEATABLE = new Set(['search_files', 'run_command', 'weather', 'web_search', 'fetch_page', 'email_search', 'find_notes',
+  'recall', 'take_screenshot', 'system_status', 'my_calendar'])
 
-/** Shortcuts and recent runs (30.11, from Raycast's quicklinks and frecency): kept on this device, no model involved. */
+/** Tools with a form of their own (TaskCreate), when there's no model to fill them in, and its kind there. */
+export const FORM_KIND: Record<string, 'reminder' | 'task' | 'draft'> = {
+  add_reminder: 'reminder', schedule_message: 'draft', schedule_task: 'task',
+}
+
+/** What a scheduled task may do on its own, without a card waiting for him (the core allows only these). */
+export const MAY_USE: [string, string][] = [['weather', 'לבדוק מזג אוויר'], ['web_search', 'לחפש חדשות ברשת']]
+
+/** Shortcuts (30.11, from Raycast's quicklinks): kept on this device, no model involved. */
 export interface Shortcut { id: string; name: string; text: string; title: string }
-export interface Recent { name: string; text: string; title: string; at: number }
 
 const SHORTCUTS_KEY = 'bina.toolShortcuts'
-const RECENT_KEY = 'bina.toolRecent'
 const read = <T,>(key: string): T[] => { try { return JSON.parse(localStorage.getItem(key) ?? '[]') as T[] } catch { return [] } }
 const write = (key: string, value: unknown) => {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* storage blocked: this session only */ }
@@ -62,30 +69,26 @@ export function addShortcut(s: Omit<Shortcut, 'id'>): void {
 }
 export function removeShortcut(id: string): void { write(SHORTCUTS_KEY, shortcuts().filter((x) => x.id !== id)) }
 
-export const recents = () => read<Recent>(RECENT_KEY)
-export function pushRecent(r: Omit<Recent, 'at'>): void {
-  const list = recents().filter((x) => !(x.name === r.name && x.text === r.text))
-  write(RECENT_KEY, [{ ...r, at: Date.now() }, ...list].slice(0, 8))
-}
-
-/** Re-renders when shortcuts or recent runs change anywhere in the app. */
-export function useToolStore(): { shortcuts: Shortcut[]; recents: Recent[] } {
-  const [tick, setTick] = useState(0)
+/** Re-renders when a shortcut changes anywhere in the app. */
+export function useShortcuts(): Shortcut[] {
+  const [list, setList] = useState(shortcuts)
   useEffect(() => {
-    const on = () => setTick((t) => t + 1)
+    const on = () => setList(shortcuts())
     window.addEventListener('bina:tool-store', on)
     return () => window.removeEventListener('bina:tool-store', on)
   }, [])
-  void tick
-  return { shortcuts: shortcuts(), recents: recents() }
+  return list
 }
 
+// Claude's thread lives on the computer since 2.12 (the runs). What this device kept before that is still shown, until
+// a new conversation is started.
 const THREAD_KEY = 'bina.claudeThread'
+const CUT_KEY = 'bina.claudeCut'
 export interface ClaudeTurn { q: string; a: string; at: number }
 
-export function loadThread(): ClaudeTurn[] {
-  try { return JSON.parse(localStorage.getItem(THREAD_KEY) ?? '[]') as ClaudeTurn[] } catch { return [] }
+export const oldThread = (): ClaudeTurn[] => read<ClaudeTurn>(THREAD_KEY)
+/** "שיחה חדשה": what came before this run (the newest one there was) isn't shown any more. */
+export function cutThread(runId: string): void {
+  try { localStorage.removeItem(THREAD_KEY); localStorage.setItem(CUT_KEY, runId) } catch { /* this session only */ }
 }
-export function saveThread(t: ClaudeTurn[]): void {
-  try { localStorage.setItem(THREAD_KEY, JSON.stringify(t.slice(-30))) } catch { /* storage blocked: this session only */ }
-}
+export function threadCut(): string { try { return localStorage.getItem(CUT_KEY) ?? '' } catch { return '' } }

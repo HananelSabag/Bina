@@ -12,10 +12,13 @@ import { clearLocalReminders } from './notify'
 import { IconPhone, IconTrash, IconX } from './icons'
 import { useModalFocus } from './modal'
 import type { Device, Pairing } from './protocol'
+import type { Preference } from './Settings'
 import { SETUP_KEY } from './settingsStorage'
 import { Shell, type Tab } from './Shell'
+import type { PlanNew } from './Tasks'
 import { BinaProvider } from './state'
 import { isTaskChat, type TaskBrief } from './taskChat'
+import { reloadTools } from './tools'
 import './workspaces.css'
 
 const ControlRoom = lazy(() => import('./Control').then(({ ControlRoom }) => ({ default: ControlRoom })))
@@ -353,7 +356,7 @@ export default function App() {
   const [rejected, setRejected] = useState(false)
   const [tab, setTab] = useState<Tab>(() => (isTasksHash(location.hash) ? 'plan' : 'today'))
   const [devices, setDevices] = useState(false)
-  const [settings, setSettings] = useState<false | 'open' | 'welcome' | 'memory'>(() => (firstRun() ? 'welcome' : false))
+  const [settings, setSettings] = useState<false | 'open' | 'welcome' | Preference>(() => (firstRun() ? 'welcome' : false))
 
   // Forget this device's token only when the core confirms it's gone (removed in Devices), never
   // on one stray 401: a network hiccup or a restart must not log the owner out.
@@ -387,6 +390,10 @@ export default function App() {
   const openTaskFromOutside = useCallback((id: string) => openTaskChat('', id), [openTaskChat])
   useEffect(() => listen('bina:task-chat', openTaskFromOutside), [openTaskFromOutside])
   useEffect(() => listen('bina:tasks', focusTasks), [focusTasks])
+  // a tool that needs something set up, or a form filled in by hand, leads there (2.12)
+  useEffect(() => listen('bina:settings', (page) => setSettings(page as Preference)), [])
+  const [planNew, setPlanNew] = useState<PlanNew | null>(null)
+  useEffect(() => listen('bina:plan-new', (d) => { focusTasks(null); setPlanNew({ ...d, key: Date.now() }) }), [focusTasks])
   useEffect(() => {
     const onHash = () => {
       if (location.hash === '#control') { setTaskSession(null); setControl(true) }
@@ -401,7 +408,7 @@ export default function App() {
   }, [])
   const pickTab = useCallback((t: Tab) => {
     setTab(t)
-    if (t !== 'plan') setTaskFocus(null)
+    if (t !== 'plan') { setTaskFocus(null); setPlanNew(null) }
     if (isTasksHash(location.hash)) history.replaceState(null, '', location.pathname + location.search)
   }, [])
   // the phone's back gesture: from another tab, back goes home first (then the app goes to the background)
@@ -416,7 +423,7 @@ export default function App() {
         <ControlRoom onClose={closeControl} onTasks={openTasks} onTaskChat={openTaskFromOutside} />
       </DeferredScreen> : (<>
         <div hidden={!!taskSession} inert={!!taskSession}>
-          <Shell tab={tab} setTab={pickTab} planTarget={taskFocus} onAsk={openTaskChat} theme={theme} onTheme={toggleTheme}
+          <Shell tab={tab} setTab={pickTab} planTarget={taskFocus} planNew={planNew} onAsk={openTaskChat} theme={theme} onTheme={toggleTheme}
             onSettings={() => setSettings('open')} onDevices={() => setDevices(true)} onSearch={() => setSearch(true)}
             onControl={() => setControl(true)} />
         </div>
@@ -433,10 +440,10 @@ export default function App() {
       <AnimatePresence>
         {devices && <DevicesDialog key="devices" onClose={() => setDevices(false)} />}
         {settings && <DeferredScreen key="settings" title="הגדרות" onClose={() => setSettings(false)}>
-          <SettingsDialog welcome={settings === 'welcome'} focus={settings === 'memory' ? 'memory' : undefined}
+          <SettingsDialog welcome={settings === 'welcome'} focus={settings === 'welcome' || settings === 'open' ? undefined : settings}
             onDevices={() => { setSettings(false); setDevices(true) }}
             theme={theme} onTheme={toggleTheme}
-            onClose={() => setSettings(false)} />
+            onClose={() => { setSettings(false); reloadTools() }} />
         </DeferredScreen>}
       </AnimatePresence>
     </BinaProvider>

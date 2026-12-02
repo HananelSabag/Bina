@@ -36,7 +36,15 @@ class Level(StrEnum):
 
 
 class ToolError(Exception):
-    """A problem the model should hear about and can fix (no such note, a time in the past...)."""
+    """A problem the model should hear about and can fix (no such note, a time in the past...).
+
+    The message is written for the model, in English. A tool the owner also runs straight from the app (direct.py)
+    says the same thing to him in Hebrew (`he`), and where the fix is, as the app knows it (`fix`): "settings/<page>",
+    "game" (turn game mode off), "form" (fill it in by hand)."""
+
+    def __init__(self, message: str, he: str = "", fix: str = "") -> None:
+        super().__init__(message)
+        self.he, self.fix = he, fix
 
 
 @dataclass
@@ -45,6 +53,9 @@ class Result:
     display: str = ""  # one short Hebrew line for the UI ("נמצאו 3 הערות")
     untrusted: str | None = None  # where the text came from, when it's outside content (a file)
     file: dict | None = None  # a file offered to the user: the app shows a download card
+    # the same result as facts, for the app's own Hebrew view (runs.py, 2.12): {"kind": "weather", ...}. Never sent
+    # to the model: it reads `text`
+    data: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -70,7 +81,7 @@ class Context:
     semantic: Any = None  # embed.Semantic: search by meaning, when its model is there (None or not ready: words only)
     # does something on the user's phone (phone.py): (command, what it is in Hebrew) -> "done", "pushed" or an error
     phone: Callable[[dict, str], Awaitable[str]] | None = None
-    direct: bool = False  # run straight from the app by the owner (direct.py): what he typed is his own words
+    typed: str = ""  # a run straight from the app (direct.py): the owner's own words, exactly as he typed them
 
 
 @dataclass(frozen=True)

@@ -15,6 +15,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -118,10 +119,15 @@ def post(url: str, body: dict, timeout: float = 600) -> dict:
 
 
 def user_is_chatting(base: str) -> bool:
-    """Someone wrote to Bina in the last two minutes, or the model is busy right now."""
+    """Someone wrote to Bina or ran a tool in the last two minutes, or the model is busy right now."""
     if DB.exists():
         db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-        last = db.execute("SELECT MAX(created_at) FROM messages").fetchone()[0] or 0
+        last = 0.0
+        for table, col in (("messages", "created_at"), ("tool_runs", "updated_at")):  # a direct run writes no message
+            try:
+                last = max(last, db.execute(f"SELECT MAX({col}) FROM {table}").fetchone()[0] or 0)
+            except sqlite3.OperationalError:  # a database from before tool_runs
+                pass
         db.close()
         if time.time() - last < 120:
             return True
@@ -131,36 +137,49 @@ def user_is_chatting(base: str) -> bool:
         return False
 
 
-def ask(base: str, history: list[dict], system: str, tools: list[dict], think: bool = False) -> dict:
+@dataclass(frozen=True)
+class Setup:
+    """How the core runs this profile (models.toml), so a model is measured the way the user gets it."""
+    think: bool = False
+    sampling: tuple[tuple[str, float], ...] = ()
+    ctx: int = 32768
+
+
+def ask(base: str, history: list[dict], system: str, tools: list[dict], setup: Setup = Setup()) -> dict:
     """One model step, exactly as the core would send it. Returns calls, content, reasoning, timing."""
-    body = {"messages": chat.build_prompt(history, 32768, system, think, tools), "tools": tools,
+    think = setup.think
+    body = {"messages": chat.build_prompt(history, setup.ctx, system, think, tools), "tools": tools,
             # the core's own limits: 1,200 cut every page make_page wrote (20.11)
-            "max_tokens": chat.MAX_THINKING_TOKENS if think else chat.MAX_ANSWER_TOKENS, **chat.SAMPLING[think],
+            "max_tokens": chat.MAX_THINKING_TOKENS if think else chat.MAX_ANSWER_TOKENS, **(dict(setup.sampling) or chat.SAMPLING[think]),
             **({"thinking_budget_tokens": chat.THINKING_BUDGET} if think else {}),
             "chat_template_kwargs": {"enable_thinking": think}}
     t0 = time.time()
     d = post(f"{base}/v1/chat/completions", body)
     msg = d["choices"][0]["message"]
     calls_made = []
-    for c in msg.get("tool_calls") or []:
+    content = chat.strip_echo(msg.get("content") or "")
+    raw_calls = [c["function"] for c in msg.get("tool_calls") or []]
+    if not raw_calls and ("tool" in content or "(" in content):  # a call written as text: the core reads it too
+        content, raw_calls = chat.rescue_text_calls(content, {t["function"]["name"] for t in tools})
+    for c in raw_calls:
         try:
-            args = json.loads(c["function"]["arguments"])
+            args = json.loads(c["arguments"])
         except json.JSONDecodeError:
-            args = {"_raw": c["function"]["arguments"]}
-        calls_made.append({"name": c["function"]["name"], "args": args})
-    return {"calls": calls_made, "content": msg.get("content") or "", "reasoning": msg.get("reasoning_content") or "",
+            args = {"_raw": c["arguments"]}
+        calls_made.append({"name": c["name"], "args": args})
+    return {"calls": calls_made, "content": content, "reasoning": msg.get("reasoning_content") or "",
             "wall_s": round(time.time() - t0, 1), "tokens": d.get("usage", {}).get("completion_tokens")}
 
 
 def run_cases(base: str, cases: list[Case], system: str, tools: list[dict], reps: int,
-              wait: Callable[[], None] = lambda: None, label: str = "") -> list[dict]:
+              wait: Callable[[], None] = lambda: None, label: str = "", setup: Setup = Setup()) -> list[dict]:
     rows = []
     for name, history, check in cases:
         for rep in range(reps):
             for attempt in range(4):  # the model may be swapped away mid-run (the user picked another one)
                 wait()
                 try:
-                    r = ask(base, history, system, tools)
+                    r = ask(base, history, system, tools, setup)
                     break
                 except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
                     print(f"  retrying after: {e}", flush=True)
